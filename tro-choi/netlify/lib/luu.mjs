@@ -1,6 +1,7 @@
 // Lõi máy chủ: đăng ký tên, nhận kết quả giải đề, tính thống kê, bảng xếp hạng. Không phụ thuộc Netlify:
 // nhận một "kho" có get(khoa), set(khoa, giaTri), list(tienTo) nên chạy được cả trên Netlify Blobs lẫn máy thử.
 import { createHash, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
+import { GIAY_BAC } from '../../src/luat.js';
 
 export const DO_KHO = { 1: 900, 2: 1100, 3: 1300, 4: 1500 };          // độ khó theo bậc, cùng thang với nhân lực
 const DOAN = { mcq: .25, tf: .31, short: 0 };                          // xác suất đoán mò theo dạng câu
@@ -20,13 +21,25 @@ export const xacSuat = (nl, bac, dang) => { const c = DOAN[dang] ?? 0; return c 
 export const hang = nl => nl < 900 ? 'Đồng' : nl < 1100 ? 'Bạc' : nl < 1300 ? 'Vàng' : nl < 1500 ? 'Bạch Kim' : 'Kim Cương';
 
 const moi = (ten, tenDn, mk) => { const muoi = randomBytes(16).toString('hex'); return { ten, tenDn, mk: { muoi, bam: bamMk(mk, muoi) }, phien: [], khoa: false, thatBai: 0, khoaDen: 0, taoLuc: Date.now(), capNhat: Date.now(), nangLuc: BAT_DAU, nlCd: {}, cay: { phien: 0, cau: 0, dung: 0, giay: 0 }, thi: { phien: 0, cau: 0, dung: 0, giay: 0, tot: 0 },
-  cd: {}, bac: {}, tran: { thang: 0, thua: 0, trum: 0, theKy: 1 }, lichSu: [] }; };
+  cd: {}, bac: {}, dang: {}, tro: 0, tran: { thang: 0, thua: 0, trum: 0, theKy: 1 }, lichSu: [] }; };
 const bamMk = (mk, muoi) => scryptSync(String(mk), muoi, 32).toString('hex');
 const dungMk = (mk, tk) => timingSafeEqual(Buffer.from(bamMk(mk, tk.muoi), 'hex'), Buffer.from(tk.bam, 'hex'));
 const tron = n => Math.round(n * 100) / 100;
 
 // Công khai: bỏ mã bí mật
-export const congKhai = p => ({ ten: p.ten, taoLuc: p.taoLuc, capNhat: p.capNhat, nangLuc: Math.round(p.nangLuc), hang: hang(p.nangLuc), nlCd: p.nlCd, cay: p.cay, thi: p.thi, cd: p.cd, bac: p.bac, tran: p.tran, lichSu: p.lichSu });
+export const congKhai = p => ({ ten: p.ten, taoLuc: p.taoLuc, capNhat: p.capNhat, nangLuc: Math.round(p.nangLuc), hang: hang(p.nangLuc), nlCd: p.nlCd, cay: p.cay, thi: p.thi, cd: p.cd, bac: p.bac, dang: p.dang || {}, tro: p.tro || 0, tran: p.tran, lichSu: p.lichSu, do: doDac(p) });
+
+// Thước đo hiệu quả giải đề, gộp mọi câu đã làm (cày + thi).
+//   nhip    = thời gian chuẩn của đúng những câu đó / thời gian thật (1 = đúng nhịp, 2 = nhanh gấp đôi)
+//   hieuQua = tỉ lệ đúng (câu khó nặng hơn) x nhip x 100; nhip tính tối đa 1,5 để đoán bừa thật nhanh không được lợi. 100 = đúng hết với nhịp chuẩn.
+const NHIP_TOI_DA = 1.5, DU_CAU = 10, DU_CAU_CD = 5;      // dưới DU_CAU câu thì chưa đủ để so độ chính xác, tốc độ, hiệu quả
+export function doDac(p) {
+  let cau = 0, dung = 0, giay = 0, chuan = 0, duoc = 0;
+  for (const b in p.bac) { const a = p.bac[b], g = GIAY_BAC[b - 1]; cau += a.cau; dung += a.dung; giay += a.giay; chuan += a.cau * g; duoc += a.dung * g; }
+  if (!cau) return { cau: 0, du: false, dung: null, giayCau: null, nhip: null, hieuQua: null, manh: null, yeu: null };
+  const nhip = chuan / giay, cds = Object.entries(p.cd).filter(([, a]) => a.cau >= DU_CAU_CD).map(([cd, a]) => ({ cd, dung: Math.round(a.dung / a.cau * 100) })).sort((a, b) => b.dung - a.dung);
+  return { cau, du: cau >= DU_CAU, dung: Math.round(dung / cau * 100), giayCau: Math.round(giay / cau * 10) / 10, nhip: tron(nhip), hieuQua: Math.round(100 * duoc / chuan * Math.min(NHIP_TOI_DA, nhip)), manh: cds[0] || null, yeu: cds.length > 1 ? cds.at(-1) : null };
+}
 
 export function chuanCau(c) {
   if (!c || typeof c !== 'object') return null; const bac = kep(Math.round(so(c.bac, 1)), 1, 4), dang = ['mcq', 'tf', 'short'].includes(c.dang) ? c.dang : 'mcq', cd = CHU_DE.includes(c.cd) ? c.cd : null;
@@ -41,6 +54,7 @@ export function ghiPhien(p, phien) {
     const d = c.tg ? c.d * .5 : c.d; dung += c.d; giay += c.s;
     const a = p.cd[c.cd] ||= { cau: 0, dung: 0, giay: 0 }; a.cau++; a.dung = tron(a.dung + c.d); a.giay = tron(a.giay + c.s);
     const b = p.bac[c.bac] ||= { cau: 0, dung: 0, giay: 0 }; b.cau++; b.dung = tron(b.dung + c.d); b.giay = tron(b.giay + c.s); cds[c.cd] = 1;
+    const g = (p.dang ||= {})[c.dang] ||= { cau: 0, dung: 0, giay: 0 }; g.cau++; g.dung = tron(g.dung + c.d); g.giay = tron(g.giay + c.s); if (c.tg) p.tro = (p.tro || 0) + 1;
     if (loai === 'thi') {
       p.nangLuc += K * (d - xacSuat(p.nangLuc, c.bac, c.dang)); const r = p.nlCd[c.cd] ?? BAT_DAU; p.nlCd[c.cd] = Math.round(r + K * (d - xacSuat(r, c.bac, c.dang)));
     }
@@ -149,8 +163,16 @@ export async function xuLy(kho, phuongThuc, duong, truyVan, than, tieuDe = {}) {
   }
   return loi(404, 'Không tìm thấy');
 }
+// Trung bình nhóm: mỗi người tính một phiếu (người làm nhiều câu không kéo lệch), chỉ trả về khi có từ 2 người để còn có cái mà so.
+function trungBinhNhom(ds) {
+  const tb = a => a.length >= 2 ? Math.round(a.reduce((x, y) => x + y, 0) / a.length * 10) / 10 : null, co = ds.filter(p => p.do.du);
+  const theo = (muc, khoa) => Object.fromEntries(khoa.map(k => { const a = ds.map(p => p[muc][k]).filter(x => x && x.cau >= DU_CAU_CD); return [k, { dung: tb(a.map(x => x.dung / x.cau * 100)), giay: tb(a.map(x => x.giay / x.cau)) }]; }));
+  return { nguoi: ds.length, coSoLieu: co.length, cau: ds.reduce((a, p) => a + p.do.cau, 0), dung: tb(co.map(p => p.do.dung)), giayCau: tb(co.map(p => p.do.giayCau)), hieuQua: tb(co.map(p => p.do.hieuQua)), cd: theo('cd', CHU_DE), bac: theo('bac', ['1', '2', '3', '4']), dang: theo('dang', Object.keys(DOAN)) };
+}
 async function xepHang(kho, sapXep) {
-  const ds = (await tatCaNguoi(kho)).map(x => x.p).filter(p => !p.khoa).map(congKhai);
-  const lay = { nangLuc: p => p.nangLuc, dung: p => p.thi.cau ? p.thi.dung / p.thi.cau : -1, toc: p => p.thi.cau ? -p.thi.giay / p.thi.cau : -1e9, cau: p => p.cay.cau + p.thi.cau }[sapXep] || (p => p.nangLuc);
-  ds.sort((a, b) => lay(b) - lay(a)); return tra(200, { tong: ds.length, ds: ds.slice(0, 50).map(p => ({ ten: p.ten, nangLuc: p.nangLuc, hang: p.hang, cau: p.cay.cau + p.thi.cau, thi: p.thi, trum: p.tran.trum, theKy: p.tran.theKy })) });
+  const ds = (await tatCaNguoi(kho)).map(x => x.p).filter(p => !p.khoa).map(congKhai), THAP = -1e9;
+  const lay = { nangLuc: p => p.thi.phien ? p.nangLuc : THAP, hieuQua: p => p.do.du ? p.do.hieuQua : THAP, dung: p => p.do.du ? p.do.dung : THAP, toc: p => p.do.du ? p.do.nhip : THAP, cau: p => p.do.cau, moi: p => p.capNhat };
+  const l = Object.hasOwn(lay, sapXep ?? '') ? lay[sapXep] : lay.nangLuc;      // chưa thi hoặc chưa đủ câu thì đứng sau, không xếp hạng ở mục đó
+  ds.sort((a, b) => l(b) - l(a) || b.do.cau - a.do.cau || b.capNhat - a.capNhat);
+  return tra(200, { tong: ds.length, nhom: trungBinhNhom(ds), ds: ds.slice(0, 100).map((p, i) => ({ ten: p.ten, thu: l(p) === THAP ? null : i + 1, nangLuc: p.nangLuc, hang: p.hang, cau: p.do.cau, do: p.do, thi: p.thi, trum: p.tran.trum, theKy: p.tran.theKy, capNhat: p.capNhat })) });
 }

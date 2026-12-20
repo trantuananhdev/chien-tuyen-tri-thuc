@@ -8,6 +8,7 @@ import { nhac, dieu, hieu as amHieu, caiDat, datCai, nap_truoc, napCanh, amDai, 
 import { manVao, moCaiDat, amThanhHtml, ganAmThanh, ICON } from './cai-dat.js';
 import { bieuSkill, bieuVai, huyHieu, quaCau, saoH, chanDung, mauKhung } from './bieu-tuong.js';
 import { chayGhep } from './ghep-sao.js';
+import { khungBxh, ganBxh, hoSoHtml, ganHoSo } from './bxh.js';
 
 const gd = document.getElementById('gd'), $ = (s, r = gd) => r.querySelector(s), $$ = (s, r = gd) => [...r.querySelectorAll(s)];
 let BANK = [], CD = {}, dongTran = null;
@@ -46,7 +47,7 @@ const moCai = () => moCaiDat({ thongBao, xemPhim: () => phim(), ra: async () => 
 const re = () => Math.min(...Object.values(LOAI).map(l => l.gia));
 const dau = ten => { const s = S.s; return `<header class="dau"><div class="dau-t">${ten !== 'chinh' ? '<button class="nho lui" data-a="chinh">‹ Trang chính</button>' : ''}<button class="logo" data-a="chinh" aria-label="Về trang chính">CTTT</button></div>
   <div class="dau-g"><span class="tien" title="Vàng dùng để mua quân">🪙 ${Math.floor(s.vang)}</span><span class="tien" title="Năng lượng Hóa thân: cần 100 để Hóa thân">⚡ ${s.nang}</span></div>
-  <div class="dau-p">${s.thu || s.thuSau ? `<span class="thu-tag" title="Chỉ có ở localhost">${s.thu ? 'CHẾ ĐỘ THỬ' : 'THỬ: SAU LƯỢT CÀY ĐỀ'}</span>` : ''}<button class="ng-chip" data-a="hoSo" title="Xem hồ sơ của bạn"><b class="ten-ng">${e(s.ten)}</b><span class="hang">${HANG(s.nangLuc)} · ${Math.round(s.nangLuc)}</span></button><button class="bieu" id="h-am" aria-label="Bật hoặc tắt âm thanh (phím M)" title="Bật/tắt âm thanh (M)" aria-pressed="${caiDat().tat}">${caiDat().tat ? ICON.loaTat : ICON.loa}</button><button class="bieu" id="h-cd" aria-label="Cài đặt" title="Cài đặt">${ICON.banh}</button></div></header>`; };
+  <div class="dau-p">${s.thu || s.thuSau ? `<span class="thu-tag" title="Chỉ có ở localhost">${s.thu ? 'CHẾ ĐỘ THỬ' : 'THỬ: SAU LƯỢT CÀY ĐỀ'}</span>` : ''}<button class="bxh-nut" data-a="xepHang" title="Bảng xếp hạng: người chơi và số liệu giải đề"${ten === 'xh' ? ' aria-current="page"' : ''}>${ICON.cup}<b>BXH</b></button><button class="ng-chip" data-a="hoSo" title="Xem hồ sơ của bạn"><b class="ten-ng">${e(s.ten)}</b><span class="hang">${HANG(s.nangLuc)} · ${Math.round(s.nangLuc)}</span></button><button class="bieu" id="h-am" aria-label="Bật hoặc tắt âm thanh (phím M)" title="Bật/tắt âm thanh (M)" aria-pressed="${caiDat().tat}">${caiDat().tat ? ICON.loaTat : ICON.loa}</button><button class="bieu" id="h-cd" aria-label="Cài đặt" title="Cài đặt">${ICON.banh}</button></div></header>`; };
 const THU = ['localhost', '127.0.0.1'].includes(location.hostname) ? new URLSearchParams(location.search).get('thu') : null;   // ?thu=1 bật, ?thu=0 tắt chế độ thử
 const NHAC_MAN = { cay: 'menu', chinh: 'menu', chuanbi: 'chuan-bi', hs: 'menu', xh: 'xep-hang', ket: false, giai: false };
 function man(ten, html, lop = '') { { const nm = ten in NHAC_MAN ? NHAC_MAN[ten] : 'menu'; if (nm) nhac(nm); } gd.className = 'man ' + ten + ' ' + lop; gd.innerHTML = dau(ten) + html; $$('[data-a]').forEach(b => b.onclick = () => ({ chinh, cay: () => cay(b.dataset.cd || null), chuanBi, thi, xepHang, hoSo: () => hoSo(S.s.ten), tran: vaoTranDau, phim }[b.dataset.a]?.())); $('#h-am').onclick = () => datCai('tat', !caiDat().tat); $('#h-cd').onclick = moCai; }
@@ -230,24 +231,12 @@ async function ketThuc(T) {
 }
 
 // ---------------- bảng xếp hạng, hồ sơ ----------------
-async function xepHang(k = 'nangLuc') {
-  man('xh', `<main class="hop rong"><h2>Bảng xếp hạng</h2><div class="tab">${[['nangLuc', 'Năng lực'], ['dung', 'Độ chính xác'], ['toc', 'Tốc độ'], ['cau', 'Số câu']].map(([a, t]) => `<button class="nho ${a === k ? 'dang' : ''}" data-k="${a}">${t}</button>`).join('')}</div><div id="bx"><p class="mo">Đang tải…</p></div><p class="nho-chu">Chỉ tính các bài Thi thử. Bấm vào tên để xem hồ sơ chi tiết của người đó.</p></main>`);
-  $$('.tab button').forEach(b => b.onclick = () => xepHang(b.dataset.k));
-  try { const r = await api.xepHang(k), c = document.getElementById('bx'); if (!c) return;
-    c.innerHTML = r.ds.length ? `<table class="bang xh-b"><tr><th>#</th><th>Tên</th><th>Hạng</th><th>Năng lực</th><th>Thi: đúng</th><th>s/câu</th><th>Trùm</th></tr>${r.ds.map((p, i) => `<tr class="${p.ten.toLowerCase() === S.s.ten.toLowerCase() ? 'toi' : ''}" data-t="${e(p.ten)}"><td>${i + 1}</td><td><a>${e(p.ten)}</a></td><td>${p.hang}</td><td><b>${Math.round(p.nangLuc)}</b></td><td>${p.thi.cau ? pc(p.thi.dung, p.thi.cau) + '%' : '-'}</td><td>${p.thi.cau ? fmt(p.thi.giay / p.thi.cau) : '-'}</td><td>${p.trum ? '👑'.repeat(p.trum) : '-'}</td></tr>`).join('')}</table><p class="nho-chu">${r.tong} người chơi</p>` : '<p class="mo">Chưa có ai trên bảng. Hãy làm bài Thi thử để là người đầu tiên!</p>';
-    $$('tr[data-t]', c).forEach(t => t.onclick = () => hoSo(t.dataset.t, k)); } catch { const c = document.getElementById('bx'); if (c) c.innerHTML = '<p class="sai">Chưa kết nối được máy chủ. Hãy thử lại sau.</p>'; }
-}
+function xepHang() { man('xh', khungBxh()); ganBxh(gd, { api, toi: S.s.ten, moHoSo: t => hoSo(t, true) }); }
 async function hoSo(ten, quayLai) {
-  man('hs', `<main class="hop rong"><h2>Hồ sơ: ${e(ten)}</h2><div id="hs"><p class="mo">Đang tải…</p></div><div class="nut-hang"><button data-a="${quayLai ? 'xepHang' : 'chinh'}">Quay lại</button></div></main>`); let p;
-  try { p = await api.nguoi(ten); if (ten.toLowerCase() === S.s.ten.toLowerCase()) { S.s.nangLuc = p.nangLuc; luu(); } } catch { if (document.getElementById('hs')) document.getElementById('hs').innerHTML = '<p class="sai">Không tải được hồ sơ (chưa kết nối máy chủ hoặc chưa có dữ liệu).</p>'; return; }
-  const tong = p.cay.cau + p.thi.cau, dung = p.cay.dung + p.thi.dung, giay = p.cay.giay + p.thi.giay, c = document.getElementById('hs'); if (!c) return;
-  const hangCd = TOC.map(t => { const a = p.cd[t.cd]; return a ? `<tr><td style="color:${t.mau}"><b>${t.ten}</b></td><td>${a.cau}</td><td><div class="thanh"><i style="width:${pc(a.dung, a.cau)}%;background:${t.mau}"></i></div> ${pc(a.dung, a.cau)}%</td><td>${fmt(a.giay / a.cau)} s</td><td>${p.nlCd[t.cd] ?? '-'}</td></tr>` : `<tr><td style="color:${t.mau}"><b>${t.ten}</b></td><td colspan="4" class="mo">chưa làm</td></tr>`; }).join('');
-  const hangBac = [1, 2, 3, 4].map(b => { const a = p.bac[b]; return a ? `<tr><td>${TEN_BAC[b - 1]}</td><td>${a.cau}</td><td>${pc(a.dung, a.cau)}%</td><td>${fmt(a.giay / a.cau)} s</td><td class="mo">${a.giay / a.cau <= GIAY_BAC[b - 1] ? 'nhanh hơn chuẩn' : 'chậm hơn chuẩn'} (${GIAY_BAC[b - 1]} s)</td></tr>` : ''; }).join('');
-  c.innerHTML = `<div class="so-lon"><div><b>${Math.round(p.nangLuc)}</b><span>Năng lực · ${p.hang}</span></div><div><b>${tong}</b><span>câu đã làm</span></div><div><b>${pc(dung, tong)}%</b><span>trả lời đúng</span></div><div><b>${tong ? fmt(giay / tong) : 0} s</b><span>mỗi câu</span></div></div>
-    <div class="so-lon nho-so"><div><b>${p.thi.phien}</b><span>lần thi thử${p.thi.phien ? ` (tốt nhất ${Math.round(p.thi.tot)}%)` : ''}</span></div><div><b>${p.tran.thang}/${p.tran.thang + p.tran.thua}</b><span>trận thắng</span></div><div><b>${p.tran.trum ? '👑'.repeat(p.tran.trum) : '-'}</b><span>Trùm đã hạ (thế kỷ)</span></div></div>
-    <h3>Theo chủ đề</h3><table class="bang"><tr><th>Tộc</th><th>Câu</th><th>Đúng</th><th>Thời gian TB</th><th>Năng lực</th></tr>${hangCd}</table>
-    <h3>Theo mức khó</h3><table class="bang"><tr><th>Bậc</th><th>Câu</th><th>Đúng</th><th>Thời gian TB</th><th></th></tr>${hangBac}</table>
-    <h3>Các phiên gần đây</h3><table class="bang"><tr><th>Ngày</th><th>Loại</th><th>Câu</th><th>Đúng</th><th>Thời gian</th><th>Năng lực</th></tr>${p.lichSu.slice(0, 12).map(l => `<tr><td>${new Date(l.ngay).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</td><td>${l.loai === 'thi' ? 'Thi thử' : 'Cày đề'}</td><td>${l.cau}</td><td>${pc(l.dung, l.cau)}%</td><td>${gio(l.giay)}</td><td>${l.nl}</td></tr>`).join('') || '<tr><td colspan="6" class="mo">Chưa có</td></tr>'}</table>`;
+  man('hs', `<main class="hop rong">${quayLai ? '<button class="nho ve-bx" data-a="xepHang">‹ Bảng xếp hạng</button>' : ''}<div id="hs"><h2>${e(ten)}</h2><p class="mo">Đang tải…</p></div></main>`);
+  const c = $('#hs'), laToi = ten.toLowerCase() === S.s.ten.toLowerCase();
+  let p, bx; try { [p, bx] = await Promise.all([api.nguoi(ten), api.xepHang('nangLuc').catch(() => null)]); } catch { if (c.isConnected) c.innerHTML = `<h2>${e(ten)}</h2><p class="sai">Không tải được số liệu. Kiểm tra mạng rồi mở lại.</p>`; return; }
+  if (laToi) { S.s.nangLuc = p.nangLuc; luu(); } if (c.isConnected) { c.innerHTML = hoSoHtml(p, bx, laToi); ganHoSo(c, p); }
 }
 
 khoiDong().catch(er => { console.error(er); gd.innerHTML = '<div class="hop"><p class="sai">Không tải được game: ' + e(er.message) + '</p></div>'; });

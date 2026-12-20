@@ -1,5 +1,5 @@
 // Kiểm tra nhanh: máy chủ lưu/xếp hạng + mô phỏng cân bằng trận đánh. Chạy: npm run kiem-tra
-import { xuLy, xacSuat } from './netlify/lib/luu.mjs';
+import { xuLy, xacSuat, doDac } from './netlify/lib/luu.mjs';
 import { Tran, dungDoi, quanDich } from './src/tran.js';
 const m = new Map(), kho = { get: async k => structuredClone(m.get(k) ?? null), set: async (k, v) => m.set(k, structuredClone(v)), list: async t => [...m.keys()].filter(k => k.startsWith(t)) };
 const ok = (c, t) => { if (!c) { console.error('LỖI:', t); process.exitCode = 1; } else console.log('ok  ', t); };
@@ -18,6 +18,9 @@ r = await goi('POST', 'luu', { phien: { loai: 'thi', cau: [cau('hat', 1, 1, 12)]
 const nl = r.d.nangLuc; r = await goi('POST', 'luu', { phien: { loai: 'cay', cau: [cau('hat', 1, 0, 5)] } }, au(tkAn)); ok(r.d.cay.cau === 1, 'phiên cày được ghi'); ok(r.d.nangLuc === (await goi('GET', 'toi', null, au(tkAn))).d.nangLuc, 'phiên cày không đổi nhân lực');
 r = await goi('POST', 'dang-ky', { tenDn: 'binh', ten: 'Bình', matKhau: 'mat-khau-2' }); const tkBinh = r.d.token; await goi('POST', 'luu', { phien: { loai: 'thi', cau: [cau('hat', 2, 1, 20), cau('hat', 2, 1, 22)] } }, au(tkBinh));
 r = await goi('GET', 'xep-hang'); ok(r.d.ds.length === 2 && r.d.ds[0].nangLuc >= r.d.ds[1].nangLuc, 'bảng xếp hạng có thứ tự'); r = await xuLy(kho2, 'GET', '/api/nguoi', { ten: 'BÌNH' }); ok(r.ma === 200 && !('mk' in r.d) && !('phien' in r.d), 'xem hồ sơ công khai, không lộ mật khẩu hay phiên');
+{ const x = r.d; ok(x.do.cau === 2 && x.do.du === false && x.do.dung === 100 && x.dang.mcq.cau === 2, 'số đo giải đề: đếm câu, dạng câu, chưa đủ 10 câu'); }
+{ const p = (bac, cau, dung, giay) => ({ bac: { [bac]: { cau, dung, giay } }, cd: {} }); ok(doDac(p(2, 10, 10, 400)).hieuQua === 100, 'hiệu quả = 100 khi đúng hết, đúng nhịp chuẩn'); ok(doDac(p(1, 100, 25, 100)).hieuQua < 40, 'đoán bừa thật nhanh không được hiệu quả cao'); ok(doDac({ bac: {}, cd: {} }).hieuQua === null, 'chưa làm câu nào thì không có số đo'); }
+for (const k of ['hieuQua', 'dung', 'toc', 'cau', 'moi', 'constructor']) { const x = await xuLy(kho2, 'GET', '/api/xep-hang', { sapXep: k }); ok(x.ma === 200 && x.d.ds.length === 2 && x.d.nhom.nguoi === 2 && !JSON.stringify(x.d).includes('tenDn'), 'xếp theo ' + k + ', không lộ tên đăng nhập'); }
 r = await goi('POST', 'doi-ten', { ten: 'Bình' }, au(tkAn)); ok(r.ma === 409, 'đổi sang tên đã có bị từ chối'); r = await goi('POST', 'doi-ten', { ten: 'An Mới' }, au(tkAn)); ok(r.ma === 200 && r.d.ten === 'An Mới', 'đổi tên hiển thị'); r = await goi('POST', 'dang-ky', { tenDn: 'cuong', ten: 'An Nguyen', matKhau: 'mat-khau-3' }); ok(r.ma === 200, 'tên cũ được giải phóng sau khi đổi');
 r = await goi('POST', 'doi-mat-khau', { cu: 'khong-dung', moi: 'mat-khau-moi' }, au(tkAn)); ok(r.ma === 401, 'đổi mật khẩu cần mật khẩu cũ'); const tkAn2 = (await goi('POST', 'dang-nhap', { tenDn: 'annguyen', matKhau: 'mat-khau-1' })).d.token; r = await goi('POST', 'doi-mat-khau', { cu: 'mat-khau-1', moi: 'mat-khau-moi' }, au(tkAn)); ok(r.ma === 200, 'đổi mật khẩu');
 ok((await goi('GET', 'toi', null, au(tkAn2))).ma === 401 && (await goi('GET', 'toi', null, au(tkAn))).ma === 200, 'đổi mật khẩu đăng xuất các máy khác, giữ máy hiện tại');

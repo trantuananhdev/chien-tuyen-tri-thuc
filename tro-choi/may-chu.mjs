@@ -3,7 +3,7 @@ import { createServer } from 'node:http';
 import { readFile, writeFile, readdir, mkdir, unlink } from 'node:fs/promises';
 import { join, extname, normalize } from 'node:path';
 import { xuLy } from './netlify/lib/luu.mjs';
-const D = import.meta.dirname, KHO = join(D, '.du-lieu-thu'), CONG = +process.env.PORT || 8888;
+const D = import.meta.dirname, KHO = process.argv[2] || join(D, '.du-lieu-thu'), CONG = +process.argv[3] || +process.env.PORT || 8888;   // node may-chu.mjs [thư mục dữ liệu] [cổng]: để thử với dữ liệu riêng
 await mkdir(KHO, { recursive: true });
 process.env.ADMIN_KEY ||= 'admin-thu-nghiem';   // chỉ cho máy thử; khi triển khai thật phải đặt ADMIN_KEY riêng trên Netlify
 const tep = k => join(KHO, k.replace(/\//g, '__') + '.json');

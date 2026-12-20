@@ -27,7 +27,10 @@ Dữ liệu người chơi lưu bằng **Netlify Blobs** nên không cần tạo
 - Mỗi phiên giải đề gửi `POST /api/luu` với từng câu: chủ đề, bậc, dạng, điểm, số giây, có dùng trợ giúp không. Máy chủ tự tính lại thống kê và điểm Năng lực (kiểu Elo, có xác suất đoán mò). Chỉ phiên **Thi thử** đổi điểm Năng lực.
 - **Tài khoản:** tên đăng nhập (3 đến 20 ký tự: chữ không dấu, số, dấu chấm, gạch dưới; không đổi được) và tên hiển thị (có dấu, đổi được, không trùng). Mật khẩu được băm bằng scrypt kèm muối; máy chủ không lưu mật khẩu gốc. Đăng nhập trả về một chìa khóa phiên (gửi trong tiêu đề `Authorization: Bearer`), mỗi tài khoản giữ tối đa 5 máy. Sai mật khẩu 5 lần thì khóa 60 giây. Đổi mật khẩu thì các máy khác bị đăng xuất.
 - `POST /api/dang-ky`, `/api/dang-nhap`, `/api/dang-xuat`, `/api/doi-ten`, `/api/doi-mat-khau`, `GET /api/toi`.
-- `GET /api/xep-hang?sapXep=nangLuc|dung|toc|cau`, `GET /api/nguoi?ten=...` (công khai, không lộ mật khẩu).
+- `GET /api/xep-hang?sapXep=nangLuc|hieuQua|dung|toc|cau|moi`, `GET /api/nguoi?ten=...` (công khai, không lộ mật khẩu hay tên đăng nhập).
+- **Nút BXH** ở thanh trên (`src/bxh.js`): màn 1 là tổng quan mọi người chơi, bấm vào một người để mở màn 2 (so với nhóm, tiến bộ qua từng phiên, theo chủ đề, mức khó, dạng câu). Năng lực chỉ xếp người đã Thi thử; Hiệu quả, Đúng, Tốc độ cần từ 10 câu.
+- **Hiệu quả** = tỉ lệ đúng (câu khó nặng hơn) × nhịp × 100, trong đó nhịp = thời gian chuẩn / thời gian thật, tối đa 1,5. 100 là đúng hết với nhịp chuẩn. Số liệu theo dạng câu và số câu dùng trợ giúp chỉ có từ bản 1.7.
+- Thử với dữ liệu riêng: `node may-chu.mjs <thư mục dữ liệu> <cổng>`.
 - **Quản trị** (tiêu đề `x-admin-key`): `GET /api/admin/tong-quan`, `/admin/nguoi?q=`, `/admin/chi-tiet?tenDn=`; `POST /api/admin/khoa`, `/dat-mat-khau`, `/doi-ten`, `/xoa`. Trang `admin.html` có tổng quan (người chơi, hoạt động, tỉ lệ đúng theo chủ đề, phân bố hạng, đăng ký 14 ngày) và quản lý người chơi.
 - Tài khoản dạng cũ (bản 1.0 chỉ có tên) không còn dùng được; người chơi tạo tài khoản mới.
 - Nếu mất mạng, kết quả được xếp hàng và gửi lại ở lần sau.
