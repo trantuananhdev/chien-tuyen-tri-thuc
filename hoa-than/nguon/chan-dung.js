@@ -1,0 +1,44 @@
+// Sinh bảng ảnh chân dung 8 Tộc x 4 vai (mỗi ô S x S): #s=192
+import { THREE, V, may, canh, quay, hau, co, denTheo, taiModel, Khung } from './san-khau.js'; import { ap } from './dong-tac.js';
+import hat_do from '../model/hat_do.glb';
+import hat_tan from '../model/hat_tan.glb';
+import hat_ho from '../model/hat_ho.glb';
+import hat_binh from '../model/hat_binh.glb';
+import nen_do from '../model/nen_do.glb';
+import nen_tan from '../model/nen_tan.glb';
+import nen_ho from '../model/nen_ho.glb';
+import nen_binh from '../model/nen_binh.glb';
+import nhiet_do from '../model/nhiet_do.glb';
+import nhiet_tan from '../model/nhiet_tan.glb';
+import nhiet_ho from '../model/nhiet_ho.glb';
+import nhiet_binh from '../model/nhiet_binh.glb';
+import trangthai_do from '../model/trangthai_do.glb';
+import trangthai_tan from '../model/trangthai_tan.glb';
+import trangthai_ho from '../model/trangthai_ho.glb';
+import trangthai_binh from '../model/trangthai_binh.glb';
+import mol_do from '../model/mol_do.glb';
+import mol_tan from '../model/mol_tan.glb';
+import mol_ho from '../model/mol_ho.glb';
+import mol_binh from '../model/mol_binh.glb';
+import tocdo_do from '../model/tocdo_do.glb';
+import tocdo_tan from '../model/tocdo_tan.glb';
+import tocdo_ho from '../model/tocdo_ho.glb';
+import tocdo_binh from '../model/tocdo_binh.glb';
+import cotap_do from '../model/cotap_do.glb';
+import cotap_tan from '../model/cotap_tan.glb';
+import cotap_ho from '../model/cotap_ho.glb';
+import cotap_binh from '../model/cotap_binh.glb';
+import noinang_do from '../model/noinang_do.glb';
+import noinang_tan from '../model/noinang_tan.glb';
+import noinang_ho from '../model/noinang_ho.glb';
+import noinang_binh from '../model/noinang_binh.glb';
+const B = { hat_do, hat_tan, hat_ho, hat_binh, nen_do, nen_tan, nen_ho, nen_binh, nhiet_do, nhiet_tan, nhiet_ho, nhiet_binh, trangthai_do, trangthai_tan, trangthai_ho, trangthai_binh, mol_do, mol_tan, mol_ho, mol_binh, tocdo_do, tocdo_tan, tocdo_ho, tocdo_binh, cotap_do, cotap_tan, cotap_ho, cotap_binh, noinang_do, noinang_tan, noinang_ho, noinang_binh }, T = ['hat', 'nen', 'nhiet', 'trangthai', 'mol', 'tocdo', 'cotap', 'noinang'], L = ['do', 'tan', 'ho', 'binh'];
+const S = +new URLSearchParams(location.hash.slice(1)).get('s') || 192;
+canh.background = new THREE.Color('#2a2550'); canh.fog = null; co(S, S); quay.fov = 24; quay.updateProjectionMatrix();
+const dat = new THREE.Mesh(new THREE.CircleGeometry(3, 48).rotateX(-Math.PI / 2), new THREE.MeshToonMaterial({ color: '#443d78' })); dat.receiveShadow = true; canh.add(dat);
+const a = document.createElement('canvas'); a.width = S * 4; a.height = S * 8; const g = a.getContext('2d');
+for (const [i, t] of T.entries()) for (const [j, l] of L.entries()) {
+  const m = await taiModel(B[t + '_' + l], { vien: .007 }); m.hien('sao2', false); m.hien('sao3', false); const p = new THREE.Group(); p.add(m.g); canh.add(p); ap(new Khung(m.g), p, 'nghi', 0);
+  const r = 22 * Math.PI / 180, d = 3.7; quay.position.set(Math.sin(r) * d, .7 + d * .06, Math.cos(r) * d); quay.lookAt(V(0, .62, 0)); denTheo(V()); hau.render(); g.drawImage(may.domElement, j * S, i * S); canh.remove(p);
+}
+document.body.replaceChildren(a); document.body.style.margin = 0; document.title = 'xong';

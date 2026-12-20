@@ -1,0 +1,7 @@
+node_modules/
+.du-lieu-thu/
+.netlify/
+__pycache__/
+*.pyc
+tam/
+.claude/

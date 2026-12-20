@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Hóa thân: Long Áp</title>
+<style>
+  :root { --nen: #100d22; --chu: #f4efe2; --mo: #a79fc9; --ngoc: #5ef0e0; --vien: #342c5c; }
+  * { box-sizing: border-box; } body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 12px; background: var(--nen); color: var(--chu); font: 15px/1.4 "Segoe UI", system-ui, sans-serif; }
+  #khung { position: relative; width: min(100%, calc((100vh - 130px) * 16 / 9)); min-width: min(100%, 320px); aspect-ratio: 16 / 9; margin: 0 auto; overflow: hidden; border-radius: 6px; background: #000; cursor: pointer; container-type: inline-size; }
+  #khung canvas { width: 100%; height: 100%; display: block; object-fit: contain; } #cho { position: absolute; inset: 0; display: grid; place-items: center; color: var(--mo); }
+  #chu { position: absolute; left: 5%; bottom: 8%; max-width: 90%; opacity: 0; pointer-events: none; } #chu b { display: block; font: 900 8.2cqw/1.08 "Segoe UI Black", "Arial Black", sans-serif; font-style: italic; text-shadow: 0 .03em 0 #0c5660, 0 .06em .02em rgba(8, 6, 26, .85); } #chu span { display: block; margin-top: .3em; font-size: max(13px, 1.9cqw); font-weight: 600; text-shadow: 0 1px 3px #08061a, 0 0 10px #08061a; }
+  #chu.hien { opacity: 1; } #chu.hien b { animation: dap .42s cubic-bezier(.2, 1.5, .4, 1) both; } #chu.hien span { animation: hien .4s .18s both; } @keyframes dap { from { transform: translateX(-6%) scale(1.5); opacity: 0; } } @keyframes hien { from { opacity: 0; } }
+  .dk { width: min(100%, calc((100vh - 130px) * 16 / 9)); min-width: min(100%, 320px); margin: 0 auto; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; } #moc { gap: 6px; } #thanh { flex: 1 1 160px; accent-color: var(--ngoc); min-width: 120px; }
+  button { font: inherit; color: var(--chu); background: transparent; border: 1px solid var(--vien); border-radius: 5px; padding: 6px 12px; min-height: 36px; cursor: pointer; } button:hover { border-color: var(--ngoc); } button:focus-visible, input:focus-visible { outline: 2px solid var(--ngoc); outline-offset: 2px; } #chay { background: var(--ngoc); color: #08221f; border-color: var(--ngoc); font-weight: 700; min-width: 88px; } .dang, [aria-pressed=true] { border-color: var(--ngoc); color: var(--ngoc); }
+  @media (prefers-reduced-motion: reduce) { #chu.hien b, #chu.hien span { animation: none; } }
+</style></head>
+<body><div id="khung"><div id="cho">Đang dựng cảnh…</div><div id="chu" aria-live="polite"><b></b><span></span></div></div>
+<div class="dk"><button id="chay">Phát</button><input id="thanh" type="range" min="0" step="0.01" value="0" aria-label="Tua phim"><button id="cham" aria-pressed="false">Chậm</button><button id="to">Toàn màn hình</button></div><div class="dk" id="moc"></div>
+<!--MA--></body></html>

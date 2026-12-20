@@ -1,0 +1,75 @@
+// Trạng thái người chơi (lưu trên máy), kinh tế, cửa hàng, ghép sao, phép, và liên lạc với máy chủ.
+import { TOC, TOC_THEO, TOC_THEO_CD, LOAI, O_TRAN, O_CHO, GIA_ROLL, O_CUA, PHEP_CAU, NANG_TOI_DA } from './luat.js';
+const KHOA = 'cttt-v1', ngau = a => a[Math.floor(Math.random() * a.length)];
+export const S = { s: null };           // S.s = trạng thái hiện tại
+let dem = 1; const moiId = () => 'q' + Date.now().toString(36) + (dem++);
+
+export const trang = ten => ({ ten, ma: Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join(''), vang: 14, theKy: 1, vong: 1, no: 0, nang: 0, trumMau: 1, xong: false,
+  doi: [], tran: Array(O_TRAN[0]).fill(null), cho: Array(O_CHO).fill(null), cua: [], tocChinh: null, phep: {}, phepMang: [null, null, null], dem: {}, nangLuc: 1000, q: {}, gan: {}, tk: { cay: 0, dung: 0, giay: 0 }, hang: [], daXemPhim: false, taoLuc: Date.now() });
+
+export function nap() { try { const d = JSON.parse(localStorage.getItem(KHOA) || 'null'); if (d?.ten) { const t = JSON.parse(localStorage.getItem(KHOA + ':' + d.ten.toLowerCase()) || 'null'); if (t) return (S.s = Object.assign(trang(d.ten), t)); } } catch {} return null; }
+export function luu() { const s = S.s; if (!s) return; localStorage.setItem(KHOA, JSON.stringify({ ten: s.ten })); localStorage.setItem(KHOA + ':' + s.ten.toLowerCase(), JSON.stringify(s)); }
+export function dangXuat() { localStorage.removeItem(KHOA); S.s = null; }
+export function vaoGame(ten) { const t = localStorage.getItem(KHOA + ':' + ten.toLowerCase()); S.s = t ? Object.assign(trang(ten), JSON.parse(t)) : trang(ten); luu(); return S.s; }
+
+// ----- thạo, quân -----
+export function thao(cd) { const g = S.s.gan[cd] || []; if (g.length < 10) return 0; const a = g.reduce((x, y) => x + y, 0) / g.length; return a >= .9 ? 3 : a >= .75 ? 2 : a >= .6 ? 1 : 0; }
+export const thaoToc = () => Object.fromEntries(TOC.map(t => [t.id, thao(t.cd)]));
+export const quan = id => S.s.doi.find(u => u.id === id);
+export const nTran = () => O_TRAN[S.s.theKy - 1];
+export function doiTran() { return S.s.tran.filter(Boolean).map(quan).filter(Boolean); }
+
+export function themQuan(toc, loai, sao = 1, ct = 0) {
+  const s = S.s, u = { id: moiId(), toc, loai, sao, ct }; const i = s.cho.indexOf(null); if (i < 0) return null; s.doi.push(u); s.cho[i] = u.id; return u;
+}
+export function ghep() {      // ba quân giống hệt (Tộc, loại, sao) hợp thành một quân sao cao hơn
+  const s = S.s; let xong = false, lap = true;
+  while (lap) { lap = false; const nhom = {}; for (const u of s.doi) if (u.sao < 3) (nhom[u.toc + '|' + u.loai + '|' + u.sao] ||= []).push(u);
+    for (const k in nhom) { const g = nhom[k]; if (g.length < 3) continue; g.sort((a, b) => (b.ct || 0) - (a.ct || 0)); const [a, b, c] = g, ct = a.ct || 0; for (const x of [b, c]) { huyChoO(x.id); s.doi = s.doi.filter(o => o !== x); } a.sao++; a.ct = ct; xong = lap = true; break; } }
+  return xong;
+}
+function huyChoO(id) { const s = S.s; for (const arr of [s.tran, s.cho]) { const i = arr.indexOf(id); if (i >= 0) arr[i] = null; } }
+export function ban(id) { const s = S.s, u = quan(id); if (!u) return 0; const hoan = LOAI[u.loai].gia * 3 ** (u.sao - 1) * (u.sao > 1 ? 1 : 1); huyChoO(id); s.doi = s.doi.filter(o => o !== u); s.vang += hoan; return hoan; }
+export function chuyen(id, den) {      // den: {k:'tran'|'cho', i}
+  const s = S.s; if (!quan(id)) return false; const dich = s[den.k]; if (!dich || den.i >= dich.length) return false; const tu = huyViTri(id); const khac = dich[den.i]; dich[den.i] = id; if (khac) { const t = s[tu.k]; t[tu.i] = khac; } return true;
+}
+function huyViTri(id) { const s = S.s; for (const k of ['tran', 'cho']) { const i = s[k].indexOf(id); if (i >= 0) { s[k][i] = null; return { k, i }; } } return { k: 'cho', i: 0 }; }
+export function moRong() { const s = S.s, n = nTran(); while (s.tran.length < n) s.tran.push(null); }
+
+// ----- cửa hàng -----
+export function lamMoiCua(mien) {
+  const s = S.s, w = { binh: 35, do: 25, ho: 20, tan: 20 }, ds = []; for (let i = 0; i < O_CUA; i++) {
+    let r = Math.random() * 100, loai = 'binh'; for (const k in w) { r -= w[k]; if (r <= 0) { loai = k; break; } }
+    const toc = s.tocChinh && Math.random() < .6 ? s.tocChinh : ngau(TOC).id; ds.push({ toc, loai, gia: LOAI[loai].gia });
+  } s.cua = ds;
+}
+export function quay() { const s = S.s; if (s.vang < GIA_ROLL) return false; s.vang -= GIA_ROLL; lamMoiCua(); return true; }
+export function mua(i) { const s = S.s, c = s.cua[i]; if (!c || s.vang < c.gia) return 'Không đủ vàng'; if (s.cho.indexOf(null) < 0) return 'Hàng chờ đã đầy: hãy đưa quân ra trận hoặc bán bớt'; s.vang -= c.gia; themQuan(c.toc, c.loai); s.cua[i] = null; ghep(); return ''; }
+
+// ----- phép bổ trợ -----
+export function themPhep(toc, sao = 1, n = 1) { const p = S.s.phep[toc] ||= { 1: 0, 2: 0, 3: 0 }; p[sao] += n; ghepPhep(toc); }
+export function ghepPhep(toc) { const p = S.s.phep[toc]; if (!p) return; for (const sao of [1, 2]) while (p[sao] >= 3) { p[sao] -= 3; p[sao + 1]++; } }
+export const tongPhep = () => { const o = []; for (const t of TOC) { const p = S.s.phep[t.id]; if (p) for (const sao of [1, 2, 3]) if (p[sao] > 0) o.push({ toc: t.id, sao, n: p[sao] }); } return o; };
+export function mangPhep(slot, toc, sao) {       // đưa phép vào ô mang; trả lại ô cũ về kho
+  const s = S.s, cu = s.phepMang[slot]; if (cu) { s.phep[cu.toc][cu.sao]++; s.phepMang[slot] = null; } if (!toc) return true; const p = s.phep[toc]; if (!p || p[sao] < 1) return false; p[sao]--; s.phepMang[slot] = { toc, sao }; return true;
+}
+
+// ----- thưởng khi giải câu hỏi -----
+export function thuongCau(q, ket) {        // ket: {d: 0..1, tg: dùng trợ giúp, s: giây, thi}
+  const s = S.s, h = s.q[q.id] ||= { n: 0, dung: 0, t: 0 }, lan = h.n; h.n++; const d = ket.d; if (d >= .99) h.dung++; h.t = Date.now();
+  const g = (s.gan[q.chuDe] ||= []); g.push(d); if (g.length > 20) g.shift(); s.tk.cay++; s.tk.dung += d; s.tk.giay += ket.s;
+  if (ket.thi) return { vang: 0, phep: 0, nang: 0 };
+  const diem = [1, 2, 4, 7][q.bac - 1], nhanh = ket.s < [20, 40, 70, 110][q.bac - 1] * .4 ? 1.2 : 1, lai = lan === 0 ? 1 : h.dung > 1 ? .3 : .5;
+  const vang = Math.round(diem * d * (ket.tg ? .5 : 1) * lai * nhanh * 10) / 10; s.vang += vang; let phep = 0, nang = 0;
+  if (d >= .5 && !ket.tg) { const k = q.chuDe; s.dem[k] = (s.dem[k] || 0) + (d >= .99 ? 1 : .5); while (s.dem[k] >= PHEP_CAU) { s.dem[k] -= PHEP_CAU; themPhep(TOC_THEO_CD[k].id, 1, 1); phep++; } if (d >= .99 && q.bac >= 3) { nang = q.bac === 3 ? 10 : 20; s.nang = Math.min(NANG_TOI_DA, s.nang + nang); } }
+  return { vang, phep, nang };
+}
+
+// ----- máy chủ -----
+async function goi(duong, than) { const r = await fetch('/api/' + duong, than ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(than) } : undefined); const d = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(d.loi || 'Lỗi máy chủ'), { ma: r.status }); return d; }
+export const api = { xepHang: k => goi('xep-hang?sapXep=' + (k || 'nangLuc')), nguoi: t => goi('nguoi?ten=' + encodeURIComponent(t)), dangKy: () => goi('dang-ky', { ten: S.s.ten, ma: S.s.ma }) };
+export async function gui(phan) {          // gửi kết quả lên máy chủ; lỗi mạng thì xếp hàng gửi lại
+  const s = S.s; s.hang.push(phan); luu(); const con = []; let hs = null;
+  for (const p of s.hang) { try { hs = await goi('luu', { ten: s.ten, ma: s.ma, ...p }); } catch (e) { if (e.ma && e.ma < 500) continue; con.push(p); } }
+  s.hang = con; if (hs) { s.nangLuc = hs.nangLuc; s.hs = hs; } luu(); return hs;
+}
