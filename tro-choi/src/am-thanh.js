@@ -2,14 +2,14 @@
 // File nằm ở public/am-thanh/<tên>.ogg. File chưa có thì bỏ qua, game vẫn chạy bình thường.
 const KHOA = 'cttt-am', DUONG = 'am-thanh/', CHEO = 2.5;   // CHEO: giây chồng nhạc khi lặp và khi đổi bài
 let nhuong = false, ctx, tong, gNhac, gHieu, bo = {}, dangNap = {}, hien = null, ten = null, treo = null, cd = {};
-const cai = (() => { try { return { nhac: .6, hieu: .8, tat: false, ...JSON.parse(localStorage.getItem(KHOA) || '{}') }; } catch { return { nhac: .6, hieu: .8, tat: false }; } })();
+const cai = (() => { try { return { nhac: .6, hieu: .8, tat: false, nhacTat: false, hieuTat: false, ...JSON.parse(localStorage.getItem(KHOA) || '{}') }; } catch { return { nhac: .6, hieu: .8, tat: false, nhacTat: false, hieuTat: false }; } })();
 const luuCai = () => { try { localStorage.setItem(KHOA, JSON.stringify(cai)); } catch { } };
 
 function mo() {
   if (ctx) return ctx; const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
   ctx = new AC(); tong = ctx.createGain(); gNhac = ctx.createGain(); gHieu = ctx.createGain(); gNhac.connect(tong); gHieu.connect(tong); tong.connect(ctx.destination); datAm(); return ctx;
 }
-function datAm() { if (!ctx) return; const t = ctx.currentTime; tong.gain.setTargetAtTime(cai.tat ? 0 : 1, t, .05); gNhac.gain.value = cai.nhac; gHieu.gain.value = cai.hieu; }
+function datAm() { if (!ctx) return; const t = ctx.currentTime; tong.gain.setTargetAtTime(cai.tat ? 0 : 1, t, .05); gNhac.gain.value = cai.nhacTat ? 0 : cai.nhac; gHieu.gain.value = cai.hieuTat ? 0 : cai.hieu; }
 async function nap(t) {
   if (bo[t]) return bo[t]; if (!ctx) return null;
   return dangNap[t] ||= fetch(DUONG + t + '.ogg').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => ctx.decodeAudioData(b)).then(b => bo[t] = b).catch(() => null);
@@ -53,7 +53,7 @@ export async function hieu(t, { gian = 0, cao = 0, to = 1 } = {}) {
 export const nap_truoc = (...ds) => { if (ctx) ds.forEach(nap); else addEventListener('pointerdown', () => ds.forEach(nap), { once: true }); };
 
 // ---- đòn tối thượng: tạm dừng mọi âm thanh khác, chỉ nghe bản âm thanh riêng của nó ----
-const lamIm = b => { nhuong = b; if (!ctx) return; const t = ctx.currentTime; for (const [g, v] of [[gNhac, cai.nhac], [gHieu, cai.hieu]]) { g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(b ? 0 : v, t + (b ? .12 : .5)); } };
+const lamIm = b => { nhuong = b; if (!ctx) return; const t = ctx.currentTime; for (const [g, v] of [[gNhac, cai.nhacTat ? 0 : cai.nhac], [gHieu, cai.hieuTat ? 0 : cai.hieu]]) { g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(b ? 0 : v, t + (b ? .12 : .5)); } };
 // ten: file âm thanh. tuChay: phát ngay từ đầu rồi tự trả lại âm thanh khác khi hết. Không thì gọi dat(giây) theo thời điểm của phim: bản âm thanh tự bám theo phim.
 export function amDai(ten, { tuChay = false } = {}) {
   if (!ctx) return { dat() { }, dung() { } };
@@ -76,4 +76,4 @@ export function amDai(ten, { tuChay = false } = {}) {
 
 // ---- cài đặt ----
 export const caiDat = () => ({ ...cai });
-export function datCai(k, v) { cai[k] = v; luuCai(); datAm(); }
+export function datCai(k, v) { cai[k] = v; luuCai(); datAm(); dispatchEvent(new Event('cttt-am')); }

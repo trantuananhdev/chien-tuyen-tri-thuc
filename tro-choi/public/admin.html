@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex"><title>Quản trị · Chiến Tuyến Tri Thức</title>
+<style>
+  :root { --nen: #14102b; --nen2: #1d1840; --chu: #f4efe2; --mo: #a79fc9; --vien: #3a3270; --cam: #ffb050; --ngoc: #5ef0e0; --do: #ff7a7a; --luc: #6ff0a4; }
+  * { box-sizing: border-box; } body { margin: 0; background: var(--nen); color: var(--chu); font: 15px/1.45 "Segoe UI", system-ui, sans-serif; min-height: 100vh; }
+  h1, h2, h3 { margin: 0; } a { color: var(--ngoc); }
+  button { font: inherit; color: var(--chu); background: rgba(58, 50, 112, .55); border: 1px solid var(--vien); border-radius: 8px; padding: 7px 14px; min-height: 36px; cursor: pointer; } button:hover:not(:disabled) { border-color: var(--ngoc); } button:disabled { opacity: .45; cursor: not-allowed; }
+  button.chinh { background: linear-gradient(180deg, #ffc468, #ff9a2e); color: #2a1500; border-color: #ffd28a; font-weight: 800; } button.nguy { border-color: #8a3a4a; color: #ffb0b8; } button.nguy:hover:not(:disabled) { border-color: var(--do); }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--ngoc); outline-offset: 2px; }
+  input { font: inherit; color: var(--chu); background: rgba(10, 8, 30, .7); border: 1px solid var(--vien); border-radius: 8px; padding: 8px 12px; width: 100%; }
+  .mo { color: var(--mo); } .loi { color: var(--do); } .nho { font-size: 13px; }
+  .dang-nhap { max-width: 400px; margin: 14vh auto; padding: 24px; background: var(--nen2); border: 1px solid var(--vien); border-radius: 14px; display: grid; gap: 12px; }
+  header { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 10px 20px; background: rgba(15, 12, 36, .9); border-bottom: 1px solid var(--vien); position: sticky; top: 0; z-index: 5; } header h1 { font-size: 18px; margin-right: auto; } header h1 span { color: var(--cam); font-style: italic; }
+  nav { display: flex; gap: 6px; } nav button { border: 0; background: transparent; color: var(--mo); font-weight: 700; padding: 8px 14px; } nav button.dang { color: var(--chu); box-shadow: inset 0 -3px 0 var(--ngoc); border-radius: 0; }
+  main { max-width: 1180px; margin: 0 auto; padding: 18px 20px 60px; }
+  .luoi-k { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 18px; } .k { background: var(--nen2); border: 1px solid var(--vien); border-radius: 12px; padding: 14px 16px; } .k b { display: block; font-size: 30px; color: var(--cam); line-height: 1.1; } .k span { color: var(--mo); font-size: 13px; } .k small { display: block; color: var(--mo); font-size: 12px; margin-top: 2px; }
+  .luoi { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; margin-bottom: 14px; } .the { background: var(--nen2); border: 1px solid var(--vien); border-radius: 12px; padding: 16px; } .the h2 { font-size: 15px; margin-bottom: 10px; color: var(--cam); }
+  .cot { display: flex; align-items: flex-end; gap: 4px; height: 130px; margin-top: 6px; } .cot > div { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; min-width: 0; } .cot i { display: block; width: 100%; background: linear-gradient(180deg, var(--ngoc), #2a9d95); border-radius: 3px 3px 0 0; min-height: 2px; } .cot i.c { background: linear-gradient(180deg, var(--cam), #c9721a); } .cot em { font-style: normal; font-size: 11px; color: var(--mo); margin-top: 4px; } .cot u { text-decoration: none; font-size: 11px; color: var(--chu); height: 16px; }
+  .ngang { display: grid; grid-template-columns: 150px 1fr 64px; gap: 8px; align-items: center; margin: 5px 0; font-size: 13px; } .ngang .t { height: 10px; background: rgba(10, 8, 30, .8); border-radius: 5px; overflow: hidden; } .ngang .t i { display: block; height: 100%; background: var(--ngoc); } .ngang span:last-child { text-align: right; color: var(--mo); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; } th { text-align: left; color: var(--mo); font-weight: 600; font-size: 12px; padding: 6px 8px; border-bottom: 1px solid var(--vien); white-space: nowrap; } td { padding: 8px; border-bottom: 1px solid rgba(58, 50, 112, .5); } tr.hang-n { cursor: pointer; } tr.hang-n:hover td { background: rgba(94, 240, 224, .07); } .khoa-t { color: var(--do); font-weight: 700; } .cuon { overflow-x: auto; }
+  .thanh-tk { display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; } .thanh-tk input { max-width: 340px; }
+  .phu { position: fixed; inset: 0; background: rgba(8, 6, 22, .75); display: grid; place-items: center; z-index: 20; padding: 12px; } .hop { width: min(640px, 100%); max-height: 90vh; overflow: auto; background: var(--nen2); border: 1px solid var(--vien); border-radius: 14px; padding: 20px 22px; } .hop h2 { margin-bottom: 4px; } .hanh { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0 4px; }
+  .tb { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--nen2); border: 1px solid var(--luc); border-radius: 999px; padding: 8px 18px; z-index: 30; }
+</style></head>
+<body>
+<div id="goc"></div><div class="tb" id="tb" hidden></div>
+<script>
+const $ = (s, r = document) => r.querySelector(s), goc = $('#goc');
+const CD = { hat: 'Phân tử khí và lượng chất', boyle: 'Định luật Boyle', pittong: 'Áp suất, pit-tông, Pascal', nhiet: 'Đẳng áp và đẳng tích', trangthai: 'Phương trình trạng thái', mol: 'Clapeyron, hỗn hợp', tocdo: 'Áp suất và động năng', noinang: 'Nội năng, định luật I' };
+const e = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ngay = t => t ? new Date(t).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '-', pc = (a, b) => b ? Math.round(a / b * 100) : 0;
+const tb = (t, bad) => { const d = $('#tb'); d.textContent = t; d.style.borderColor = bad ? 'var(--do)' : 'var(--luc)'; d.hidden = false; clearTimeout(tb.h); tb.h = setTimeout(() => d.hidden = true, 2600); };
+let khoa = sessionStorage.getItem('cttt-admin') || '', tab = 'tq';
+async function goi(duong, than) {
+  const r = await fetch('/api/' + duong, { method: than ? 'POST' : 'GET', headers: { 'x-admin-key': khoa, ...(than ? { 'content-type': 'application/json' } : {}) }, body: than ? JSON.stringify(than) : undefined });
+  const d = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(d.loi || 'Lỗi máy chủ'), { ma: r.status }); return d;
+}
+function manVao(loi = '') {
+  goc.innerHTML = `<form class="dang-nhap" id="f"><h1>Quản trị <span style="color:var(--cam)">Chiến Tuyến Tri Thức</span></h1><p class="mo">Nhập khóa quản trị (biến môi trường <code>ADMIN_KEY</code> trên máy chủ).</p>
+    <input id="k" type="password" autocomplete="current-password" placeholder="Khóa quản trị" aria-label="Khóa quản trị"><div class="loi" role="alert">${e(loi)}</div><button class="chinh" type="submit">Vào trang quản trị</button><p class="mo nho"><a href="/">← Về game</a></p></form>`;
+  $('#k').focus(); $('#f').onsubmit = async ev => { ev.preventDefault(); khoa = $('#k').value; try { await goi('admin/tong-quan'); sessionStorage.setItem('cttt-admin', khoa); khung(); } catch (er) { manVao(er.ma ? er.message : 'Chưa kết nối được máy chủ'); } };
+}
+function khung() {
+  goc.innerHTML = `<header><h1>Quản trị <span>Chiến Tuyến Tri Thức</span></h1><nav role="tablist"><button data-t="tq" role="tab">Tổng quan</button><button data-t="ng" role="tab">Người chơi</button></nav><button id="lm">Làm mới</button><button id="thoat">Thoát</button></header><main id="nd"></main>`;
+  document.querySelectorAll('nav button').forEach(b => { b.classList.toggle('dang', b.dataset.t === tab); b.onclick = () => { tab = b.dataset.t; khung(); }; });
+  $('#lm').onclick = () => (tab === 'tq' ? tongQuan() : nguoi($('#q')?.value || '')); $('#thoat').onclick = () => { sessionStorage.removeItem('cttt-admin'); khoa = ''; manVao(); };
+  tab === 'tq' ? tongQuan() : nguoi();
+}
+const loiTai = er => { if (er.ma === 401) { sessionStorage.removeItem('cttt-admin'); return manVao(er.message); } $('#nd').innerHTML = `<p class="loi">${e(er.ma ? er.message : 'Chưa kết nối được máy chủ')}</p>`; };
+function cot(ds, k, cl = '') { const mx = Math.max(1, ...ds.map(x => x[k])); return `<div class="cot">${ds.map(x => `<div title="${e(x.ngay)}: ${x[k]}"><u>${x[k] || ''}</u><i class="${cl}" style="height:${Math.round(x[k] / mx * 100)}%"></i><em>${x.ngay.slice(8)}</em></div>`).join('')}</div>`; }
+async function tongQuan() {
+  $('#nd').innerHTML = '<p class="mo">Đang tải…</p>'; let d; try { d = await goi('admin/tong-quan'); } catch (er) { return loiTai(er); }
+  const tl = pc(d.dung, d.cau), tong = Object.values(d.hang).reduce((a, b) => a + b, 0) || 1, tgb = d.cau ? Math.round(d.giay / d.cau * 10) / 10 : 0;
+  const hang = Object.entries(d.hang).map(([k, v]) => `<div class="ngang"><span>${k}</span><div class="t"><i style="width:${pc(v, tong)}%"></i></div><span>${v} người</span></div>`).join('');
+  const cds = Object.keys(CD).map(k => { const a = d.cd[k]; return `<div class="ngang"><span title="${e(CD[k])}">${e(CD[k])}</span><div class="t"><i style="width:${a ? pc(a.dung, a.cau) : 0}%;background:${a && pc(a.dung, a.cau) < 55 ? 'var(--cam)' : 'var(--ngoc)'}"></i></div><span>${a ? pc(a.dung, a.cau) + '%' : '-'}</span></div>`; }).join('');
+  const kho = Object.keys(CD).map(k => ({ k, a: d.cd[k] })).filter(x => x.a && x.a.cau >= 10).sort((x, y) => pc(x.a.dung, x.a.cau) - pc(y.a.dung, y.a.cau))[0];
+  const dong = x => `<tr class="hang-n" data-u="${e(x.tenDn)}"><td><b>${e(x.ten)}</b><br><span class="mo nho">@${e(x.tenDn)}</span></td><td>${x.hang} · ${x.nangLuc}</td><td>${ngay(x.taoLuc)}</td></tr>`;
+  $('#nd').innerHTML = `<div class="luoi-k"><div class="k"><b>${d.nguoi}</b><span>Người chơi</span><small>${d.khoa ? d.khoa + ' bị khóa' : 'không ai bị khóa'}</small></div><div class="k"><b>${d.hoatDong24h}</b><span>Hoạt động 24 giờ</span><small>${d.hoatDong7n} trong 7 ngày</small></div>
+    <div class="k"><b>${d.cau.toLocaleString('vi-VN')}</b><span>Câu đã làm</span><small>${tl}% đúng · ${tgb} giây mỗi câu</small></div><div class="k"><b>${d.thi}</b><span>Lượt thi thử</span></div><div class="k"><b>${d.trum4}</b><span>Hạ Trùm cả 4 thế kỷ</span></div></div>
+    ${kho ? `<p class="mo">Chủ đề khó nhất: <b style="color:var(--cam)">${e(CD[kho.k])}</b> (${pc(kho.a.dung, kho.a.cau)}% đúng trên ${kho.a.cau} câu). Có thể nhắc cả lớp ôn lại phần này.</p>` : ''}
+    <div class="luoi"><div class="the"><h2>Đăng ký mới 14 ngày qua</h2>${cot(d.hom, 'dangKy')}</div><div class="the"><h2>Người chơi hoạt động mỗi ngày</h2>${cot(d.hom, 'hoatDong', 'c')}</div></div>
+    <div class="luoi"><div class="the"><h2>Tỉ lệ đúng theo chủ đề</h2>${cds}<p class="mo nho">Màu cam: dưới 55%, cần chú ý.</p></div><div class="the"><h2>Phân bố hạng</h2>${hang}</div></div>
+    <div class="luoi"><div class="the"><h2>Mới đăng ký</h2><table><tr><th>Tên</th><th>Hạng</th><th>Ngày tạo</th></tr>${d.moiNhat.map(dong).join('') || '<tr><td class="mo">Chưa có ai</td></tr>'}</table></div><div class="the"><h2>Năng lực cao nhất</h2><table><tr><th>Tên</th><th>Hạng</th><th>Ngày tạo</th></tr>${d.gioi.map(dong).join('') || '<tr><td class="mo">Chưa có ai</td></tr>'}</table></div></div>`;
+  document.querySelectorAll('tr[data-u]').forEach(r => r.onclick = () => chiTiet(r.dataset.u));
+}
+async function nguoi(q = '') {
+  $('#nd').innerHTML = `<div class="thanh-tk"><input id="q" type="search" placeholder="Tìm theo tên đăng nhập hoặc tên hiển thị" value="${e(q)}" aria-label="Tìm người chơi"><button id="tim">Tìm</button></div><div id="ds"><p class="mo">Đang tải…</p></div>`;
+  const tim = () => nguoi($('#q').value); $('#tim').onclick = tim; $('#q').onkeydown = ev => { if (ev.key === 'Enter') tim(); };
+  let d; try { d = await goi('admin/nguoi?q=' + encodeURIComponent(q)); } catch (er) { return loiTai(er); }
+  $('#ds').innerHTML = `<div class="cuon"><table><tr><th>Tên hiển thị</th><th>Đăng nhập</th><th>Hạng</th><th>Câu</th><th>Đúng</th><th>Thi</th><th>Trùm</th><th>Tạo</th><th>Hoạt động</th><th></th></tr>${d.ds.map(x => `<tr class="hang-n" data-u="${e(x.tenDn)}"><td><b>${e(x.ten)}</b></td><td class="mo">@${e(x.tenDn)}</td><td>${x.hang} · ${x.nangLuc}</td><td>${x.cau}</td><td>${x.dung == null ? '-' : x.dung + '%'}</td><td>${x.thi}</td><td>${x.trum ? '👑'.repeat(x.trum) : '-'}</td><td>${ngay(x.taoLuc)}</td><td>${ngay(x.capNhat)}</td><td>${x.khoa ? '<span class="khoa-t">Đã khóa</span>' : ''}</td></tr>`).join('') || '<tr><td colspan="10" class="mo">Không tìm thấy ai.</td></tr>'}</table></div><p class="mo nho">${d.tong} tài khoản${d.tong > d.ds.length ? ` (hiện ${d.ds.length})` : ''}. Bấm một dòng để xem chi tiết và thao tác.</p>`;
+  document.querySelectorAll('tr[data-u]').forEach(r => r.onclick = () => chiTiet(r.dataset.u));
+}
+async function chiTiet(tdn) {
+  let p; try { p = await goi('admin/chi-tiet?tenDn=' + encodeURIComponent(tdn)); } catch (er) { return tb(er.message, 1); }
+  const t = p.cay.cau + p.thi.cau, dg = p.cay.dung + p.thi.dung, m = document.createElement('div'); m.className = 'phu';
+  m.innerHTML = `<div class="hop" role="dialog" aria-modal="true" aria-label="Chi tiết người chơi"><h2>${e(p.ten)} ${p.khoa ? '<span class="khoa-t nho">(đã khóa)</span>' : ''}</h2><p class="mo">@${e(p.tenDn)} · tạo ${ngay(p.taoLuc)} · hoạt động ${ngay(p.capNhat)}</p>
+    <div class="luoi-k" style="margin-top:12px"><div class="k"><b>${Math.round(p.nangLuc)}</b><span>${p.hang}</span></div><div class="k"><b>${t}</b><span>câu · ${pc(dg, t)}% đúng</span></div><div class="k"><b>${p.thi.phien}</b><span>lượt thi thử</span></div><div class="k"><b>${p.tran.thang}/${p.tran.thang + p.tran.thua}</b><span>trận thắng · ${p.tran.trum} Trùm</span></div></div>
+    ${Object.keys(CD).map(k => { const a = p.cd[k]; return `<div class="ngang"><span>${e(CD[k])}</span><div class="t"><i style="width:${a ? pc(a.dung, a.cau) : 0}%"></i></div><span>${a ? pc(a.dung, a.cau) + '%' : '-'}</span></div>`; }).join('')}
+    <div class="hanh"><button id="a-khoa" class="${p.khoa ? '' : 'nguy'}">${p.khoa ? 'Mở khóa' : 'Khóa tài khoản'}</button><button id="a-mk">Đặt lại mật khẩu</button><button id="a-ten">Đổi tên hiển thị</button><button id="a-xoa" class="nguy">Xóa</button><button id="a-dong" style="margin-left:auto">Đóng</button></div><div class="loi" id="a-loi" role="alert"></div></div>`;
+  document.body.append(m); const q = x => $(x, m), xong = () => { m.remove(); tab === 'tq' ? tongQuan() : nguoi($('#q')?.value || ''); }, bao = nd => q('#a-loi').textContent = nd;
+  m.onclick = ev => { if (ev.target === m) m.remove(); }; q('#a-dong').onclick = () => m.remove();
+  const lam = async (d, bd, ok) => { try { await goi(d, bd); tb(ok); xong(); } catch (er) { bao(er.message); } };
+  q('#a-khoa').onclick = () => lam('admin/khoa', { tenDn: p.tenDn, khoa: !p.khoa }, p.khoa ? 'Đã mở khóa' : 'Đã khóa tài khoản');
+  q('#a-mk').onclick = () => { const mk = prompt(`Mật khẩu mới cho ${p.ten} (ít nhất 6 ký tự).\nNgười này sẽ bị đăng xuất khỏi mọi máy.`); if (mk) lam('admin/dat-mat-khau', { tenDn: p.tenDn, matKhau: mk }, 'Đã đặt lại mật khẩu'); };
+  q('#a-ten').onclick = () => { const ten = prompt('Tên hiển thị mới:', p.ten); if (ten && ten !== p.ten) lam('admin/doi-ten', { tenDn: p.tenDn, ten }, 'Đã đổi tên'); };
+  q('#a-xoa').onclick = () => { if (prompt(`Xóa vĩnh viễn tài khoản "${p.tenDn}" cùng toàn bộ thống kê? Không hoàn lại được.\nGõ đúng tên đăng nhập để xác nhận:`) === p.tenDn) lam('admin/xoa', { tenDn: p.tenDn }, 'Đã xóa tài khoản'); else bao('Chưa xóa: tên đăng nhập gõ chưa khớp.'); };
+}
+khoa ? goi('admin/tong-quan').then(khung, () => manVao()) : manVao();
+</script></body></html>

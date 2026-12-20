@@ -1,6 +1,6 @@
-# Chiến Tuyến Tri Thức (bản chơi 1.0)
+# Chiến Tuyến Tri Thức (bản chơi 1.3)
 
-Game ôn thi Vật lí 12, bản đồ **Chất khí** (869 câu). Giải đề lấy vàng, phép, năng lượng; dựng đội 8 Tộc x 4 loại quân; đánh 4 vòng rồi Trùm Bình Áp qua 4 thế kỷ. Có đăng nhập bằng tên, **bảng xếp hạng**, **hồ sơ thống kê** (số câu, độ chính xác, thời gian mỗi câu theo chủ đề và mức khó, lịch sử phiên) mà người khác xem được.
+Game ôn thi Vật lí 12, bản đồ **Chất khí** (869 câu). Giải đề lấy vàng, phép, năng lượng; dựng đội 8 Tộc x 4 loại quân; đánh 4 vòng rồi Trùm Bình Áp qua 4 thế kỷ. Có **tài khoản** (đăng ký, đăng nhập, đổi tên, đổi mật khẩu), **bảng xếp hạng**, **hồ sơ thống kê** (số câu, độ chính xác, thời gian mỗi câu theo chủ đề và mức khó, lịch sử phiên) mà người khác xem được.
 
 ## Chạy thử trên máy
 
@@ -17,15 +17,30 @@ Cách 1, qua git (khuyên dùng): đưa repo lên GitHub, trong Netlify chọn *
 
 Cách 2, dùng dòng lệnh: `npx netlify-cli deploy --prod --dir=public --functions=netlify/functions` (chạy trong thư mục `tro-choi`, lần đầu sẽ hỏi đăng nhập Netlify và chọn site).
 
-Dữ liệu người chơi lưu bằng **Netlify Blobs** nên không cần tạo cơ sở dữ liệu hay khóa bí mật nào.
+Dữ liệu người chơi lưu bằng **Netlify Blobs** nên không cần tạo cơ sở dữ liệu.
+
+**Trang quản trị** (`/admin.html`) cần một khóa do bạn tự đặt: trong Netlify vào **Site configuration > Environment variables**, thêm `ADMIN_KEY` với một chuỗi dài, khó đoán (ví dụ 20 ký tự trở lên), rồi deploy lại. Chưa đặt khóa này thì mọi lệnh quản trị bị từ chối (an toàn mặc định). Khóa chỉ nằm trong trình duyệt của bạn ở tab đang mở. Khi chạy thử trên máy (`npm run chay`) khóa mặc định là `admin-thu-nghiem`, chỉ dùng ở localhost.
 
 ## Cách hoạt động của lưu trữ và bảng xếp hạng
 
 - Máy người chơi giữ toàn bộ tiến trình (vàng, quân, phép) trong `localStorage`.
 - Mỗi phiên giải đề gửi `POST /api/luu` với từng câu: chủ đề, bậc, dạng, điểm, số giây, có dùng trợ giúp không. Máy chủ tự tính lại thống kê và điểm Năng lực (kiểu Elo, có xác suất đoán mò). Chỉ phiên **Thi thử** đổi điểm Năng lực.
-- Tên được "giữ chỗ" bằng một mã ngẫu nhiên nằm trong máy người chơi (máy chủ chỉ lưu bản băm), nên người khác không dùng lại được tên đó. Xóa dữ liệu trình duyệt thì mất quyền với tên cũ.
-- `GET /api/xep-hang?sapXep=nangLuc|dung|toc|cau`, `GET /api/nguoi?ten=...`.
+- **Tài khoản:** tên đăng nhập (3 đến 20 ký tự: chữ không dấu, số, dấu chấm, gạch dưới; không đổi được) và tên hiển thị (có dấu, đổi được, không trùng). Mật khẩu được băm bằng scrypt kèm muối; máy chủ không lưu mật khẩu gốc. Đăng nhập trả về một chìa khóa phiên (gửi trong tiêu đề `Authorization: Bearer`), mỗi tài khoản giữ tối đa 5 máy. Sai mật khẩu 5 lần thì khóa 60 giây. Đổi mật khẩu thì các máy khác bị đăng xuất.
+- `POST /api/dang-ky`, `/api/dang-nhap`, `/api/dang-xuat`, `/api/doi-ten`, `/api/doi-mat-khau`, `GET /api/toi`.
+- `GET /api/xep-hang?sapXep=nangLuc|dung|toc|cau`, `GET /api/nguoi?ten=...` (công khai, không lộ mật khẩu).
+- **Quản trị** (tiêu đề `x-admin-key`): `GET /api/admin/tong-quan`, `/admin/nguoi?q=`, `/admin/chi-tiet?tenDn=`; `POST /api/admin/khoa`, `/dat-mat-khau`, `/doi-ten`, `/xoa`. Trang `admin.html` có tổng quan (người chơi, hoạt động, tỉ lệ đúng theo chủ đề, phân bố hạng, đăng ký 14 ngày) và quản lý người chơi.
+- Tài khoản dạng cũ (bản 1.0 chỉ có tên) không còn dùng được; người chơi tạo tài khoản mới.
 - Nếu mất mạng, kết quả được xếp hàng và gửi lại ở lần sau.
+
+## Cài đặt trong game
+
+Nút bánh răng ở góc trên: bật/tắt và chỉnh âm lượng nhạc nền, hiệu ứng, đổi tên hiển thị, đổi mật khẩu, xem lại phim Hóa thân, đăng xuất. Nút loa cạnh đó (hoặc phím M) tắt/bật toàn bộ âm thanh. Trong trận, nút **Tạm dừng** (hoặc phím Esc) dừng trận, chỉnh âm thanh hoặc rút quân (có bước xác nhận).
+
+## Chế độ thử (chỉ ở localhost)
+
+- `?thu=1`: đội 3 sao, nhiều vàng, đủ năng lượng, quân không chết, để xem kỹ năng và Hóa thân.
+- `?thu=2`: luật chơi thường, bắt đầu như người vừa giải xong một lượt Cày đề (42 vàng, 100 năng lượng, 3 phép) để thử vòng "cày đề, mua quân, ra trận, cày lần nữa".
+- `?thu=0`: tắt chế độ thử. Mỗi lần mở địa chỉ có `?thu=` thì trạng thái chơi được đặt lại.
 
 ## Giới hạn đã biết
 

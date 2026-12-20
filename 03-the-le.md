@@ -497,3 +497,11 @@ Bản 1 đã ghi sẵn dữ liệu từng câu, nên khi có đăng nhập thì 
 - **Đã có:** tên người chơi, cày đề 4 gói, thi thử 20 câu/25 phút, cửa hàng và ghép sao, kho phép tích lũy và ghép sao, Chiến tích, trận 3D tự đánh (tua x1 x2 x3, rút quân), Nộ, phép bổ trợ cộng hưởng, tất sát vừa, Hóa thân cấp 1–3 (phim chiếu ở lần đầu), Trùm Bình Áp đổi thế ở 70% và 35% máu và chỉ hồi nửa số máu đã mất, báo cáo sau trận, bảng xếp hạng, hồ sơ công khai, lưu trên Netlify Blobs.
 - **Rút gọn:** vòng chỉ có một bản đồ; không có Hầm Sai và Tộc Nhiễu riêng (vòng 4 chỉ mạnh hơn); thưởng vàng khi thắng là con số cố định; trợ giúp chỉ ở Cày đề; chưa có âm thanh; chưa có hàng Hỗ trợ mua thêm ô.
 - **Số liệu thật trong bản này:** quân 1 sao x1, 2 sao x1,8, 3 sao x3,2; Chiến tích +5% mỗi lần (tối đa 4); thạo +10% mỗi sao; thời gian trận 40 giây, Trùm 60 giây; Trùm 15000 máu x hệ số thế kỷ x (1 + 0,5 x số thế kỷ đã qua). Xem `src/luat.js` và `src/tran.js`.
+
+## 19. Bản 1.3: tài khoản, cài đặt, trang quản trị
+
+- **Tài khoản thay cho tên trần:** đăng ký (tên đăng nhập + tên hiển thị + mật khẩu), đăng nhập, đổi tên hiển thị, đổi mật khẩu, đăng xuất. Chơi được trên nhiều máy bằng cùng tài khoản; tiến trình chơi (vàng, quân) vẫn nằm trên từng máy, còn thống kê và xếp hạng nằm ở máy chủ.
+- **Cài đặt:** nhạc nền và hiệu ứng bật/tắt riêng, chỉnh âm lượng riêng; nút loa nhanh và phím M; trong trận có menu Tạm dừng thay cho nút Rút quân (rút quân phải xác nhận).
+- **Trang chính "việc nên làm tiếp":** game đọc trạng thái rồi gợi ý một bước (chưa có quân thì Cày đề; có vàng và còn ô trống thì Mua quân; quân còn ở hàng chờ thì Chuẩn bị đội; Tộc yếu thì Cày đề đúng Tộc đó; ngược lại thì Ra trận). Màn kết quả giải đề cũng đổi nút chính theo tình huống (đủ vàng thì "Mua quân").
+- **Quản trị:** trang `admin.html` cho người điều hành lớp: số người chơi, hoạt động 24 giờ và 7 ngày, tỉ lệ đúng theo chủ đề (chủ đề khó nhất), phân bố hạng, đăng ký mỗi ngày; xem, tìm, khóa, đặt lại mật khẩu, đổi tên, xóa người chơi.
+

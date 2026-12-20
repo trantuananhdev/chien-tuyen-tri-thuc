@@ -1,17 +1,20 @@
 // Trạng thái người chơi (lưu trên máy), kinh tế, cửa hàng, ghép sao, phép, và liên lạc với máy chủ.
 import { TOC, TOC_THEO, TOC_THEO_CD, LOAI, O_TRAN, O_CHO, GIA_ROLL, O_CUA, PHEP_CAU, NANG_TOI_DA } from './luat.js';
 import { hieu as amHieu } from './am-thanh.js';
-const KHOA = 'cttt-v1', ngau = a => a[Math.floor(Math.random() * a.length)];
+const KHOA = 'cttt-v1', TOKEN = 'cttt-tk', ngau = a => a[Math.floor(Math.random() * a.length)];
 export const S = { s: null };           // S.s = trạng thái hiện tại
 let dem = 1; const moiId = () => 'q' + Date.now().toString(36) + (dem++);
 
-export const trang = ten => ({ ten, ma: Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join(''), vang: 14, theKy: 1, vong: 1, no: 0, nang: 0, trumMau: 1, xong: false,
+export const trang = (ten, tenDn = '') => ({ ten, tenDn, vang: 14, theKy: 1, vong: 1, no: 0, nang: 0, trumMau: 1, xong: false,
   doi: [], tran: Array(O_TRAN[0]).fill(null), cho: Array(O_CHO).fill(null), cua: [], tocChinh: null, phep: {}, phepMang: [null, null, null], dem: {}, nangLuc: 1000, q: {}, gan: {}, tk: { cay: 0, dung: 0, giay: 0 }, hang: [], daXemPhim: false, taoLuc: Date.now() });
 
-export function nap() { try { const d = JSON.parse(localStorage.getItem(KHOA) || 'null'); if (d?.ten) { const t = JSON.parse(localStorage.getItem(KHOA + ':' + d.ten.toLowerCase()) || 'null'); if (t) return (S.s = Object.assign(trang(d.ten), t)); } } catch {} return null; }
-export function luu() { const s = S.s; if (!s) return; localStorage.setItem(KHOA, JSON.stringify({ ten: s.ten })); localStorage.setItem(KHOA + ':' + s.ten.toLowerCase(), JSON.stringify(s)); }
-export function dangXuat() { localStorage.removeItem(KHOA); S.s = null; }
-export function vaoGame(ten) { const t = localStorage.getItem(KHOA + ':' + ten.toLowerCase()); S.s = t ? Object.assign(trang(ten), JSON.parse(t)) : trang(ten); luu(); return S.s; }
+// Mỗi tài khoản có một chỗ lưu riêng trên máy (theo tên đăng nhập). Chìa khóa đăng nhập (token) nằm ở TOKEN.
+export function nap() { try { const d = JSON.parse(localStorage.getItem(KHOA) || 'null'); if (d?.tenDn && localStorage.getItem(TOKEN)) { const t = JSON.parse(localStorage.getItem(KHOA + ':' + d.tenDn) || 'null'); S.s = Object.assign(trang(d.ten || d.tenDn, d.tenDn), t || {}); if (d.ten) S.s.ten = d.ten; return S.s; } } catch {} return null; }
+export function luu() { const s = S.s; if (!s || !s.tenDn) return; localStorage.setItem(KHOA, JSON.stringify({ tenDn: s.tenDn, ten: s.ten })); localStorage.setItem(KHOA + ':' + s.tenDn, JSON.stringify(s)); }
+export async function dangXuat() { try { if (localStorage.getItem(TOKEN)) await goi('dang-xuat', {}); } catch {} localStorage.removeItem(KHOA); localStorage.removeItem(TOKEN); S.s = null; }
+export function vaoGame(h) {      // h: kết quả đăng nhập/đăng ký từ máy chủ { token, tenDn, ten, ... }
+  localStorage.setItem(TOKEN, h.token); const t = localStorage.getItem(KHOA + ':' + h.tenDn); S.s = Object.assign(trang(h.ten, h.tenDn), t ? JSON.parse(t) : {}); S.s.ten = h.ten; S.s.tenDn = h.tenDn; S.s.hs = h; S.s.nangLuc = h.nangLuc; luu(); return S.s;
+}
 
 // ----- thạo, quân -----
 export function thao(cd) { const g = S.s.gan[cd] || []; if (g.length < 10) return 0; const a = g.reduce((x, y) => x + y, 0) / g.length; return a >= .9 ? 3 : a >= .75 ? 2 : a >= .6 ? 1 : 0; }
@@ -51,6 +54,11 @@ export function thuBatDau() {
   }
   thuLamDay();
 }
+// Chế độ thử 2 (?thu=2, chỉ localhost): luật chơi thường, nhưng bắt đầu như người vừa giải xong một lượt Cày đề (ít vàng, 2 phép, 100 năng lượng) để thử vòng "cày đề, mua quân, ra trận, cày lần nữa".
+export function thuSauCay() {
+  const s = S.s; s.thu = false; s.thuSau = true; s.theKy = 1; s.vong = 1; s.trumMau = 1; s.xong = false; s.doi = []; s.cho = Array(O_CHO).fill(null); s.tran = Array(nTran()).fill(null); s.vang = 42; s.nang = 100; s.no = 0; s.phep = {}; s.phepMang = [null, null, null];
+  themPhep('nhiet', 1, 2); themPhep('hat', 1, 1); s.tk = { cay: 10, dung: 7, giay: 300 }; s.gan = { boyle: [1, 1, 0, 1, 1, 0, 1, 1, 0, 0] }; s.cua = []; lamMoiCua();
+}
 export function moRong() { const s = S.s, n = nTran(); while (s.tran.length < n) s.tran.push(null); }
 
 // ----- cửa hàng -----
@@ -83,10 +91,13 @@ export function thuongCau(q, ket) {        // ket: {d: 0..1, tg: dùng trợ gi�
 }
 
 // ----- máy chủ -----
-async function goi(duong, than) { const r = await fetch('/api/' + duong, than ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(than) } : undefined); const d = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(d.loi || 'Lỗi máy chủ'), { ma: r.status }); return d; }
-export const api = { xepHang: k => goi('xep-hang?sapXep=' + (k || 'nangLuc')), nguoi: t => goi('nguoi?ten=' + encodeURIComponent(t)), dangKy: () => goi('dang-ky', { ten: S.s.ten, ma: S.s.ma }) };
+async function goi(duong, than) {
+  const tk = localStorage.getItem(TOKEN), r = await fetch('/api/' + duong, { method: than ? 'POST' : 'GET', headers: { ...(than ? { 'content-type': 'application/json' } : {}), ...(tk ? { authorization: 'Bearer ' + tk } : {}) }, body: than ? JSON.stringify(than) : undefined });
+  const d = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(d.loi || 'Lỗi máy chủ'), { ma: r.status, truong: d.truong }); return d;
+}
+export const api = { xepHang: k => goi('xep-hang?sapXep=' + (k || 'nangLuc')), nguoi: t => goi('nguoi?ten=' + encodeURIComponent(t)), toi: () => goi('toi'), dangKy: d => goi('dang-ky', d), dangNhap: d => goi('dang-nhap', d), doiTen: ten => goi('doi-ten', { ten }), doiMatKhau: (cu, moi) => goi('doi-mat-khau', { cu, moi }) };
 export async function gui(phan) {          // gửi kết quả lên máy chủ; lỗi mạng thì xếp hàng gửi lại
   const s = S.s; s.hang.push(phan); luu(); const con = []; let hs = null;
-  for (const p of s.hang) { try { hs = await goi('luu', { ten: s.ten, ma: s.ma, ...p }); } catch (e) { if (e.ma && e.ma < 500) continue; con.push(p); } }
+  for (const p of s.hang) { try { hs = await goi('luu', p); } catch (e) { if (e.ma === 401) S.hetPhien = true; if (e.ma && e.ma < 500 && e.ma !== 401) continue; con.push(p); } }
   s.hang = con; if (hs) { s.nangLuc = hs.nangLuc; s.hs = hs; } luu(); return hs;
 }
