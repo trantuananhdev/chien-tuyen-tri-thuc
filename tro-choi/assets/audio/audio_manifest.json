@@ -1,0 +1,895 @@
+{
+ "version": 2,
+ "key": "D minor",
+ "bpm": 118,
+ "time_signature": "4/4",
+ "sample_rate": 48000,
+ "web_dir": "audio/",
+ "ogg_loop_pad_s": 0.1,
+ "duck_by_tier": {
+  "3": [
+   -3,
+   0.9
+  ],
+  "4": [
+   -8,
+   1.8
+  ]
+ },
+ "max_sfx_voices": 12,
+ "assets": {
+  "bgm_lobby_main": {
+   "event": "bgm_lobby_main",
+   "files": [
+    "bgm/bgm_lobby_main"
+   ],
+   "loop": true,
+   "bars": 32,
+   "duration_s": 65.085,
+   "volume": 0.3548,
+   "pitch_variation": 0,
+   "bus": "music",
+   "lufs": -17.0,
+   "true_peak": -7.3,
+   "use": "Đăng nhập, Trang chính, Hồ sơ"
+  },
+  "bgm_carousel_loop": {
+   "event": "bgm_carousel_loop",
+   "files": [
+    "bgm/bgm_carousel_loop"
+   ],
+   "loop": true,
+   "bars": 16,
+   "duration_s": 32.542,
+   "volume": 0.3162,
+   "pitch_variation": 0,
+   "bus": "music",
+   "lufs": -17.0,
+   "true_peak": -5.0,
+   "use": "Kết quả thắng, Bảng xếp hạng"
+  },
+  "bgm_study_loop": {
+   "event": "bgm_study_loop",
+   "files": [
+    "bgm/bgm_study_loop"
+   ],
+   "loop": true,
+   "bars": 32,
+   "duration_s": 65.085,
+   "volume": 0.2239,
+   "pitch_variation": 0,
+   "bus": "music",
+   "lufs": -17.0,
+   "true_peak": -5.5,
+   "use": "Cày đề, Thi thử"
+  },
+  "bgm_battle_stem_planning": {
+   "event": "bgm_battle_stem_planning",
+   "files": [
+    "bgm/bgm_battle_stem_planning"
+   ],
+   "loop": true,
+   "bars": 32,
+   "duration_s": 65.085,
+   "volume": 0.3162,
+   "pitch_variation": 0,
+   "bus": "music",
+   "lufs": -17.0,
+   "true_peak": -7.0,
+   "use": "Lớp nền: Chuẩn bị và cả trận"
+  },
+  "bgm_battle_stem_combat": {
+   "event": "bgm_battle_stem_combat",
+   "files": [
+    "bgm/bgm_battle_stem_combat"
+   ],
+   "loop": true,
+   "bars": 32,
+   "duration_s": 65.085,
+   "volume": 0.3758,
+   "pitch_variation": 0,
+   "bus": "music",
+   "lufs": -17.0,
+   "true_peak": -6.7,
+   "use": "Lớp giao tranh"
+  },
+  "bgm_battle_stem_boss": {
+   "event": "bgm_battle_stem_boss",
+   "files": [
+    "bgm/bgm_battle_stem_boss"
+   ],
+   "loop": true,
+   "bars": 32,
+   "duration_s": 65.085,
+   "volume": 0.3548,
+   "pitch_variation": 0,
+   "bus": "music",
+   "lufs": -17.0,
+   "true_peak": -5.3,
+   "use": "Lớp Trùm"
+  },
+  "bgm_battle_stem_overtime": {
+   "event": "bgm_battle_stem_overtime",
+   "files": [
+    "bgm/bgm_battle_stem_overtime"
+   ],
+   "loop": true,
+   "bars": 32,
+   "duration_s": 65.085,
+   "volume": 0.2512,
+   "pitch_variation": 0,
+   "bus": "music",
+   "lufs": -17.0,
+   "true_peak": -1.2,
+   "use": "Lớp 10 giây cuối"
+  },
+  "ui_hover": {
+   "event": "ui_hover",
+   "files": [
+    "sfx/ui/sfx_ui_hover"
+   ],
+   "loop": false,
+   "duration_s": 0.08,
+   "volume": 0.1904,
+   "pitch_variation": 0.04,
+   "bus": "ui",
+   "tier": 0,
+   "cooldown_ms": 60,
+   "max_voices": 2,
+   "lufs": -21.6,
+   "true_peak": -1.2,
+   "target_lufs": -36,
+   "use": "Rê chuột lên thẻ tướng, kỹ năng"
+  },
+  "ui_click": {
+   "event": "ui_click",
+   "files": [
+    "sfx/ui/sfx_ui_click"
+   ],
+   "loop": false,
+   "duration_s": 0.12,
+   "volume": 0.3741,
+   "pitch_variation": 0.03,
+   "bus": "ui",
+   "tier": 1,
+   "cooldown_ms": 50,
+   "max_voices": 2,
+   "lufs": -21.5,
+   "true_peak": -1.2,
+   "target_lufs": -30,
+   "use": "Bấm nút"
+  },
+  "ui_buy_unit": {
+   "event": "ui_buy_unit",
+   "files": [
+    "sfx/ui/sfx_ui_buy_unit"
+   ],
+   "loop": false,
+   "duration_s": 0.62,
+   "volume": 0.18,
+   "pitch_variation": 0.0,
+   "bus": "ui",
+   "tier": 2,
+   "cooldown_ms": 60,
+   "max_voices": 3,
+   "lufs": -10.1,
+   "true_peak": -1.2,
+   "target_lufs": -25,
+   "use": "Mua quân"
+  },
+  "ui_sell_unit": {
+   "event": "ui_sell_unit",
+   "files": [
+    "sfx/ui/sfx_ui_sell_unit"
+   ],
+   "loop": false,
+   "duration_s": 0.72,
+   "volume": 0.1803,
+   "pitch_variation": 0.03,
+   "bus": "ui",
+   "tier": 2,
+   "cooldown_ms": 80,
+   "max_voices": 2,
+   "lufs": -10.1,
+   "true_peak": -1.2,
+   "target_lufs": -25,
+   "use": "Bán quân"
+  },
+  "ui_reroll": {
+   "event": "ui_reroll",
+   "files": [
+    "sfx/ui/sfx_ui_reroll"
+   ],
+   "loop": false,
+   "duration_s": 0.47,
+   "volume": 0.1751,
+   "pitch_variation": 0.04,
+   "bus": "ui",
+   "tier": 2,
+   "cooldown_ms": 80,
+   "max_voices": 2,
+   "lufs": -10.9,
+   "true_peak": -1.2,
+   "target_lufs": -26,
+   "use": "Làm mới cửa hàng"
+  },
+  "ui_level_up_xp": {
+   "event": "ui_level_up_xp",
+   "files": [
+    "sfx/ui/sfx_ui_level_up_xp"
+   ],
+   "loop": false,
+   "duration_s": 1.219,
+   "volume": 0.2857,
+   "pitch_variation": 0,
+   "bus": "ui",
+   "tier": 3,
+   "cooldown_ms": 500,
+   "max_voices": 1,
+   "lufs": -10.1,
+   "true_peak": -1.2,
+   "target_lufs": -21,
+   "use": "Lên hạng, sang thế kỷ mới"
+  },
+  "gp_unit_pickup": {
+   "event": "gp_unit_pickup",
+   "files": [
+    "sfx/gameplay/sfx_gp_unit_pickup"
+   ],
+   "loop": false,
+   "duration_s": 0.17,
+   "volume": 0.1872,
+   "pitch_variation": 0.05,
+   "bus": "sfx",
+   "tier": 1,
+   "cooldown_ms": 40,
+   "max_voices": 2,
+   "lufs": -14.4,
+   "true_peak": -1.2,
+   "target_lufs": -29,
+   "use": "Chọn quân"
+  },
+  "gp_unit_drop": {
+   "event": "gp_unit_drop",
+   "files": [
+    "sfx/gameplay/sfx_gp_unit_drop"
+   ],
+   "loop": false,
+   "duration_s": 0.32,
+   "volume": 0.2766,
+   "pitch_variation": 0.05,
+   "bus": "sfx",
+   "tier": 1,
+   "cooldown_ms": 40,
+   "max_voices": 2,
+   "lufs": -16.8,
+   "true_peak": -1.2,
+   "target_lufs": -28,
+   "use": "Đặt quân vào ô"
+  },
+  "gp_merge_charge": {
+   "event": "gp_merge_charge",
+   "files": [
+    "sfx/gameplay/sfx_gp_merge_charge"
+   ],
+   "loop": false,
+   "duration_s": 0.576,
+   "volume": 0.1801,
+   "pitch_variation": 0,
+   "bus": "sfx",
+   "tier": 2,
+   "cooldown_ms": 100,
+   "max_voices": 2,
+   "lufs": -10.1,
+   "true_peak": -1.2,
+   "target_lufs": -25,
+   "use": "Hai quân bay vào quân thứ ba"
+  },
+  "gp_merge_2star": {
+   "event": "gp_merge_2star",
+   "files": [
+    "sfx/gameplay/sfx_gp_merge_2star"
+   ],
+   "loop": false,
+   "duration_s": 1.52,
+   "volume": 0.305,
+   "pitch_variation": 0,
+   "bus": "sfx",
+   "tier": 3,
+   "cooldown_ms": 200,
+   "max_voices": 2,
+   "lufs": -10.2,
+   "true_peak": -1.2,
+   "target_lufs": -20.5,
+   "use": "Ghép lên 2 sao"
+  },
+  "gp_merge_3star": {
+   "event": "gp_merge_3star",
+   "files": [
+    "sfx/gameplay/sfx_gp_merge_3star"
+   ],
+   "loop": false,
+   "duration_s": 3.02,
+   "volume": 0.4473,
+   "pitch_variation": 0,
+   "bus": "sfx",
+   "tier": 4,
+   "cooldown_ms": 400,
+   "max_voices": 1,
+   "lufs": -10.0,
+   "true_peak": -1.2,
+   "target_lufs": -17,
+   "use": "Ghép lên 3 sao"
+  },
+  "gp_item_combine": {
+   "event": "gp_item_combine",
+   "files": [
+    "sfx/gameplay/sfx_gp_item_combine"
+   ],
+   "loop": false,
+   "duration_s": 0.92,
+   "volume": 0.2257,
+   "pitch_variation": 0.02,
+   "bus": "sfx",
+   "tier": 3,
+   "cooldown_ms": 120,
+   "max_voices": 2,
+   "lufs": -10.1,
+   "true_peak": -1.2,
+   "target_lufs": -23,
+   "use": "Gắn phép, ghép phép"
+  },
+  "gp_countdown_tick": {
+   "event": "gp_countdown_tick",
+   "files": [
+    "sfx/gameplay/sfx_gp_countdown_tick"
+   ],
+   "loop": false,
+   "duration_s": 0.12,
+   "volume": 0.5372,
+   "pitch_variation": 0,
+   "bus": "sfx",
+   "tier": 1,
+   "cooldown_ms": 300,
+   "max_voices": 1,
+   "lufs": -22.6,
+   "true_peak": -1.2,
+   "target_lufs": -28,
+   "use": "10 giây cuối"
+  },
+  "gp_round_start": {
+   "event": "gp_round_start",
+   "files": [
+    "sfx/gameplay/sfx_gp_round_start"
+   ],
+   "loop": false,
+   "duration_s": 1.52,
+   "volume": 0.2818,
+   "pitch_variation": 0,
+   "bus": "sfx",
+   "tier": 3,
+   "cooldown_ms": 500,
+   "max_voices": 1,
+   "lufs": -10.0,
+   "true_peak": -1.2,
+   "target_lufs": -21,
+   "use": "Vào trận"
+  },
+  "gp_answer_correct": {
+   "event": "gp_answer_correct",
+   "files": [
+    "sfx/gameplay/sfx_gp_answer_correct"
+   ],
+   "loop": false,
+   "duration_s": 0.72,
+   "volume": 0.2036,
+   "pitch_variation": 0,
+   "bus": "sfx",
+   "tier": 2,
+   "cooldown_ms": 100,
+   "max_voices": 2,
+   "lufs": -10.2,
+   "true_peak": -1.2,
+   "target_lufs": -24,
+   "use": "Đáp đúng"
+  },
+  "gp_answer_wrong": {
+   "event": "gp_answer_wrong",
+   "files": [
+    "sfx/gameplay/sfx_gp_answer_wrong"
+   ],
+   "loop": false,
+   "duration_s": 0.62,
+   "volume": 0.1654,
+   "pitch_variation": 0,
+   "bus": "sfx",
+   "tier": 2,
+   "cooldown_ms": 100,
+   "max_voices": 2,
+   "lufs": -10.4,
+   "true_peak": -1.2,
+   "target_lufs": -26,
+   "use": "Đáp sai"
+  },
+  "cbt_hit_melee": {
+   "event": "cbt_hit_melee",
+   "files": [
+    "sfx/combat/sfx_cbt_hit_melee",
+    "sfx/combat/sfx_cbt_hit_melee_2",
+    "sfx/combat/sfx_cbt_hit_melee_3"
+   ],
+   "loop": false,
+   "duration_s": 0.22,
+   "volume": 0.2616,
+   "pitch_variation": 0.12,
+   "bus": "sfx",
+   "tier": 1,
+   "cooldown_ms": 90,
+   "max_voices": 4,
+   "lufs": -15.4,
+   "true_peak": -1.2,
+   "target_lufs": -27,
+   "use": "Đòn cận chiến, quân rơi xuống đất"
+  },
+  "cbt_hit_magic": {
+   "event": "cbt_hit_magic",
+   "files": [
+    "sfx/combat/sfx_cbt_hit_magic",
+    "sfx/combat/sfx_cbt_hit_magic_2",
+    "sfx/combat/sfx_cbt_hit_magic_3"
+   ],
+   "loop": false,
+   "duration_s": 0.62,
+   "volume": 0.1839,
+   "pitch_variation": 0.08,
+   "bus": "sfx",
+   "tier": 1,
+   "cooldown_ms": 110,
+   "max_voices": 3,
+   "lufs": -13.3,
+   "true_peak": -1.2,
+   "target_lufs": -28,
+   "use": "Đòn đánh xa"
+  },
+  "cbt_unit_death": {
+   "event": "cbt_unit_death",
+   "files": [
+    "sfx/combat/sfx_cbt_unit_death",
+    "sfx/combat/sfx_cbt_unit_death_2",
+    "sfx/combat/sfx_cbt_unit_death_3"
+   ],
+   "loop": false,
+   "duration_s": 0.82,
+   "volume": 0.1467,
+   "pitch_variation": 0.08,
+   "bus": "sfx",
+   "tier": 1,
+   "cooldown_ms": 120,
+   "max_voices": 3,
+   "lufs": -10.3,
+   "true_peak": -1.2,
+   "target_lufs": -27,
+   "use": "Quân ngã"
+  },
+  "cbt_skill_ready": {
+   "event": "cbt_skill_ready",
+   "files": [
+    "sfx/combat/sfx_cbt_skill_ready"
+   ],
+   "loop": false,
+   "duration_s": 0.72,
+   "volume": 0.1801,
+   "pitch_variation": 0,
+   "bus": "sfx",
+   "tier": 2,
+   "cooldown_ms": 150,
+   "max_voices": 2,
+   "lufs": -10.1,
+   "true_peak": -1.2,
+   "target_lufs": -25,
+   "use": "Kỹ năng đủ Nộ"
+  },
+  "cbt_skill_whirlwind": {
+   "event": "cbt_skill_whirlwind",
+   "files": [
+    "sfx/combat/sfx_cbt_skill_whirlwind"
+   ],
+   "loop": false,
+   "duration_s": 1.92,
+   "volume": 0.2832,
+   "pitch_variation": 0,
+   "bus": "sfx",
+   "tier": 3,
+   "cooldown_ms": 300,
+   "max_voices": 1,
+   "lufs": -10.0,
+   "true_peak": -1.2,
+   "target_lufs": -21,
+   "use": "Cuồng Phong"
+  },
+  "cbt_skill_cannon_charge": {
+   "event": "cbt_skill_cannon_charge",
+   "files": [
+    "sfx/combat/sfx_cbt_skill_cannon_charge"
+   ],
+   "loop": false,
+   "duration_s": 0.984,
+   "volume": 0.2238,
+   "pitch_variation": 0,
+   "bus": "sfx",
+   "tier": 3,
+   "cooldown_ms": 300,
+   "max_voices": 1,
+   "lufs": -10.0,
+   "true_peak": -6.2,
+   "target_lufs": -23,
+   "use": "Pháo Chấn Khí dồn sức"
+  },
+  "cbt_skill_cannon": {
+   "event": "cbt_skill_cannon",
+   "files": [
+    "sfx/combat/sfx_cbt_skill_cannon"
+   ],
+   "loop": false,
+   "duration_s": 2.22,
+   "volume": 0.3402,
+   "pitch_variation": 0,
+   "bus": "sfx",
+   "tier": 3,
+   "cooldown_ms": 300,
+   "max_voices": 1,
+   "lufs": -10.1,
+   "true_peak": -1.2,
+   "target_lufs": -19.5,
+   "use": "Pháo Chấn Khí bắn"
+  },
+  "cbt_skill_execute": {
+   "event": "cbt_skill_execute",
+   "files": [
+    "sfx/combat/sfx_cbt_skill_execute"
+   ],
+   "loop": false,
+   "duration_s": 1.82,
+   "volume": 0.4159,
+   "pitch_variation": 0,
+   "bus": "sfx",
+   "tier": 3,
+   "cooldown_ms": 300,
+   "max_voices": 1,
+   "lufs": -12.4,
+   "true_peak": -1.2,
+   "target_lufs": -20,
+   "use": "Tất sát, Trùm gục"
+  },
+  "cbt_boss_roar": {
+   "event": "cbt_boss_roar",
+   "files": [
+    "sfx/combat/sfx_cbt_boss_roar"
+   ],
+   "loop": false,
+   "duration_s": 1.646,
+   "volume": 0.2821,
+   "pitch_variation": 0.04,
+   "bus": "sfx",
+   "tier": 3,
+   "cooldown_ms": 900,
+   "max_voices": 1,
+   "lufs": -10.0,
+   "true_peak": -1.6,
+   "target_lufs": -21,
+   "use": "Trùm đấm, gầm"
+  },
+  "cbt_boss_phase": {
+   "event": "cbt_boss_phase",
+   "files": [
+    "sfx/combat/sfx_cbt_boss_phase"
+   ],
+   "loop": false,
+   "duration_s": 2.027,
+   "volume": 0.3981,
+   "pitch_variation": 0,
+   "bus": "sfx",
+   "tier": 4,
+   "cooldown_ms": 900,
+   "max_voices": 1,
+   "lufs": -10.0,
+   "true_peak": -2.5,
+   "target_lufs": -18,
+   "use": "Trùm đổi thế"
+  },
+  "cbt_ultimate_film": {
+   "event": "cbt_ultimate_film",
+   "files": [
+    "sfx/combat/sfx_cbt_ultimate_film"
+   ],
+   "loop": false,
+   "duration_s": 24.9,
+   "volume": 0.5012,
+   "pitch_variation": 0,
+   "bus": "sfx",
+   "tier": 4,
+   "cooldown_ms": 0,
+   "max_voices": 1,
+   "lufs": -10.0,
+   "true_peak": -4.3,
+   "target_lufs": -16,
+   "use": "Phim Hóa thân"
+  },
+  "cbt_ultimate_drain": {
+   "event": "cbt_ultimate_drain",
+   "files": [
+    "sfx/combat/sfx_cbt_ultimate_drain"
+   ],
+   "loop": false,
+   "duration_s": 5.7,
+   "volume": 0.5012,
+   "pitch_variation": 0,
+   "bus": "sfx",
+   "tier": 4,
+   "cooldown_ms": 0,
+   "max_voices": 1,
+   "lufs": -10.0,
+   "true_peak": -3.6,
+   "target_lufs": -16,
+   "use": "Hóa thân rút máu"
+  },
+  "cbt_round_win": {
+   "event": "cbt_round_win",
+   "files": [
+    "sfx/combat/sfx_cbt_round_win"
+   ],
+   "loop": false,
+   "duration_s": 2.62,
+   "volume": 0.3172,
+   "pitch_variation": 0,
+   "bus": "sfx",
+   "tier": 3,
+   "cooldown_ms": 0,
+   "max_voices": 1,
+   "lufs": -10.0,
+   "true_peak": -1.2,
+   "target_lufs": -20,
+   "use": "Thắng một vòng"
+  },
+  "cbt_round_lose": {
+   "event": "cbt_round_lose",
+   "files": [
+    "sfx/combat/sfx_cbt_round_lose"
+   ],
+   "loop": false,
+   "duration_s": 2.818,
+   "volume": 0.2527,
+   "pitch_variation": 0,
+   "bus": "sfx",
+   "tier": 3,
+   "cooldown_ms": 0,
+   "max_voices": 1,
+   "lufs": -10.1,
+   "true_peak": -1.2,
+   "target_lufs": -22,
+   "use": "Thua một vòng"
+  },
+  "cbt_victory": {
+   "event": "cbt_victory",
+   "files": [
+    "sfx/combat/sfx_cbt_victory"
+   ],
+   "loop": false,
+   "duration_s": 5.02,
+   "volume": 0.4468,
+   "pitch_variation": 0,
+   "bus": "sfx",
+   "tier": 4,
+   "cooldown_ms": 0,
+   "max_voices": 1,
+   "lufs": -10.0,
+   "true_peak": -1.2,
+   "target_lufs": -17,
+   "use": "Hạ Trùm"
+  },
+  "cbt_defeat": {
+   "event": "cbt_defeat",
+   "files": [
+    "sfx/combat/sfx_cbt_defeat"
+   ],
+   "loop": false,
+   "duration_s": 5.02,
+   "volume": 0.2819,
+   "pitch_variation": 0,
+   "bus": "sfx",
+   "tier": 3,
+   "cooldown_ms": 0,
+   "max_voices": 1,
+   "lufs": -10.0,
+   "true_peak": -1.2,
+   "target_lufs": -21,
+   "use": "Thua trận Trùm"
+  },
+  "cbt_spell_cotap": {
+   "event": "cbt_spell_cotap",
+   "files": [
+    "sfx/combat/sfx_cbt_spell_cotap"
+   ],
+   "loop": false,
+   "duration_s": 2.007,
+   "volume": 0.2512,
+   "pitch_variation": 0,
+   "bus": "sfx",
+   "tier": 3,
+   "cooldown_ms": 300,
+   "max_voices": 2,
+   "lufs": -10.0,
+   "true_peak": -2.8,
+   "target_lufs": -22,
+   "use": "Phép bổ trợ"
+  },
+  "cbt_spell_hat": {
+   "event": "cbt_spell_hat",
+   "files": [
+    "sfx/combat/sfx_cbt_spell_hat"
+   ],
+   "loop": false,
+   "duration_s": 1.552,
+   "volume": 0.2512,
+   "pitch_variation": 0,
+   "bus": "sfx",
+   "tier": 3,
+   "cooldown_ms": 300,
+   "max_voices": 2,
+   "lufs": -10.0,
+   "true_peak": -3.9,
+   "target_lufs": -22,
+   "use": "Phép bổ trợ"
+  },
+  "cbt_spell_mol": {
+   "event": "cbt_spell_mol",
+   "files": [
+    "sfx/combat/sfx_cbt_spell_mol"
+   ],
+   "loop": false,
+   "duration_s": 1.795,
+   "volume": 0.2512,
+   "pitch_variation": 0,
+   "bus": "sfx",
+   "tier": 3,
+   "cooldown_ms": 300,
+   "max_voices": 2,
+   "lufs": -10.0,
+   "true_peak": -3.7,
+   "target_lufs": -22,
+   "use": "Phép bổ trợ"
+  },
+  "cbt_spell_nen": {
+   "event": "cbt_spell_nen",
+   "files": [
+    "sfx/combat/sfx_cbt_spell_nen"
+   ],
+   "loop": false,
+   "duration_s": 1.699,
+   "volume": 0.2542,
+   "pitch_variation": 0,
+   "bus": "sfx",
+   "tier": 3,
+   "cooldown_ms": 300,
+   "max_voices": 2,
+   "lufs": -10.1,
+   "true_peak": -1.2,
+   "target_lufs": -22,
+   "use": "Phép bổ trợ"
+  },
+  "cbt_spell_nhiet": {
+   "event": "cbt_spell_nhiet",
+   "files": [
+    "sfx/combat/sfx_cbt_spell_nhiet"
+   ],
+   "loop": false,
+   "duration_s": 1.468,
+   "volume": 0.2512,
+   "pitch_variation": 0,
+   "bus": "sfx",
+   "tier": 3,
+   "cooldown_ms": 300,
+   "max_voices": 2,
+   "lufs": -10.0,
+   "true_peak": -1.3,
+   "target_lufs": -22,
+   "use": "Phép bổ trợ"
+  },
+  "cbt_spell_noinang": {
+   "event": "cbt_spell_noinang",
+   "files": [
+    "sfx/combat/sfx_cbt_spell_noinang"
+   ],
+   "loop": false,
+   "duration_s": 1.338,
+   "volume": 0.2853,
+   "pitch_variation": 0,
+   "bus": "sfx",
+   "tier": 3,
+   "cooldown_ms": 300,
+   "max_voices": 2,
+   "lufs": -11.1,
+   "true_peak": -1.2,
+   "target_lufs": -22,
+   "use": "Phép bổ trợ"
+  },
+  "cbt_spell_tocdo": {
+   "event": "cbt_spell_tocdo",
+   "files": [
+    "sfx/combat/sfx_cbt_spell_tocdo"
+   ],
+   "loop": false,
+   "duration_s": 1.318,
+   "volume": 0.2512,
+   "pitch_variation": 0,
+   "bus": "sfx",
+   "tier": 3,
+   "cooldown_ms": 300,
+   "max_voices": 2,
+   "lufs": -10.0,
+   "true_peak": -3.2,
+   "target_lufs": -22,
+   "use": "Phép bổ trợ"
+  },
+  "cbt_spell_trangthai": {
+   "event": "cbt_spell_trangthai",
+   "files": [
+    "sfx/combat/sfx_cbt_spell_trangthai"
+   ],
+   "loop": false,
+   "duration_s": 2.15,
+   "volume": 0.2512,
+   "pitch_variation": 0,
+   "bus": "sfx",
+   "tier": 3,
+   "cooldown_ms": 300,
+   "max_voices": 2,
+   "lufs": -10.0,
+   "true_peak": -4.9,
+   "target_lufs": -22,
+   "use": "Phép bổ trợ"
+  }
+ },
+ "music_scenes": {
+  "menu": {
+   "bgm_lobby_main": 1
+  },
+  "ket-thang": {
+   "bgm_carousel_loop": 1
+  },
+  "xep-hang": {
+   "bgm_carousel_loop": 1
+  },
+  "giai-de": {
+   "bgm_study_loop": 1
+  },
+  "chuan-bi": {
+   "bgm_battle_stem_planning": 1
+  },
+  "tran": {
+   "bgm_battle_stem_planning": 0.8,
+   "bgm_battle_stem_combat": 1
+  },
+  "tran-gap": {
+   "bgm_battle_stem_planning": 0.7,
+   "bgm_battle_stem_combat": 1,
+   "bgm_battle_stem_overtime": 1
+  },
+  "trum-1": {
+   "bgm_battle_stem_planning": 0.7,
+   "bgm_battle_stem_combat": 0.6,
+   "bgm_battle_stem_boss": 0.75
+  },
+  "trum-2": {
+   "bgm_battle_stem_planning": 0.6,
+   "bgm_battle_stem_combat": 0.8,
+   "bgm_battle_stem_boss": 0.95
+  },
+  "trum-3": {
+   "bgm_battle_stem_planning": 0.5,
+   "bgm_battle_stem_combat": 0.9,
+   "bgm_battle_stem_boss": 1.1,
+   "bgm_battle_stem_overtime": 0.8
+  }
+ }
+}

@@ -11,12 +11,12 @@ const lop = () => tang ||= Object.assign(document.createElement('div'), { id: 'f
 // sk: {giu, bi:[id,id], sao, toc, loai}; truoc: Map id -> DOMRect (vị trí cũ của thẻ); goc: DOMRect của nút cửa hàng (cho quân vừa mua)
 // hamThe(u) trả HTML của một thẻ tướng để làm "bóng" bay vào.
 export async function chayGhep(sk, truoc, goc, hamThe, bung, idHien) {
-  const el = document.querySelector(`.the[data-u="${idHien || sk.giu}"]`); if (!el) { amHieu(sk.sao >= 3 ? 'sao-3' : 'sao-2'); return; }
+  const el = document.querySelector(`.the[data-u="${idHien || sk.giu}"]`); if (!el) { amHieu(sk.sao >= 3 ? 'gp_merge_3star' : 'gp_merge_2star'); return; }
   const R = el.getBoundingClientRect(), cx = R.left + R.width / 2, cy = R.top + R.height / 2, s3 = sk.sao >= 3, mau = s3 ? ['#ffd24a', '#ffb02e', '#fff6c8'] : ['#bfe6ff', '#8cc8ff', '#ffffff'];
-  if (giam()) { amHieu(s3 ? 'sao-3' : 'sao-2', { ha: s3 ? [.3, 2.6] : [.55, 1.3] }); bung?.(); el.classList.add('len-sao'); setTimeout(() => el.classList.remove('len-sao'), 800); return; }
+  if (giam()) { amHieu(s3 ? 'gp_merge_3star' : 'gp_merge_2star'); bung?.(); el.classList.add('len-sao'); setTimeout(() => el.classList.remove('len-sao'), 800); return; }
   el.classList.add('cho-sao');
   // 1. hai quân bay vào, tụ thành quả cầu năng lượng
-  amHieu('ghep-bay', { to: .9 });
+  amHieu('gp_merge_charge');
   const nang = them('fx-nang', { left: cx + 'px', top: cy + 'px', background: `radial-gradient(circle, #fff 0%, ${mau[0]} 35%, transparent 70%)` });
   chay(nang, [{ transform: 'translate(-50%,-50%) scale(.2)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(1.1)', opacity: 1, offset: .8 }, { transform: 'translate(-50%,-50%) scale(1.5)', opacity: 0 }], { duration: 520, easing: 'ease-in' });
   const bay = sk.bi.map((id, i) => {
@@ -27,7 +27,7 @@ export async function chayGhep(sk, truoc, goc, hamThe, bung, idHien) {
   await Promise.all(bay).catch(() => 0);
   // 2. bùng nổ
   el.classList.remove('cho-sao'); el.classList.add('len-sao'); setTimeout(() => el.classList.remove('len-sao'), 1300);
-  amHieu(s3 ? 'sao-3' : 'sao-2', { ha: s3 ? [.3, 2.8] : [.55, 1.3] }); bung?.();
+  amHieu(s3 ? 'gp_merge_3star' : 'gp_merge_2star'); bung?.();
   const to = Math.max(R.width, R.height);
   if (s3) {
     const chop = them('fx-chop'); chay(chop, [{ opacity: 0 }, { opacity: .85, offset: .12 }, { opacity: 0 }], { duration: 700 });

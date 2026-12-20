@@ -35,7 +35,7 @@ export function ghep() {      // ba quân giống hệt (Tộc, loại, sao) h�
   return xong;
 }
 function huyChoO(id) { const s = S.s; for (const arr of [s.tran, s.cho]) { const i = arr.indexOf(id); if (i >= 0) arr[i] = null; } }
-export function ban(id) { const s = S.s, u = quan(id); if (!u) return 0; const hoan = LOAI[u.loai].gia * 3 ** (u.sao - 1) * (u.sao > 1 ? 1 : 1); huyChoO(id); s.doi = s.doi.filter(o => o !== u); s.vang += hoan; amHieu('ban'); return hoan; }
+export function ban(id) { const s = S.s, u = quan(id); if (!u) return 0; const hoan = LOAI[u.loai].gia * 3 ** (u.sao - 1) * (u.sao > 1 ? 1 : 1); huyChoO(id); s.doi = s.doi.filter(o => o !== u); s.vang += hoan; amHieu('ui_sell_unit'); return hoan; }
 export function chuyen(id, den) {      // den: {k:'tran'|'cho', i}
   const s = S.s; if (!quan(id)) return false; const dich = s[den.k]; if (!dich || den.i >= dich.length) return false; const tu = huyViTri(id); const khac = dich[den.i]; dich[den.i] = id; if (khac) { const t = s[tu.k]; t[tu.i] = khac; } return true;
 }

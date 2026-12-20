@@ -4,3 +4,5 @@ node_modules
 *.log
 nhac-goc/
 tao-hinh/tam/
+# bản gốc wav của nhạc nền (75 MB): dựng lại bằng tao-nhac/nhac_nen.py
+assets/audio/bgm/*.wav

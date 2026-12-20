@@ -59,21 +59,21 @@ function hinhSkTran(sk) {
   const mauTa = '#9ff', mauDich = '#f96';
   for (const s of sk) {
     const hu = s.u && HQ.get(s.u), mt = s.u?.toc ? TOC_THEO[s.u.toc].mau : '#ffd27a';
-    if (s.k === 'danh') { amHieu('danh', { gian: 110, cao: .12, to: .6 }); const hm = HQ.get(s.m); if (s.xa && hu && hm) ban({ x: s.u.x, z: s.u.z }, { x: s.m.x, z: s.m.z }, mt); else if (hm) phun(s.m.x, 1.1, s.m.z, '#ffe2a8', 4, 2, .3); }
+    if (s.k === 'danh') { amHieu(s.xa ? 'cbt_hit_magic' : 'cbt_hit_melee'); const hm = HQ.get(s.m); if (s.xa && hu && hm) ban({ x: s.u.x, z: s.u.z }, { x: s.m.x, z: s.m.z }, mt); else if (hm) phun(s.m.x, 1.1, s.m.z, '#ffe2a8', 4, 2, .3); }
     else if (s.k === 'trung') { if (!hu) continue; const lon = s.d >= 150; so(s.u.x, hu.cao * .9, s.u.z, Math.round(s.d), s.u.phe ? '#ffe9a0' : '#ff8a8a', lon ? 1.4 : 1); phun(s.u.x, 1.2, s.u.z, s.u.phe ? '#ffd27a' : '#ff7a7a', lon ? 10 : 4, 2.5, .35); if (s.u.kieu === 'trum' && lon) rung = Math.max(rung, .35); }
-    else if (s.k === 'chet') { amHieu(s.u?.kieu === 'trum' ? 'tat-sat' : 'quan-chet', { gian: 90, cao: .1, to: .7 }); if (hu) { phun(s.u.x, 1, s.u.z, s.u.phe ? '#c9a0ff' : '#9fd8ff', 22, 4, .8); if (s.u.kieu === 'trum') { rung = 1.4; } } }
+    else if (s.k === 'chet') { amHieu(s.u?.kieu === 'trum' ? 'cbt_skill_execute' : 'cbt_unit_death'); if (hu) { phun(s.u.x, 1, s.u.z, s.u.phe ? '#c9a0ff' : '#9fd8ff', 22, 4, .8); if (s.u.kieu === 'trum') { rung = 1.4; } } }
     else if (s.k === 'hoi') { if (hu) { phun(s.u.x, .8, s.u.z, '#7dffa8', 6, 1.4, .8); so(s.u.x, hu.cao, s.u.z, '+' + Math.round(s.d), '#8dffb0'); } }
     else if (s.k === 'chua') { if (HQ.get(s.m)) vong3(s.m.x, s.m.z, '#7dffa8', 1.6, .6); }
     else if (s.k === 'chieu') { if (hu) { vong3(s.u.x, s.u.z, mt, 2.2, .5); phun(s.u.x, 1.2, s.u.z, mt, 14, 3, .6, 1.8); } }
-    else if (s.k === 'phep') { amHieu('phep-' + s.toc, { ha: [.55, 1.2] }); const mauP = TOC_THEO[s.toc].mau; vong3(s.x, 0, mauP, 6, .9); cot(s.x, 0, mauP, .9); phun(s.x, 1, 0, mauP, 50, 6, .9, 2); if (s.cong) vong3(s.x, 0, '#ffffff', 8, 1.1); rung = Math.max(rung, .5); cb.thongBao?.(TOC_THEO[s.toc].phep + (s.cong ? ' (cộng hưởng!)' : ''), mauP); }
-    else if (s.k === 'vua') { amHieu('tat-sat'); const mauP = TOC_THEO[s.toc].mau; for (let i = 0; i < 4; i++) vong3(-6 + i * 4, 0, mauP, 8, .8 + i * .15); phun(0, 1, 0, mauP, 80, 9, 1, 2); rung = Math.max(rung, .7); cb.thongBao?.('Tất sát: đạo quân ' + TOC_THEO[s.toc].ten, mauP); }
-    else if (s.k === 'lon') { amDai('hoa-than-xa', { tuChay: true }); vong3(0, 0, '#5ef0e0', 14, 1.3); cot(2, 0, '#5ef0e0', 1.2, 16); phun(0, 1, 0, '#5ef0e0', 120, 10, 1.2, 2.4); rung = 2; for (let i = 0; i < 5; i++) vong3(-4 + i * 5, 0, '#5ef0e0', 10 + i * 3, 1 + i * .25); phun(8, 1, 0, '#bffcf6', 160, 12, 1.6, 2.6); cb.thongBao?.('HÓA THÂN! Long Áp giáng xuống', '#5ef0e0'); }
-    else if (s.k === 'the') { amHieu('trum-doi-the'); amNhac(s.n === 3 ? 'trum-3' : 'trum-2'); rung = 1; vong3(s.u.x, s.u.z, s.n === 3 ? '#ff5a3a' : '#ffb050', 9, 1.2); cb.thongBao?.(s.n === 3 ? 'Trùm cuồng nộ!' : 'Trùm gọi hộ vệ!', '#ff8a5a'); }
-    else if (s.k === 'hat') { amHieu('hat-tung'); vong3(s.x, 0, '#cfe8ff', 7, .9); vong3(s.x, 0, '#ffffff', 4, .7); cot(s.x, 0, '#bfe6ff', .8, 9); phun(s.x, .3, 0, '#e6f6ff', 60, 5, 1, 1.6); rung = Math.max(rung, .5); cb.thongBao?.('Cuồng Phong! Địch bị hất tung', '#bfe6ff'); }
-    else if (s.k === 'roi') { if (hu) phun(s.u.x, .2, s.u.z, '#e8dcc0', 10, 2.5, .5); amHieu('danh', { gian: 60, to: .5 }); }
-    else if (s.k === 'nap') { amHieu('phao-nap'); vong3(s.x + 1, 0, '#5ef0e0', 3.2, .9); vong3(s.x + 1, 0, '#ffffff', 1.8, .9); phun(s.x + 1.2, 1.3, 0, '#7ffcf0', 70, 4, .9, 2.2); cb.thongBao?.('Pháo Chấn Khí: đang dồn sức...', '#5ef0e0'); }
-    else if (s.k === 'phao') { amHieu('phao-ban'); tia(s.x, 34, '#46e6ff', 1.25, .7); tia(s.x, 34, '#ffffff', .55, .5); vong3(s.x + 1, 0, '#ffffff', 5, .5); phun(s.x + 2, 1.3, 0, '#9ffcff', 90, 9, .8, 2); rung = 1.3; }
-    else if (s.k === 'dam') { amHieu('trum-gam'); vong3(s.u.x, s.u.z, '#ff8a5a', 5, .7); rung = Math.max(rung, .5); }
+    else if (s.k === 'phep') { amHieu('cbt_spell_' + s.toc); const mauP = TOC_THEO[s.toc].mau; vong3(s.x, 0, mauP, 6, .9); cot(s.x, 0, mauP, .9); phun(s.x, 1, 0, mauP, 50, 6, .9, 2); if (s.cong) vong3(s.x, 0, '#ffffff', 8, 1.1); rung = Math.max(rung, .5); cb.thongBao?.(TOC_THEO[s.toc].phep + (s.cong ? ' (cộng hưởng!)' : ''), mauP); }
+    else if (s.k === 'vua') { amHieu('cbt_skill_execute'); const mauP = TOC_THEO[s.toc].mau; for (let i = 0; i < 4; i++) vong3(-6 + i * 4, 0, mauP, 8, .8 + i * .15); phun(0, 1, 0, mauP, 80, 9, 1, 2); rung = Math.max(rung, .7); cb.thongBao?.('Tất sát: đạo quân ' + TOC_THEO[s.toc].ten, mauP); }
+    else if (s.k === 'lon') { amDai('cbt_ultimate_drain', { tuChay: true }); vong3(0, 0, '#5ef0e0', 14, 1.3); cot(2, 0, '#5ef0e0', 1.2, 16); phun(0, 1, 0, '#5ef0e0', 120, 10, 1.2, 2.4); rung = 2; for (let i = 0; i < 5; i++) vong3(-4 + i * 5, 0, '#5ef0e0', 10 + i * 3, 1 + i * .25); phun(8, 1, 0, '#bffcf6', 160, 12, 1.6, 2.6); cb.thongBao?.('HÓA THÂN! Long Áp giáng xuống', '#5ef0e0'); }
+    else if (s.k === 'the') { amHieu('cbt_boss_phase'); amNhac(s.n === 3 ? 'trum-3' : 'trum-2'); rung = 1; vong3(s.u.x, s.u.z, s.n === 3 ? '#ff5a3a' : '#ffb050', 9, 1.2); cb.thongBao?.(s.n === 3 ? 'Trùm cuồng nộ!' : 'Trùm gọi hộ vệ!', '#ff8a5a'); }
+    else if (s.k === 'hat') { amHieu('cbt_skill_whirlwind'); vong3(s.x, 0, '#cfe8ff', 7, .9); vong3(s.x, 0, '#ffffff', 4, .7); cot(s.x, 0, '#bfe6ff', .8, 9); phun(s.x, .3, 0, '#e6f6ff', 60, 5, 1, 1.6); rung = Math.max(rung, .5); cb.thongBao?.('Cuồng Phong! Địch bị hất tung', '#bfe6ff'); }
+    else if (s.k === 'roi') { if (hu) phun(s.u.x, .2, s.u.z, '#e8dcc0', 10, 2.5, .5); amHieu('cbt_hit_melee'); }
+    else if (s.k === 'nap') { amHieu('cbt_skill_cannon_charge'); vong3(s.x + 1, 0, '#5ef0e0', 3.2, .9); vong3(s.x + 1, 0, '#ffffff', 1.8, .9); phun(s.x + 1.2, 1.3, 0, '#7ffcf0', 70, 4, .9, 2.2); cb.thongBao?.('Pháo Chấn Khí: đang dồn sức...', '#5ef0e0'); }
+    else if (s.k === 'phao') { amHieu('cbt_skill_cannon'); tia(s.x, 34, '#46e6ff', 1.25, .7); tia(s.x, 34, '#ffffff', .55, .5); vong3(s.x + 1, 0, '#ffffff', 5, .5); phun(s.x + 2, 1.3, 0, '#9ffcff', 90, 9, .8, 2); rung = 1.3; }
+    else if (s.k === 'dam') { amHieu('cbt_boss_roar'); vong3(s.u.x, s.u.z, '#ff8a5a', 5, .7); rung = Math.max(rung, .5); }
   }
 }
 const hinhSan = [], cho = new Set();

@@ -45,18 +45,20 @@ Nút bánh răng ở góc trên: bật/tắt và chỉnh âm lượng nhạc n�
 ## Giới hạn đã biết
 
 - Ngân hàng câu hỏi nằm trong trình duyệt nên ai biết kỹ thuật có thể xem đáp án hoặc gửi điểm giả. Bảng xếp hạng phù hợp cho lớp học, chưa chống gian lận nghiêm ngặt.
-- Chưa có âm thanh. Cân bằng trận đánh mới kiểm bằng mô phỏng (`npm run kiem-tra`), cần chơi thử với học sinh để chỉnh.
+- Cân bằng trận đánh mới kiểm bằng mô phỏng (`npm run kiem-tra`), cần chơi thử với học sinh để chỉnh.
 - Tạo hình quân và Trùm tự dựng bằng Blender (thư mục `../hoa-than/nguon`); không dùng tài nguyên bên thứ ba.
 
 ## Âm thanh
 
-Toàn bộ nhạc và hiệu ứng (kiểu hoạt hình vui nhộn) do mã tự soạn và tổng hợp, không dùng mẫu thu sẵn hay bài của ai, nên không vướng bản quyền. File nằm ở `public/am-thanh/*.ogg`, đã dựng sẵn và được commit.
+Thiết kế đầy đủ: `assets/audio/AUDIO_BIBLE.md`. Mọi con số to nhỏ nằm ở một chỗ: `assets/audio/audio_manifest.json`.
 
-- Dựng lại: `python tao-nhac/ra.py` (cần `numpy scipy soundfile`), hoặc `python tao-nhac/ra.py menu tran-1` để dựng riêng vài bài.
-- Nhạc cụ và hiệu ứng: `tao-nhac/am.py`, `tao-nhac/hieu_ung.py`. Bản nhạc (hợp âm, bè bass, trống, giai điệu, bài nào dùng ở màn nào): `tao-nhac/soan.py`.
-- Đòn tối thượng Hóa thân: `tao-nhac/hoa_than.py` (`hoa-than-phim` dài 22,5 giây khớp từng cảnh của phim, `hoa-than-xa` cho lúc máu địch bị rút cạn). Khi phát, mọi nhạc nền và hiệu ứng khác tạm im (`amDai` trong `src/am-thanh.js`); âm thanh bám theo giây hiện tại của phim, lệch quá nửa giây thì tự nhảy theo.
-- Nghe thử cả bộ: mở `tao-nhac/nghe-thu.html` bằng trình duyệt.
-- Phát trong game: `src/am-thanh.js`. Nhạc đổi theo màn, theo thế kỷ, theo giai đoạn Trùm (70% và 35% máu) và 10 giây cuối của vòng; phím M hoặc nút loa để bật/tắt tiếng.
+- **Nhạc** (`tao-nhac/nhac_nen.py`): 7 bản soạn từng nốt, cùng Rê thứ 118 BPM, chơi bằng mẫu nhạc cụ thu thật VSCO 2 CE (CC0). Trận đánh gồm 4 lớp chạy song song (chuẩn bị, giao tranh, 10 giây cuối, Trùm), đổi giai đoạn chỉ là thêm bớt lớp. Có kèm file `.mid`.
+- **Hiệu ứng** (`tao-nhac/che_sfx.py`): bản thô do Mirli (Stable Audio 3 SFX, chạy trên máy) tạo, chồng thêm chuông, harp, kèn, trống thật đúng tông nhạc nền. 13 âm cũ (phép 8 Tộc, Trùm, Hóa thân, pháo nạp) được giữ, chỉ chỉnh độ to.
+- **5 tầng to nhỏ** (`tao-nhac/xuat.py`, bảng `SFX`): rê chuột gần như không nghe thấy, bấm nút nhỏ, mua bán vừa, kỹ năng rõ, chỉ 3 sao, chiến thắng, Hóa thân và Trùm đổi thế mới to. Muốn chỉnh: sửa số LUFS trong bảng, chạy `python -X utf8 tao-nhac/xuat.py` rồi `npm run xay`.
+- **Phát trong game** (`src/am-thanh.js`): âm lớn làm nhạc lùi xuống, trận đông thì từng đòn tự nhỏ đi, tối đa 12 tiếng cùng lúc, bộ nén ở đầu ra.
+- **Nghe thử**: chạy `npm run chay`, mở `http://localhost:8888/nghe-thu` (chỉ có ở máy chạy thử).
+- **Dựng lại từ đầu**: `tai_mau.py` (tải 680 MB mẫu) → `nhac_nen.py` → `tao_sfx.py` (cần mở Soundbox) → `che_sfx.py` → `xuat.py`. Mẫu và bản thô nằm ở `nhac-goc/`, bản gốc wav của nhạc nền cũng không đưa vào git.
+- Bộ âm cũ còn ở `public/am-thanh/` (kèm `ra.py`, `soan.py`, `hieu_ung.py`, `giao_dien.py`, `hoa_than.py`), game không phát nữa; xóa khi đã duyệt bộ mới, nhưng `che_sfx.py` lấy 13 âm giữ lại từ đây.
 
 ## Bản 1.4: biểu tượng, thẻ tướng, nâng sao, âm thanh kiểu TFT
 

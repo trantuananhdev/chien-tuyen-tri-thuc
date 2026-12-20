@@ -1,77 +1,87 @@
-// Âm thanh: nhạc nền chia theo màn và giai đoạn trận, hiệu ứng theo tính năng.
-// File nằm ở public/am-thanh/<tên>.ogg. File chưa có thì bỏ qua, game vẫn chạy bình thường.
-const KHOA = 'cttt-am', DUONG = 'am-thanh/', CHEO = 2.5;   // CHEO: giây chồng nhạc khi lặp và khi đổi bài
-let nhuong = false, ctx, tong, gNhac, gHa, gHieu, bo = {}, dangNap = {}, hien = null, ten = null, treo = null, cd = {};
-const cai = (() => { try { return { nhac: .6, hieu: .8, tat: false, nhacTat: false, hieuTat: false, ...JSON.parse(localStorage.getItem(KHOA) || '{}') }; } catch { return { nhac: .6, hieu: .8, tat: false, nhacTat: false, hieuTat: false }; } })();
+// Âm thanh. Mọi con số to nhỏ nằm ở assets/audio/audio_manifest.json (do tao-nhac/xuat.py đo và tính), không đặt rải rác trong game.
+// - Nhạc trận gồm nhiều lớp cùng tông, cùng nhịp chạy song song; đổi giai đoạn chỉ là kéo từng lớp lên xuống.
+// - Hiệu ứng chia 5 tầng. Tầng 3, 4 làm nhạc lùi xuống; tầng thấp bị giới hạn số tiếng và tự nhỏ đi khi trận đông.
+import M from '../assets/audio/audio_manifest.json';
+const KHOA = 'cttt-am', A = M.assets, DEM = M.ogg_loop_pad_s, CHUAN = .7, NHIP = 60 / M.bpm;
+const bien = v => (v / CHUAN) ** 1.6;                        // thanh trượt 70% = đúng bản phối; kéo hết cỡ chỉ to thêm khoảng 5 dB
+let ctx, tong, gNhac, gHa, gHieu, nhuong = false, canh = null, nhom = null, bo = {}, dangNap = {}, cd = {}, dangKeu = [], luot = {}, haMuc = 0, haDen = 0;
+const cai = (() => { const m = { v: 2, nhac: CHUAN, hieu: CHUAN, tat: false, nhacTat: false, hieuTat: false }; try { const c = JSON.parse(localStorage.getItem(KHOA) || '{}'); return c.v === 2 ? { ...m, ...c } : { ...m, tat: !!c.tat, nhacTat: !!c.nhacTat, hieuTat: !!c.hieuTat }; } catch { return m; } })();
 const luuCai = () => { try { localStorage.setItem(KHOA, JSON.stringify(cai)); } catch { } };
+const mucNhac = () => cai.nhacTat ? 0 : bien(cai.nhac), mucHieu = () => cai.hieuTat ? 0 : bien(cai.hieu);
+const truot = (p, v, giay) => { const t = ctx.currentTime; p.cancelScheduledValues(t); p.setValueAtTime(p.value, t); p.linearRampToValueAtTime(v, t + giay); };
 
 function mo() {
   if (ctx) return ctx; const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
-  ctx = new AC(); tong = ctx.createGain(); gNhac = ctx.createGain(); gHa = ctx.createGain(); gHieu = ctx.createGain(); gNhac.connect(gHa); gHa.connect(tong); gHieu.connect(tong); tong.connect(ctx.destination); datAm(); return ctx;
+  try { ctx = new AC({ sampleRate: M.sample_rate }); } catch { ctx = new AC(); }
+  const g = () => ctx.createGain(), nen = ctx.createDynamicsCompressor(), bu = g(); [tong, gNhac, gHa, gHieu] = [g(), g(), g(), g()];
+  nen.threshold.value = -10; nen.ratio.value = 12; nen.knee.value = 4; nen.attack.value = .003; nen.release.value = .18; bu.gain.value = BU_NEN;   // chốt chặn cuối: không bao giờ vỡ tiếng
+  gNhac.connect(gHa); gHa.connect(tong); gHieu.connect(tong); tong.connect(nen); nen.connect(bu); bu.connect(ctx.destination); datAm(); return ctx;
 }
-function datAm() { if (!ctx) return; const t = ctx.currentTime; tong.gain.setTargetAtTime(cai.tat ? 0 : 1, t, .05); gNhac.gain.value = cai.nhacTat ? 0 : cai.nhac; gHieu.gain.value = cai.hieuTat ? 0 : cai.hieu; }
-async function nap(t) {
-  if (bo[t]) return bo[t]; if (!ctx) return null;
-  return dangNap[t] ||= fetch(DUONG + t + '.ogg').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => ctx.decodeAudioData(b)).then(b => bo[t] = b).catch(() => null);
-}
-// mở khóa âm thanh ở lần chạm đầu tiên (trình duyệt bắt buộc)
-for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, () => { mo(); if (ctx?.state === 'suspended') ctx.resume(); if (ten && !hien) nhac(ten, true); }, { capture: true });
-document.addEventListener('visibilitychange', () => { if (!ctx) return; document.hidden ? ctx.suspend() : ctx.resume(); });
+const BU_NEN = 10 ** (-4.76 / 20);                            // bộ nén của trình duyệt tự nâng tiếng lên; trừ lại đúng phần đó
+function datAm() { if (!ctx) return; truot(tong.gain, cai.tat ? 0 : 1, .08); if (nhuong) return; truot(gNhac.gain, mucNhac(), .08); truot(gHieu.gain, mucHieu(), .08); }
+const nap = f => bo[f] ? Promise.resolve(bo[f]) : !ctx ? Promise.resolve(null) : dangNap[f] ||= fetch(M.web_dir + f + '.ogg').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => ctx.decodeAudioData(b)).then(b => bo[f] = b).catch(() => null).finally(() => delete dangNap[f]);
+// trình duyệt chỉ cho phát sau lần chạm đầu tiên
+for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, () => { mo(); if (ctx?.state === 'suspended' && !document.hidden) ctx.resume(); if (canh && !nhom) nhac(canh); }, { capture: true });
+document.addEventListener('visibilitychange', () => { if (ctx) document.hidden ? ctx.suspend() : ctx.resume(); });
 
-// ---- nhạc nền: lặp liền mạch bằng cách chồng đuôi bài lên đầu bài ----
-function phat(b, vao) {
-  const g = ctx.createGain(), s = ctx.createBufferSource(), t0 = ctx.currentTime;
-  s.buffer = b; s.connect(g); g.connect(gNhac); g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(1, t0 + vao); s.start(t0);
-  const o = { s, g, b, bat: t0, het: false };
-  const lich = () => { if (o.het) return; const con = o.bat + b.duration - ctx.currentTime - CHEO; if (con <= .05) { o.het = true; tiep(o); } else o.tm = setTimeout(lich, Math.min(500, con * 1000)); };
-  lich(); return o;
+// ---------------- nhạc nền theo cảnh ----------------
+// Các cảnh dùng chung một nhóm lớp (bgm_battle_*) thì không đổi bài, chỉ đổi mức từng lớp, rơi đúng phách.
+const loaiNhom = c => Object.keys(M.music_scenes[c]).some(k => k.startsWith('bgm_battle')) ? 'tran' : Object.keys(M.music_scenes[c])[0];
+const dai = k => Math.round(A[k].bars * 4 * NHIP * M.sample_rate) / M.sample_rate;
+function themLop(n, k) {
+  if (n.lop[k]) return; const l = n.lop[k] = { g: ctx.createGain(), muc: 0 }; l.g.gain.value = 0; l.g.connect(n.g);
+  l.san = nap(A[k].files[0]).then(b => { if (!b || n.het) return; const s = l.s = ctx.createBufferSource(); s.buffer = b; s.loop = true; s.loopStart = DEM; s.loopEnd = DEM + dai(k); s.connect(l.g); const t = ctx.currentTime + .06; n.t0 ??= t; s.start(t, DEM + (t - n.t0) % dai(k)); keo(n, k, n.vao); });
 }
-function tiep(cu) { // lặp: bài mới cùng file nối vào, bài cũ mờ dần
-  if (hien !== cu) return; const m = phat(cu.b, CHEO); hien = m; tat(cu, CHEO);
+function keo(n, k, giay) {                                   // đưa một lớp tới mức của nó, bắt đầu ở phách kế tiếp
+  const l = n.lop[k]; if (!l.s) return; const v = l.muc * A[k].volume, t = ctx.currentTime, p = l.g.gain, b = n.t0 == null ? t : n.t0 + Math.ceil((t - n.t0) / NHIP) * NHIP; p.cancelScheduledValues(t); p.setValueAtTime(p.value, t); p.setValueAtTime(p.value, Math.max(t, b)); p.linearRampToValueAtTime(v, Math.max(t, b) + giay);
 }
-function tat(o, giay) { o.het = true; clearTimeout(o.tm); const t = ctx.currentTime; o.g.gain.cancelScheduledValues(t); o.g.gain.setValueAtTime(o.g.gain.value, t); o.g.gain.linearRampToValueAtTime(0, t + giay); setTimeout(() => { try { o.s.stop(); } catch { } o.g.disconnect(); }, giay * 1000 + 100); }
-export async function nhac(t, ep = false) {
-  if (t === ten && !ep && hien) return; const cu = hien; ten = t; clearTimeout(treo);
-  if (!t) { if (cu) { hien = null; tat(cu, 1.2); } return; }
-  if (!ctx) return;                                   // chưa được phép phát: nhớ tên, chờ lần chạm đầu
-  const b = await nap(t); if (ten !== t) return;      // đã đổi ý trong lúc nạp
-  if (!b) { if (cu) { hien = null; tat(cu, 1.2); } return; }
-  if (cu) { hien = null; tat(cu, 1.2); }
-  hien = phat(b, 1.2);
+function dongNhom(n, giay) { n.het = true; truot(n.g.gain, 0, giay); setTimeout(() => { for (const k in n.lop) { try { n.lop[k].s?.stop(); } catch { } if (!nhom?.lop[k]) delete bo[A[k].files[0]]; } n.g.disconnect(); }, giay * 1000 + 120); }   // bỏ bản giải nén của nhạc không còn dùng cho nhẹ máy
+export function nhac(c) {
+  if (c && !M.music_scenes[c]) return; const cu = canh; canh = c; if (!ctx) return; if (!c) { if (nhom) { dongNhom(nhom, 1.2); nhom = null; } return; }
+  if (c === cu && nhom) return; const ten = loaiNhom(c), can = M.music_scenes[c];
+  if (nhom && nhom.ten !== ten) { dongNhom(nhom, 1.4); nhom = null; }
+  if (!nhom) { const g = ctx.createGain(); g.connect(gNhac); nhom = { ten, g, lop: {}, t0: null, vao: 1.4 }; }
+  for (const k of new Set([...Object.keys(can), ...Object.keys(nhom.lop)])) { if (can[k] && !nhom.lop[k]) themLop(nhom, k); const l = nhom.lop[k], v = can[k] || 0, len = v > l.muc; l.muc = v; keo(nhom, k, len ? .9 : 2.2); }
 }
-// hồi kết ngắn (thắng, thua): chen vào, rồi trả lại bài sau đó
-export async function dieu(t, sau, mauSau = null) {
-  nhac(null); const b = await nap(t); if (!ctx) { ten = sau; return; }
-  if (!b) { nhac(sau); return; }
-  const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b; s.connect(g); g.connect(gNhac); s.start(); ten = sau; treo = setTimeout(() => nhac(sau, true), Math.max(0, b.duration - 1) * 1000);
-}
-// ---- hiệu ứng ----
-// Nhượng chỗ (ducking): âm lớn hạ nhạc nền xuống rồi trả lại từ từ, như TFT làm khi có sự kiện lớn.
-export function haNhac(muc = .4, giay = 1.2) {
-  if (!ctx || nhuong) return; const t = ctx.currentTime; gHa.gain.cancelScheduledValues(t); gHa.gain.setTargetAtTime(muc, t, .04); gHa.gain.setTargetAtTime(1, t + giay, .4);
-}
-// t: tên âm. gian: giây tối thiểu giữa hai lần (tránh chồng tiếng). cao: dao động cao độ ngẫu nhiên. to: âm lượng.
-// bac: dịch cao độ theo nửa cung (thang âm đi lên khi liên tiếp). ha: [mức, giây] hạ nhạc nền khi phát.
-export async function hieu(t, { gian = 0, cao = 0, to = 1, bac = 0, ha = null } = {}) {
-  if (!ctx || nhuong) return; const n = performance.now(); if (gian && n - (cd[t] || 0) < gian) return; cd[t] = n;
-  const b = await nap(t); if (!b) return; const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b; s.playbackRate.value = 2 ** (bac / 12) * (cao ? 1 + (Math.random() * 2 - 1) * cao : 1); g.gain.value = to; s.connect(g); g.connect(gHieu); s.start(); if (ha) haNhac(...ha);
-}
-export const nap_truoc = (...ds) => { if (ctx) ds.forEach(nap); else addEventListener('pointerdown', () => ds.forEach(nap), { once: true }); };
+export const napCanh = (...cs) => { if (ctx) for (const c of cs) for (const k in M.music_scenes[c]) nap(A[k].files[0]); };   // tải trước lớp sắp dùng
+// hồi kết (thắng, thua): nhạc lùi hẳn cho kèn hiệu, rồi cảnh sau hiện dần
+let choKen = null;                                            // thắng ngay bằng Hóa thân: kèn hiệu chờ âm rút máu dứt rồi mới thổi
+export function dieu(t, sau) { nhac(sau); if (nhuong) { choKen = t; return; } hieu(t); haNhac(-16, A[t].duration_s * .8); }
 
-// ---- đòn tối thượng: tạm dừng mọi âm thanh khác, chỉ nghe bản âm thanh riêng của nó ----
-const lamIm = b => { nhuong = b; if (!ctx) return; const t = ctx.currentTime; for (const [g, v] of [[gNhac, cai.nhacTat ? 0 : cai.nhac], [gHieu, cai.hieuTat ? 0 : cai.hieu]]) { g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(b ? 0 : v, t + (b ? .12 : .5)); } };
-// ten: file âm thanh. tuChay: phát ngay từ đầu rồi tự trả lại âm thanh khác khi hết. Không thì gọi dat(giây) theo thời điểm của phim: bản âm thanh tự bám theo phim.
+// ---------------- nhường chỗ ----------------
+export function haNhac(dB, giay) {
+  if (!ctx || nhuong) return; const t = ctx.currentTime; if (t < haDen && dB > haMuc) return;   // đang nhường sâu hơn thì giữ nguyên
+  haMuc = dB; haDen = t + giay; const p = gHa.gain; p.cancelScheduledValues(t); p.setValueAtTime(p.value, t); p.setTargetAtTime(10 ** (dB / 20), t, .05); p.setTargetAtTime(1, haDen, .35);
+}
+// ---------------- hiệu ứng ----------------
+// t: tên sự kiện trong manifest. bac: dịch cao độ theo nửa cung (mua liên tiếp, đúng liên tiếp thì nốt lên dần).
+export async function hieu(t, { bac = 0 } = {}) {
+  const a = A[t]; if (!a) return console.warn('Thiếu âm', t); if (!ctx || nhuong) return;
+  const n = performance.now(); if (n - (cd[t] ?? -1e9) < a.cooldown_ms) return; cd[t] = n;
+  let i = luot[t] = ((luot[t] ?? -1) + 1 + (a.files.length > 2 && Math.random() < .5 ? 1 : 0)) % a.files.length;   // nhiều bản thì phát luân phiên, không lặp liền
+  const b = await nap(a.files[i]); if (!b || nhuong || performance.now() - n > 400) return;                          // tải chậm quá thì bỏ, khỏi kêu lạc nhịp
+  const cung = dangKeu.filter(x => x.t === t); if (cung.length >= a.max_voices) tatTieng(cung[0]);
+  if (dangKeu.length >= M.max_sfx_voices) { const yeu = dangKeu.reduce((u, v) => v.tang < u.tang ? v : u); if (yeu.tang > a.tier) return; tatTieng(yeu); }
+  const s = ctx.createBufferSource(), g = ctx.createGain(), dong = a.tier <= 1 ? dangKeu.filter(x => x.tang <= 1).length : 0; s.buffer = b;
+  s.playbackRate.value = 2 ** (bac / 12) * (1 + (Math.random() * 2 - 1) * a.pitch_variation); g.gain.value = a.volume / Math.sqrt(1 + dong * .6); s.connect(g); g.connect(gHieu);
+  const o = { t, s, g, tang: a.tier }; dangKeu.push(o); s.onended = () => { const j = dangKeu.indexOf(o); if (j >= 0) dangKeu.splice(j, 1); g.disconnect(); }; s.start();
+  const h = M.duck_by_tier[a.tier]; if (h) haNhac(h[0], Math.max(h[1], Math.min(2.2, a.duration_s * .55)));
+}
+function tatTieng(o) { const j = dangKeu.indexOf(o); if (j >= 0) dangKeu.splice(j, 1); truot(o.g.gain, 0, .04); try { o.s.stop(ctx.currentTime + .05); } catch { } }
+export const nap_truoc = (...ds) => { const lam = () => ds.forEach(t => A[t]?.files.forEach(nap)); if (ctx) lam(); else addEventListener('pointerdown', lam, { once: true }); };
+
+// ---------------- đòn tối thượng: tạm dừng mọi âm thanh khác, chỉ nghe bản âm thanh riêng của nó ----------------
+const lamIm = b => { nhuong = b; if (!ctx) return; truot(gNhac.gain, b ? 0 : mucNhac(), b ? .12 : .8); truot(gHieu.gain, b ? 0 : mucHieu(), b ? .12 : .5); if (!b && choKen) { const k = choKen; choKen = null; dieu(k, canh); } };
+// tuChay: phát ngay rồi tự trả lại âm thanh khác khi hết. Không thì gọi dat(giây) theo thời điểm của phim: bản âm thanh tự bám theo phim.
 export function amDai(ten, { tuChay = false } = {}) {
   if (!ctx) return { dat() { }, dung() { } };
-  lamIm(true); const g = ctx.createGain(); g.connect(tong); let buf = null, cur = null, het = false;
-  const lui = (o, giay) => { const t = ctx.currentTime; o.g.gain.cancelScheduledValues(t); o.g.gain.setValueAtTime(o.g.gain.value, t); o.g.gain.linearRampToValueAtTime(0, t + giay); try { o.s.stop(t + giay + .02); } catch { } };
+  lamIm(true); const g = ctx.createGain(), a = A[ten]; g.gain.value = a.volume * mucHieu(); g.connect(tong); let buf = null, cur = null, het = false, hen = 0;
   const bat = vt => {
     if (het || !buf || vt >= buf.duration - .05) return; const s = ctx.createBufferSource(), g2 = ctx.createGain(), t = ctx.currentTime; s.buffer = buf; s.connect(g2); g2.connect(g);
-    g2.gain.setValueAtTime(0, t); g2.gain.linearRampToValueAtTime(1, t + .06); s.start(t, vt); if (cur) lui(cur, .08); cur = { s, g: g2, vt, t0: t };
+    g2.gain.setValueAtTime(0, t); g2.gain.linearRampToValueAtTime(1, t + .06); s.start(t, vt); if (cur) { truot(cur.g.gain, 0, .08); try { cur.s.stop(t + .1); } catch { } } cur = { s, g: g2, vt, t0: t };
   };
-  const dung = (giay = .4) => { if (het) return; het = true; clearTimeout(hen); const t = ctx.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + giay); setTimeout(() => { try { cur?.s.stop(); } catch { } g.disconnect(); }, giay * 1000 + 60); lamIm(false); };
-  let hen = 0;
-  nap(ten).then(b => { buf = b; if (!b) return dung(0); if (tuChay) { bat(0); hen = setTimeout(() => dung(.6), Math.max(0, b.duration - .6) * 1000); } });
+  const dung = (giay = .4) => { if (het) return; het = true; clearTimeout(hen); truot(g.gain, 0, giay); setTimeout(() => { try { cur?.s.stop(); } catch { } g.disconnect(); }, giay * 1000 + 60); lamIm(false); };
+  nap(a.files[0]).then(b => { buf = b; if (!b) return dung(0); if (tuChay) { bat(0); hen = setTimeout(() => dung(.6), Math.max(0, b.duration - .6) * 1000); } });
   return {
     dat(vt) {   // vt: giây hiện tại của phim
       if (tuChay || het || !buf || !(vt > 0)) return; if (!cur) return bat(vt);
@@ -80,6 +90,7 @@ export function amDai(ten, { tuChay = false } = {}) {
   };
 }
 
-// ---- cài đặt ----
+// ---------------- cài đặt ----------------
 export const caiDat = () => ({ ...cai });
 export function datCai(k, v) { cai[k] = v; luuCai(); datAm(); dispatchEvent(new Event('cttt-am')); }
+export const _am = () => ({ ctx, tong, gNhac, gHa, gHieu, nhom, canh, bo, dangKeu, M });   // chỉ để kiểm tra ở máy chạy thử
