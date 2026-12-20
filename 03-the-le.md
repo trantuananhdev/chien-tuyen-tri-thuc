@@ -311,6 +311,15 @@ Ví dụ: sân có Nén Đỡ đòn và Nén Tấn công. Thả Pít-tông Trờ
 
 Tốn 60 Nộ. Đạo quân đông nhất trên sân cùng ra đòn: 300 sát thương (nhân theo thế kỷ) lên mọi địch ở nửa sân trước, mang màu và hiệu ứng cộng hưởng của Tộc đó. Hai Tộc bằng nhau thì người chơi chọn.
 
+### 10.4b Hai kỹ năng thêm ở bản 1.2 (phím W và R)
+
+Nộ hồi 3 điểm mỗi giây (trước là 2), thêm 10 điểm mỗi lần hạ một địch.
+
+- **Cuồng Phong (W, 40 Nộ, hồi 5 giây):** gió cuốn hất tung tới 7 địch phía trước lên không 1,5 giây. Địch bay khỏi tầm đánh, rơi xuống chịu thêm 140 sát thương (nhân theo thế kỷ). Trùm không bay: chỉ nhận 90 sát thương và choáng 0,7 giây.
+- **Pháo Chấn Khí (R, 70 Nộ, mỗi vòng một lần):** dồn sức 0,9 giây rồi bắn một tia xuyên suốt từ hàng quân đầu tiên của ta về phía địch: 380 sát thương nhân theo sao trung bình của đội, đẩy lùi địch thường, Trùm chịu 60%.
+
+Tên và hình ảnh là của riêng game, không mượn tên kỹ năng hay chiêu thức của game, truyện, phim nào.
+
 ### 10.5 Tất sát cỡ lớn: thầy biến thân
 
 Tốn 100 Nộ. **Mỗi vòng gọi thầy được 1 lần**, và người chơi chọn tiêu bao nhiêu Năng lượng đã dồn:

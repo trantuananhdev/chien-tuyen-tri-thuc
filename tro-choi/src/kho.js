@@ -35,6 +35,22 @@ export function chuyen(id, den) {      // den: {k:'tran'|'cho', i}
   const s = S.s; if (!quan(id)) return false; const dich = s[den.k]; if (!dich || den.i >= dich.length) return false; const tu = huyViTri(id); const khac = dich[den.i]; dich[den.i] = id; if (khac) { const t = s[tu.k]; t[tu.i] = khac; } return true;
 }
 function huyViTri(id) { const s = S.s; for (const k of ['tran', 'cho']) { const i = s[k].indexOf(id); if (i >= 0) { s[k][i] = null; return { k, i }; } } return { k: 'cho', i: 0 }; }
+// ---- chế độ thử (chỉ bật được ở localhost, xem main.js): đội 3 sao, vàng, phép, năng lượng đầy, quân không mất
+export function thuXep() {
+  moRong(); const s = S.s;
+  for (const id of s.cho.slice()) { const i = s.tran.indexOf(null); if (!id || i < 0) continue; s.tran[i] = id; s.cho[s.cho.indexOf(id)] = null; }
+}
+export function thuLamDay() {
+  const s = S.s; s.vang = Math.max(s.vang, 9999); s.nang = 300; s.no = 100;
+  s.phepMang = [{ toc: 'nhiet', sao: 3 }, { toc: 'hat', sao: 3 }, { toc: 'nen', sao: 3 }]; thuXep();
+}
+export function thuBatDau() {
+  const s = S.s; s.thu = true; s.theKy = 1; s.vong = 1; s.trumMau = 1; s.doi = []; s.cho = Array(O_CHO).fill(null); s.tran = Array(nTran()).fill(null);
+  for (const [toc, loai] of [['nen', 'do'], ['nhiet', 'tan'], ['hat', 'tan'], ['mol', 'tan'], ['cotap', 'ho'], ['trangthai', 'do'], ['tocdo', 'binh']]) {
+    const u = { id: moiId(), toc, loai, sao: 3, ct: 4 }; s.doi.push(u); s.cho[s.cho.indexOf(null)] = u.id;
+  }
+  thuLamDay();
+}
 export function moRong() { const s = S.s, n = nTran(); while (s.tran.length < n) s.tran.push(null); }
 
 // ----- cửa hàng -----

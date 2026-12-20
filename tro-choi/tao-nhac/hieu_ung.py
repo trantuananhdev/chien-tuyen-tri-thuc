@@ -110,6 +110,22 @@ def tao():
     m.put(luot(150, 900, .6, 'saw', .02, 1) * .3, .3, 1); m.put(brass(hz(41), .8, 1, 1), .5, .6, rv=.2)
     out['trum-doi-the'] = xuat(m, .16)
 
+    m = Mix(1.2)                                                         # hất tung: gió cuốn lên + tiếng "vút"
+    m.put(quet(.7, 300, 5200, 1.6), 0, .8, rv=.15); m.put(luot(220, 1500, .5, 'sin', .03, 1.6), .05, .45, rv=.2)
+    m.put(bell(hz(91), .5, 1, 2.5), .45, .35, rv=.3); m.put(kick(1), 0, .35)
+    out['hat-tung'] = xuat(m, .14)
+
+    m = Mix(1.2)                                                         # pháo dồn sức: ù ù dâng cao
+    m.put(luot(120, 1400, .9, 'saw', .015, .5) * .4, 0, 1, rv=.1); m.put(luot(240, 2800, .9, 'sin', .02, .4), 0, .5)
+    m.put(quet(.9, 400, 6000, 1.1), 0, .35)
+    out['phao-nap'] = xuat(m, .1)
+
+    m = Mix(2.2)                                                         # pháo bắn: tia năng lượng rền vang
+    m.put(taiko(1.2), 0, 1); m.put(kick(1), 0, 1); m.put(luot(2600, 180, .9, 'saw', 0, 3) * .5, 0, .9, rv=.2)
+    m.put(lp(noise(1.2), 2200) * np.exp(-tt(1.2) * 3.5) * .8, 0, .8); m.put(cymbal(1), .02, .6, rv=.2)
+    for i, n in enumerate((60, 67, 72, 79)): m.put(brass(hz(n), 1., 1, .8), .03, .35, rv=.3)
+    out['phao-ban'] = xuat(m, .18)
+
     m = Mix(.15)                                                         # đồng hồ tích tắc
     m.put(wood(1., 1500), 0, 1); m.put(hp(noise(.01), 3000) * np.exp(-tt(.01) * 200) * .4, 0, 1)
     out['dong-ho'] = xuat(m, .03)
