@@ -1,6 +1,6 @@
 // Bộ mô phỏng trận đánh thuần túy (không vẽ). Chiều ngang là trục x: quân ta ở âm, địch ở dương.
 import { TOC_THEO, SAO, KY, CO_BAN, THOI_TRAN, THOI_TRUM, NO_TOI_DA, NO_HAT, NO_PHAO } from './luat.js';
-export const DT = 1 / 30, SAN = 10.5;
+export const DT = 1 / 30, SAN = 10.5, HOA_THAN_DAI = 3.5;
 let ID = 1;
 const ngau = (a, b) => a + Math.random() * (b - a);
 
@@ -28,7 +28,7 @@ export function quanDich(vong, theKy, mauTrum = 1) {
 export class Tran {
   // cfg: {ta:[units], dich:[units], phep:[{toc,sao}|null x3], no, nang, theKy, vong}
   constructor(cfg) {
-    Object.assign(this, { ta: cfg.ta, dich: cfg.dich, phep: cfg.phep.map(p => p && { ...p }), no: cfg.no || 0, nang: cfg.nang || 0, theKy: cfg.theKy, vong: cfg.vong, t: 0, xong: false, thang: null, sk: [], dungPhep: 0, cdPhep: 0, daHoaThan: false, cdHat: 0, daPhao: false, phaoLich: null, phaoX: 0, noDau: cfg.no || 0, hpTa0: cfg.ta.reduce((a, u) => a + u.hpMax, 0), phepDung: [] });
+    Object.assign(this, { ta: cfg.ta, dich: cfg.dich, phep: cfg.phep.map(p => p && { ...p }), no: cfg.no || 0, nang: cfg.nang || 0, theKy: cfg.theKy, vong: cfg.vong, t: 0, xong: false, thang: null, sk: [], dungPhep: 0, cdPhep: 0, daHoaThan: false, hoaThanT: null, cdHat: 0, daPhao: false, phaoLich: null, phaoX: 0, noDau: cfg.no || 0, hpTa0: cfg.ta.reduce((a, u) => a + u.hpMax, 0), phepDung: [] });
     this.gioiHan = cfg.vong === 5 ? THOI_TRUM : THOI_TRAN; this.hs = KY[cfg.theKy - 1];
   }
   get tatCa() { return this.ta.concat(this.dich); }
@@ -78,14 +78,23 @@ export class Tran {
     this.no -= 60; const toc = ks[0], mx = Math.max(...this.songTa().map(u => u.x)); this.sk.push({ k: 'vua', toc });
     for (const u of this.songDich()) if (u.x < mx + 9) this.sat(u, 300 * this.hs, null); return true;
   }
-  tatSatLon() {      // 100 nộ + năng lượng: cấp = số trăm năng lượng
-    const cap = Math.min(3, Math.floor(this.nang / 100)); if (this.no < NO_TOI_DA || cap < 1 || this.daHoaThan || this.xong) return false;
-    this.no -= NO_TOI_DA; this.nang -= cap * 100; this.daHoaThan = cap; this.sk.push({ k: 'lon', cap }); const hs = this.hs;
+  // ----- Hóa thân (tất sát cỡ lớn): tốn 100 Nộ + 100 năng lượng, mỗi vòng một lần. Giao diện dừng trận, chiếu phim, rồi gọi hàm này:
+  // mọi địch (kể cả Trùm) bị rút cạn máu trong ~3,5 giây (hàng số lớn nhảy lên màn hình cho oai) và trận thắng ngay.
+  duocHoaThan() { return !this.xong && !this.daHoaThan && this.no >= NO_TOI_DA && this.nang >= 100; }
+  tatSatLon() {
+    if (!this.duocHoaThan()) return false;
+    this.no -= NO_TOI_DA; this.nang -= 100; this.daHoaThan = 1; this.hoaThanT = 0; this.sk.push({ k: 'lon', cap: 3 });
     for (const u of this.songTa()) u.khien = (u.khien || 0) + u.hpMax * .2;
-    for (let i = 0; i < 8; i++) { const ds = this.songDich(); if (ds.length) this.sat(ds[Math.floor(Math.random() * ds.length)], 200 * hs, null); }
-    if (cap >= 2) for (const u of this.songDich()) this.sat(u, 400 * hs, null);
-    if (cap >= 3) { const ds = this.songDich().sort((a, b) => b.hp - a.hp); if (ds[0]) { ds[0].baoVe = 0; this.sat(ds[0], 1500 * hs, null); } this.no = Math.min(NO_TOI_DA, this.no + 30); }
+    for (const u of this.songDich()) { u.hpBD = u.hp; u.baoVe = 0; u.tt.choang = 99; }   // địch đứng chết lặng
     return true;
+  }
+  rutMau(dt) {
+    this.hoaThanT += dt; const f = Math.min(1, this.hoaThanT / HOA_THAN_DAI), moc = Math.floor(this.hoaThanT / .2) > Math.floor((this.hoaThanT - dt) / .2);
+    for (const u of this.songDich()) {
+      if (f >= 1) { this.sat(u, 1e12, null); continue; }
+      u.hp = Math.max(1, u.hpBD * (1 - f * f)); u.neu = .12;   // rút nhanh dần: càng về cuối càng cạn
+      if (moc) this.sk.push({ k: 'trung', u, d: 999999 + Math.floor(Math.random() * 900000), ng: null });
+    }
   }
   // ----- Cuồng Phong (hất tung): 40 Nộ, hồi 5 giây. Quân thường bị hất lên 1,5 giây (choáng), rơi xuống chịu thêm sát thương. Trùm không bay, chỉ choáng ngắn.
   hatTung() {
@@ -109,6 +118,7 @@ export class Tran {
   // ----- một bước mô phỏng -----
   buoc() {
     if (this.xong) return; const dt = DT; this.t += dt; this.cdPhep = Math.max(0, this.cdPhep - dt); this.no = Math.min(NO_TOI_DA, this.no + 3 * dt); this.cdHat = Math.max(0, this.cdHat - dt);
+    if (this.hoaThanT != null && !this.xong) this.rutMau(dt);
     if (this.phaoLich != null && this.t >= this.phaoLich) { this.phaoLich = null; this.banPhao(); }
     for (const u of this.tatCa) {
       if (!u.song) continue; for (const k in u.tt) if (u.tt[k] > 0 && typeof u.tt[k] === 'number' && k !== 'don') u.tt[k] = Math.max(0, u.tt[k] - dt); if (u.neu > 0) u.neu -= dt; if (u.baoVe > 0) u.baoVe -= dt;

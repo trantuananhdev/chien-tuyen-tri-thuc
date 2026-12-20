@@ -127,17 +127,21 @@ function menuPhep(i) {
 }
 
 // ---------------- phim Hóa thân ----------------
-function phim(sauKhi) {
-  const m = document.createElement('div'); m.className = 'phu phu-phim'; m.innerHTML = `<div class="phim-k"><div class="phim-ld">Đang tải phim Hóa thân… (trận đang tạm dừng)</div><iframe src="hoa-than.html" title="Phim Hóa thân"></iframe><button class="chinh" id="bo">${sauKhi ? 'Bỏ qua, tiếp tục trận' : 'Đóng'}</button></div>`; document.body.append(m); S.s.daXemPhim = true; luu();
-  $('#bo', m).onclick = () => { m.remove(); sauKhi?.(); };
+function phim(sauKhi) {   // chiếu toàn màn hình, tự đóng khi hết phim (nút "Bỏ qua" ở góc)
+  const m = document.createElement('div'); m.className = 'phu phu-phim'; m.innerHTML = `<div class="phim-ld">Đang tải phim Hóa thân… (trận đang tạm dừng)</div><iframe src="hoa-than.html" title="Phim Hóa thân"></iframe><button class="chinh" id="bo">Bỏ qua ▸▸</button>`; document.body.append(m); S.s.daXemPhim = true; luu();
+  let xong = false, hen = 0; const dong = () => { if (xong) return; xong = true; clearInterval(hen); m.remove(); sauKhi?.(); }; $('#bo', m).onclick = dong;
+  const f = $('iframe', m); f.onload = () => { try {   // cùng nguồn gốc nên chỉnh được trang phim: ẩn thanh điều khiển, phủ kín màn, tự đóng khi tới cảnh cuối
+    const d = f.contentDocument, st = d.createElement('style'); st.textContent = 'body{padding:0!important;gap:0!important;background:#000!important;align-items:center} .dk{display:none!important} #khung{width:min(100vw,calc(100vh * 16 / 9))!important;border-radius:0!important;pointer-events:none}'; d.head.append(st); f.contentWindow.dispatchEvent(new Event('resize'));
+    hen = setInterval(() => { if (d.querySelector('#chay')?.textContent === 'Xem lại') dong(); }, 250);
+  } catch { /* không chỉnh được thì vẫn có nút Bỏ qua */ } };
 }
 
 // ---------------- trận đánh ----------------
 async function vaoTranDau() {
   const s = S.s, ds = doiTran(); if (!ds.length) { thongBao('Chưa có quân ra trận! Vào Chuẩn bị để mua và đặt quân.', '#ffd24a', 3000); return chuanBi(); }
   const hoi = s.vong === 5 ? s.trumMau + (1 - s.trumMau) / 2 : 1, ta = dungDoi(ds, s.theKy, thaoToc()), dich = quanDich(s.vong, s.theKy, hoi), T = new Tran({ ta, dich, phep: s.phepMang, no: s.no, nang: s.nang, theKy: s.theKy, vong: s.vong }); dongTran = T;
-  nhac(s.vong === 5 ? 'trum-1' : 'tran-' + s.theKy); gd.className = 'man tran'; gd.innerHTML = '<div class="cho-t">Đang dựng sàn đấu…</div>'; let tocDo = 1; const boss0 = s.vong === 5;
-  await C.vaoTran(T, { sanSang: dungHud, moi: capNhat, xong: ketThuc, thongBao: (t, m) => thongBao(t, m, 1800), hoaThan: cap => { const tiep = () => C.datTocDo(tocDo); if (!s.daXemPhim) { C.datTocDo(0); phim(tiep); } else thongBao('HÓA THÂN! Long Áp cấp ' + cap, '#5ef0e0', 2600); } });
+  nhac(s.vong === 5 ? 'trum-1' : 'tran-' + s.theKy); gd.className = 'man tran'; gd.innerHTML = '<div class="cho-t">Đang dựng sàn đấu…</div>'; let tocDo = 1, dangPhim = false; const boss0 = s.vong === 5;
+  await C.vaoTran(T, { sanSang: dungHud, moi: capNhat, xong: ketThuc, thongBao: (t, m) => thongBao(t, m, 1800) });
   function dungHud() {
     if (innerHeight > innerWidth * 1.15) thongBao('Xoay ngang điện thoại để xem trận rõ hơn.', '#ffd24a', 4500);
     const boss = s.vong === 5; gd.innerHTML = `<div class="tran-dau"><div class="t-t"><b>${TEN_KY[s.theKy - 1]} · ${boss ? 'Trùm Bình Áp' : 'Vòng ' + s.vong}</b><span id="gh" class="dh"></span><div class="t-p">${[1, 2, 3].map(k => `<button class="nho tdo ${k === 1 ? 'dang' : ''}" data-v="${k}">x${k}</button>`).join('')}<button class="nho" id="rut">Rút quân</button></div></div>
@@ -145,12 +149,16 @@ async function vaoTranDau() {
       <div class="t-d"><div class="no"><span>Nộ <b id="no-n">0</b></span><div><i id="no"></i><s style="left:40%"></s><s style="left:60%"></s><s style="left:70%"></s></div></div><div class="t-nut">${[0, 1, 2].map(i => `<button class="phep-t" data-p="${i}"><kbd>${i + 1}</kbd><span id="pt${i}"></span></button>`).join('')}<button class="vua" id="hat"><kbd>W</kbd>Cuồng Phong<small id="hat-s">hất tung · 40 Nộ</small></button><button class="vua" id="vua"><kbd>Q</kbd>Tất sát<small>60 Nộ</small></button><button class="vua" id="phao"><kbd>R</kbd>Pháo Chấn Khí<small id="phao-s">70 Nộ</small></button><button class="lon-b" id="lon"><kbd>E</kbd>Hóa thân<small id="lon-s"></small></button></div></div></div>`;
     $$('.tdo').forEach(b => b.onclick = () => { tocDo = +b.dataset.v; C.datTocDo(tocDo); $$('.tdo').forEach(x => x.classList.toggle('dang', x === b)); }); $('#rut').onclick = () => { if (confirm('Rút quân? Vòng này tính thua nhưng quân còn sống được giữ.')) T.rut(); };
     $$('.phep-t').forEach(b => b.onclick = () => T.tungPhep(+b.dataset.p)); const thieu = (ok, nd, can) => { if (!ok) thongBao(T.no < can ? `Cần ${can} Nộ (đang có ${Math.floor(T.no)}). Nộ tăng theo thời gian và khi hạ địch.` : nd, '#ffd24a'); };
-    $('#vua').onclick = () => thieu(T.tatSatVua(), 'Chưa dùng được lúc này', 60); $('#hat').onclick = () => thieu(T.hatTung(), T.cdHat > 0 ? 'Cuồng Phong đang hồi, chờ ' + Math.ceil(T.cdHat) + ' giây' : 'Không có địch trong tầm', NO_HAT); $('#phao').onclick = () => thieu(T.phao(), T.daPhao ? 'Mỗi vòng chỉ bắn Pháo Chấn Khí một lần' : 'Không có địch phía trước', NO_PHAO); $('#lon').onclick = () => { if (!T.tatSatLon()) thongBao(T.nang < 100 ? 'Cần ít nhất 100 năng lượng ⚡ (giải câu Vận dụng khi cày đề)' : 'Cần đủ 100 Nộ', '#ffd24a'); };
+    $('#vua').onclick = () => thieu(T.tatSatVua(), 'Chưa dùng được lúc này', 60); $('#hat').onclick = () => thieu(T.hatTung(), T.cdHat > 0 ? 'Cuồng Phong đang hồi, chờ ' + Math.ceil(T.cdHat) + ' giây' : 'Không có địch trong tầm', NO_HAT); $('#phao').onclick = () => thieu(T.phao(), T.daPhao ? 'Mỗi vòng chỉ bắn Pháo Chấn Khí một lần' : 'Không có địch phía trước', NO_PHAO); $('#lon').onclick = () => {
+      if (dangPhim) return; if (T.daHoaThan) return thongBao('Mỗi vòng chỉ Hóa thân một lần', '#ffd24a');
+      if (!T.duocHoaThan()) return thongBao(T.nang < 100 ? 'Cần ít nhất 100 năng lượng ⚡ (giải câu Vận dụng khi cày đề)' : `Cần đủ 100 Nộ (đang có ${Math.floor(T.no)})`, '#ffd24a');
+      dangPhim = true; C.datTocDo(0); C.tamDungVe(true); phim(() => { dangPhim = false; C.tamDungVe(false); C.datTocDo(tocDo); T.tatSatLon(); });   // dừng trận, chiếu phim, xong mới tung đòn
+    };
   }
   let caoTrao = false;
   function capNhat(t) {
     if (!$('#gh')) return; if (!caoTrao && !boss0 && t.gioiHan - t.t <= 10) { caoTrao = true; nhac('cao-trao'); } $('#gh').textContent = Math.max(0, Math.ceil(t.gioiHan - t.t)) + ' s'; $('#no').style.width = t.no + '%'; $('#no-n').textContent = Math.floor(t.no); const sk = (id, ok) => { $(id).classList.toggle('khoa', !ok); $(id).classList.toggle('san', ok); }; sk('#vua', t.no >= 60); sk('#hat', t.no >= NO_HAT && t.cdHat <= 0); sk('#phao', t.no >= NO_PHAO && !t.daPhao && t.phaoLich == null); $('#hat-s').textContent = t.cdHat > 0 ? 'hồi ' + Math.ceil(t.cdHat) + ' s' : 'hất tung · 40 Nộ'; $('#phao-s').textContent = t.daPhao ? 'đã bắn' : '70 Nộ';
-    const cap = Math.min(3, Math.floor(t.nang / 100)), du = t.no >= NO_TOI_DA && cap >= 1 && !t.daHoaThan; $('#lon').classList.toggle('khoa', !du); $('#lon').classList.toggle('san', du); $('#lon-s').textContent = t.daHoaThan ? 'đã dùng' : cap ? 'cấp ' + cap + ' (' + t.nang + '⚡)' : 'cần 100⚡';
+    const du = t.duocHoaThan(); $('#lon').classList.toggle('khoa', !du); $('#lon').classList.toggle('san', du); $('#lon-s').textContent = t.daHoaThan ? 'đã dùng' : t.nang >= 100 ? 'thắng ngay · 100⚡' : 'cần 100⚡';
     t.phep.forEach((p, i) => { const b = $('#pt' + i); if (!b) return; b.parentElement.disabled = !p || t.dungPhep >= 2 || t.cdPhep > 0; b.innerHTML = p ? `<b style="color:${mauToc(p.toc)}">${TOC_THEO[p.toc].phep}</b>${sao(p.sao)}${t.cdPhep > 0 ? ' ' + Math.ceil(t.cdPhep) + 's' : ''}` : '<span class="mo">trống</span>'; });
     const b = t.dich.find(u => u.kieu === 'trum'); if (b && $('#bb')) { $('#bb').style.width = Math.max(0, b.hp / b.hpMax * 100) + '%'; }
   }

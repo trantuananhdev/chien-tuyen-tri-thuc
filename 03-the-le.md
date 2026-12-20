@@ -322,15 +322,7 @@ Tên và hình ảnh là của riêng game, không mượn tên kỹ năng hay c
 
 ### 10.5 Tất sát cỡ lớn: thầy biến thân
 
-Tốn 100 Nộ. **Mỗi vòng gọi thầy được 1 lần**, và người chơi chọn tiêu bao nhiêu Năng lượng đã dồn:
-
-| Tiêu | Cấp | Đòn | Hiệu quả (nhân theo thế kỷ) |
-|---|---|---|---|
-| 100 | 1 | **Biến thân, đạn khí** | Khiên 20% máu cho cả đội, 8 viên đạn mỗi viên 200 |
-| 200 | 2 | **Cưỡi Long Xa** | Thêm cán qua cả sân, gây 400 cho mọi địch |
-| 300 | 3 | **Long Áp Pháo** | Thêm 1500 sát thương vào địch mạnh nhất, hoàn 30 Nộ |
-
-Đòn mạnh nhất game chỉ có khi giải được 30 câu Vận dụng, nên kiến thức khó thật sự đổi ra sức mạnh.
+**Bản 1.2.1 (người chơi yêu cầu): đòn tối thượng, thắng ngay.** Tốn 100 Nộ và 100 Năng lượng, mỗi vòng một lần. Bấm là trận tạm dừng, chiếu toàn màn hình phim thầy biến thân (bản đầy đủ, khoảng 22 giây, có nút Bỏ qua). Phim xong, trận chạy lại, địch (kể cả Trùm) đứng chết lặng, máu bị rút cạn trong khoảng 3,5 giây, hàng số khổng lồ (trên 999 999) nhảy lên, rồi trận thắng ngay. Các cấp 1, 2, 3 theo năng lượng bỏ đi. Hệ quả cân bằng: Năng lượng (30 câu Vận dụng đúng mỗi 100) đổi lấy một chiến thắng chắc chắn mỗi vòng.
 
 **Bốn nhịp biến thân = bốn kì của động cơ khí:**
 
@@ -341,7 +333,7 @@ Tốn 100 Nộ. **Mỗi vòng gọi thầy được 1 lần**, và người chơ
 | **Nổ** | Khí bung ra, từng mảnh giáp bay vào khớp | Nhiệt thành công |
 | **Xả** | Hơi phun qua bốn ống xả sau lưng | Khí dãn nở |
 
-- Lần đầu trong mỗi chiến dịch chiếu đủ, khoảng 22 giây. Các lần sau chỉ chiếu khoảng 5 giây. Luôn có nút bỏ qua.
+- Từ bản 1.2.1 lần nào cũng chiếu đủ phim, luôn có nút Bỏ qua.
 - **Tạo hình đã duyệt ngày 20/12/2026.** Dựng mới hoàn toàn: găng pít-tông thay cho thắt lưng, mũ hở mặt, kính chữ nhật và khăn sọc của thầy, giáp ngọc lục. Quy tắc tránh bản quyền ở mục 6 của file 02.
 - Xem thử: mở `hoa-than/hoa-than.html`. Ảnh thiết kế ở `hoa-than/anh/`.
 

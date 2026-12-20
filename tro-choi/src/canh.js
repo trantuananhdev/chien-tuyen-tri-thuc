@@ -53,6 +53,7 @@ export async function vaoTran(tran, cbs) {
   await Promise.all(tran.tatCa.map(async u => { cho.add(u); const h = await hinhQuan(u); cho.delete(u); if (T === tran) HQ.set(u, h); else huy(h.ngoai); })); cbs.sanSang?.();   // cho: đang tải, để khung hình đầu không dựng trùng một bản "ma"
 }
 export const datTocDo = k => tocDo = k;
+let nghiVe = false; export const tamDungVe = b => { nghiVe = b; };   // khi chiếu phim Hóa thân: ngừng vẽ cảnh trận để phim chạy mượt
 export function roiCanh() { for (const h of HQ.values()) huy(h.ngoai); HQ.clear(); for (const o of [...VONG, ...DAN]) huy(o.m); VONG.length = DAN.length = 0; HAT.ds.length = 0; SO.length = 0; if (hinhSan.length) { hinhSan.forEach(h => huy(h.ngoai)); hinhSan.length = 0; } T = null; che = 'nghi'; ctx?.clearRect(0, 0, lop.width, lop.height); }
 function hinhSkTran(sk) {
   const mauTa = '#9ff', mauDich = '#f96';
@@ -66,7 +67,7 @@ function hinhSkTran(sk) {
     else if (s.k === 'chieu') { if (hu) { vong3(s.u.x, s.u.z, mt, 2.2, .5); phun(s.u.x, 1.2, s.u.z, mt, 14, 3, .6, 1.8); } }
     else if (s.k === 'phep') { amHieu('phep'); const mauP = TOC_THEO[s.toc].mau; vong3(s.x, 0, mauP, 6, .9); cot(s.x, 0, mauP, .9); phun(s.x, 1, 0, mauP, 50, 6, .9, 2); if (s.cong) vong3(s.x, 0, '#ffffff', 8, 1.1); rung = Math.max(rung, .5); cb.thongBao?.(TOC_THEO[s.toc].phep + (s.cong ? ' (cộng hưởng!)' : ''), mauP); }
     else if (s.k === 'vua') { amHieu('tat-sat'); const mauP = TOC_THEO[s.toc].mau; for (let i = 0; i < 4; i++) vong3(-6 + i * 4, 0, mauP, 8, .8 + i * .15); phun(0, 1, 0, mauP, 80, 9, 1, 2); rung = Math.max(rung, .7); cb.thongBao?.('Tất sát: đạo quân ' + TOC_THEO[s.toc].ten, mauP); }
-    else if (s.k === 'lon') { amHieu('hoa-than'); vong3(0, 0, '#5ef0e0', 14, 1.3); cot(2, 0, '#5ef0e0', 1.2, 16); phun(0, 1, 0, '#5ef0e0', 120, 10, 1.2, 2.4); rung = 1.2; cb.hoaThan?.(s.cap); }
+    else if (s.k === 'lon') { amHieu('hoa-than'); vong3(0, 0, '#5ef0e0', 14, 1.3); cot(2, 0, '#5ef0e0', 1.2, 16); phun(0, 1, 0, '#5ef0e0', 120, 10, 1.2, 2.4); rung = 2; for (let i = 0; i < 5; i++) vong3(-4 + i * 5, 0, '#5ef0e0', 10 + i * 3, 1 + i * .25); phun(8, 1, 0, '#bffcf6', 160, 12, 1.6, 2.6); cb.thongBao?.('HÓA THÂN! Long Áp giáng xuống', '#5ef0e0'); }
     else if (s.k === 'the') { amHieu('trum-doi-the'); amNhac(s.n === 3 ? 'trum-3' : 'trum-2'); rung = 1; vong3(s.u.x, s.u.z, s.n === 3 ? '#ff5a3a' : '#ffb050', 9, 1.2); cb.thongBao?.(s.n === 3 ? 'Trùm cuồng nộ!' : 'Trùm gọi hộ vệ!', '#ff8a5a'); }
     else if (s.k === 'hat') { amHieu('hat-tung'); vong3(s.x, 0, '#cfe8ff', 7, .9); vong3(s.x, 0, '#ffffff', 4, .7); cot(s.x, 0, '#bfe6ff', .8, 9); phun(s.x, .3, 0, '#e6f6ff', 60, 5, 1, 1.6); rung = Math.max(rung, .5); cb.thongBao?.('Cuồng Phong! Địch bị hất tung', '#bfe6ff'); }
     else if (s.k === 'roi') { if (hu) phun(s.u.x, .2, s.u.z, '#e8dcc0', 10, 2.5, .5); amHieu('danh', { gian: 60, to: .5 }); }
@@ -89,7 +90,7 @@ export function datCam(c) { Object.assign(cam, c); }
 // ----- vòng lặp -----
 let truoc = performance.now(), tichLuy = 0, fps = 60;
 function vong(now) {
-  requestAnimationFrame(vong); const dtt = Math.min(.1, (now - truoc) / 1000); truoc = now; dongHo += dtt; if (document.hidden) return;
+  requestAnimationFrame(vong); const dtt = Math.min(.1, (now - truoc) / 1000); truoc = now; dongHo += dtt; if (document.hidden || nghiVe) return;
   if (che === 'tran' && T) {
     tichLuy += dtt * tocDo; let n = 0; while (tichLuy >= DT && n++ < 12) { tichLuy -= DT; if (!T.xong) { T.buoc(); const sk = T.sk; T.sk = []; if (sk.length) hinhSkTran(sk); } }
     capNhatTran(dtt); if (T.xong && !T.da) { T.da = 1; setTimeout(() => cb?.xong?.(T), 1100); }
