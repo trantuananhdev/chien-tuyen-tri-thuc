@@ -19,11 +19,12 @@ export const chamNgan = (tra, dap) => { const a = so(tra), b = so(dap); return N
 const DIEM_TF = [0, .1, .25, .5, 1];
 
 // opts: {thi, tro (số lượt trợ giúp), gioiHan (giây cả phiên), tieuDe, vaoViec}
+import { hieu as amHieu } from './am-thanh.js';
 export function chayPhien(goc, ds, opts = {}) {
   return new Promise(xong => {
     let i = 0, kq = [], tro = opts.tro ?? 0, t0 = 0, het = false, h = null; const bd = Date.now();
     const dongHo = () => { if (!opts.gioiHan) return ''; const c = Math.max(0, opts.gioiHan - (Date.now() - bd) / 1000); return Math.floor(c / 60) + ':' + String(Math.floor(c % 60)).padStart(2, '0'); };
-    const tick = setInterval(() => { const d = goc.querySelector('#dh'); if (d) d.textContent = dongHo(); if (opts.gioiHan && (Date.now() - bd) / 1000 > opts.gioiHan && !het) { het = true; ketThuc(); } }, 500);
+    let giayCu = -1; const tick = setInterval(() => { const d = goc.querySelector('#dh'); if (d) d.textContent = dongHo(); if (opts.gioiHan) { const c = Math.ceil(opts.gioiHan - (Date.now() - bd) / 1000); if (c <= 10 && c > 0 && c !== giayCu) { giayCu = c; amHieu('dong-ho'); } } if (opts.gioiHan && (Date.now() - bd) / 1000 > opts.gioiHan && !het) { het = true; ketThuc(); } }, 500);
     const ketThuc = () => { clearInterval(tick); xong({ kq, bd, tg: (Date.now() - bd) / 1000 }); };
     const hien = () => {
       if (i >= ds.length) return ketThuc(); const q = ds[i]; t0 = Date.now(); h = { rutBo: new Set(), khoa: null }; let lc = null;
@@ -37,7 +38,7 @@ export function chayPhien(goc, ds, opts = {}) {
       goc.innerHTML = `<div class="phien"><div class="phien-dau"><div><b>${e(opts.tieuDe || 'Giải đề')}</b> <span class="mo">Câu ${i + 1}/${ds.length} · ${TEN_BAC[q.bac - 1]}</span></div><div class="ben"><span id="dh" class="dh">${dongHo()}</span>${opts.thi ? '' : `<button id="tro" class="nho">Trợ giúp (${tro})</button>`}<button id="thoat" class="nho">Thoát</button></div></div>
         <div class="tien"><i style="width:${i / ds.length * 100}%"></i></div><div class="cau-the"><p class="hoi">${e(q.hoi)}</p>${hinh}${than}<div id="ph" class="ph"></div></div></div>`;
       const chot = (d, hien2, dung) => {
-        const s = Math.min(600, Math.max(1, (Date.now() - t0) / 1000)), ket = { d, s, tg: h.dungTro ? 1 : 0, thi: !!opts.thi }, th = thuongCau(q, ket); kq.push({ q, ...ket, th });
+        const s = Math.min(600, Math.max(1, (Date.now() - t0) / 1000)), ket = { d, s, tg: h.dungTro ? 1 : 0, thi: !!opts.thi }, th = thuongCau(q, ket); kq.push({ q, ...ket, th }); amHieu(d > 0 ? 'dung' : 'sai');
         goc.querySelectorAll('button,input').forEach(b => b.disabled = true); hien2?.();
         const ph = goc.querySelector('#ph'), tt = [th.vang ? `+${th.vang} vàng` : '', th.phep ? `+${th.phep} phép` : '', th.nang ? `+${th.nang} năng lượng` : ''].filter(Boolean).join(' · ');
         ph.innerHTML = `<div class="${d >= .99 ? 'dung' : d > 0 ? 'mot-phan' : 'sai'}"><b>${d >= .99 ? 'Chính xác!' : d > 0 ? 'Đúng một phần' : 'Chưa đúng'}</b> ${dung ? 'Đáp án: ' + e(dung) : ''}<span class="mo"> ${opts.thi ? '' : tt}</span></div><button class="chinh" id="tiep">${i + 1 >= ds.length ? 'Xem kết quả' : 'Câu tiếp'}</button>`;

@@ -32,3 +32,12 @@ Dữ liệu người chơi lưu bằng **Netlify Blobs** nên không cần tạo
 - Ngân hàng câu hỏi nằm trong trình duyệt nên ai biết kỹ thuật có thể xem đáp án hoặc gửi điểm giả. Bảng xếp hạng phù hợp cho lớp học, chưa chống gian lận nghiêm ngặt.
 - Chưa có âm thanh. Cân bằng trận đánh mới kiểm bằng mô phỏng (`npm run kiem-tra`), cần chơi thử với học sinh để chỉnh.
 - Tạo hình quân và Trùm tự dựng bằng Blender (thư mục `../hoa-than/nguon`); không dùng tài nguyên bên thứ ba.
+
+## Âm thanh
+
+Toàn bộ nhạc và hiệu ứng (kiểu hoạt hình vui nhộn) do mã tự soạn và tổng hợp, không dùng mẫu thu sẵn hay bài của ai, nên không vướng bản quyền. File nằm ở `public/am-thanh/*.ogg`, đã dựng sẵn và được commit.
+
+- Dựng lại: `python tao-nhac/ra.py` (cần `numpy scipy soundfile`), hoặc `python tao-nhac/ra.py menu tran-1` để dựng riêng vài bài.
+- Nhạc cụ và hiệu ứng: `tao-nhac/am.py`, `tao-nhac/hieu_ung.py`. Bản nhạc (hợp âm, bè bass, trống, giai điệu, bài nào dùng ở màn nào): `tao-nhac/soan.py`.
+- Nghe thử cả bộ: mở `tao-nhac/nghe-thu.html` bằng trình duyệt.
+- Phát trong game: `src/am-thanh.js`. Nhạc đổi theo màn, theo thế kỷ, theo giai đoạn Trùm (70% và 35% máu) và 10 giây cuối của vòng; phím M hoặc nút loa để bật/tắt tiếng.

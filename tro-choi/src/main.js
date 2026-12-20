@@ -4,6 +4,7 @@ import { S, nap, luu, vaoGame, dangXuat, thao, thaoToc, quan, doiTran, nTran, gh
 import { e, chonCau, chayPhien, tongKet, goiPhien, xao } from './cauhoi.js';
 import { Tran, dungDoi, quanDich } from './tran.js';
 import * as C from './canh.js';
+import { nhac, dieu, hieu as amHieu, caiDat, datCai, nap_truoc } from './am-thanh.js';
 
 const gd = document.getElementById('gd'), $ = (s, r = gd) => r.querySelector(s), $$ = (s, r = gd) => [...r.querySelectorAll(s)];
 let BANK = [], CD = {}, dongTran = null;
@@ -13,6 +14,12 @@ const sao = n => '★'.repeat(n) + '☆'.repeat(3 - n);
 const mauToc = id => TOC_THEO[id].mau;
 
 async function khoiDong() {
+  const nutAm = document.createElement('button'); nutAm.id = 'am-nut'; nutAm.title = 'Bật/tắt âm thanh (phím M)'; document.body.append(nutAm);
+  const veAm = () => { nutAm.textContent = caiDat().tat ? '🔇' : '🔊'; nutAm.classList.toggle('tat', caiDat().tat); };
+  const doiAm = () => { datCai('tat', !caiDat().tat); veAm(); }; nutAm.onclick = doiAm; veAm();
+  addEventListener('keydown', ev => { if (ev.key === 'm' || ev.key === 'M') { const t = ev.target.tagName; if (t !== 'INPUT' && t !== 'TEXTAREA') doiAm(); } });
+  document.addEventListener('click', ev => { const b = ev.target.closest('button'); if (b && !b.disabled && !b.closest('.tran-dau') && b.id !== 'am-nut') amHieu('bam', { gian: 60, to: .5 }); });
+  nap_truoc('bam', 'dung', 'sai');
   C.khoiTao(document.getElementById('goc'));
   const j = await fetch('cau-hoi.json').then(r => r.json()); BANK = j.cauHoi; CD = j.chuDe;
   if (nap()) { moRong(); chinh(); api.dangKy().then(h => { S.s.hs = h; S.s.nangLuc = h.nangLuc; luu(); }).catch(() => {}); } else vao();
@@ -20,6 +27,7 @@ async function khoiDong() {
 
 // ---------------- vào game ----------------
 function vao(loi = '') {
+  nhac('menu');
   C.dungDoi([]); gd.className = 'man vao';
   gd.innerHTML = `<div class="hop vao-hop"><h1>Chiến Tuyến<br>Tri Thức</h1><p class="mo">Giải đề Vật lí 12, chương Chất khí. Giải đúng để có vàng và phép, dựng đội hình rồi hạ Trùm Bình Áp.</p>
     <label>Tên của bạn (hiện trên bảng xếp hạng)<input id="ten" maxlength="20" placeholder="Ví dụ: Minh Anh" autocomplete="nickname"></label><div class="loi" id="loi">${e(loi)}</div><button class="chinh lon" id="vao">Vào chơi</button>
@@ -35,7 +43,8 @@ function vao(loi = '') {
 // ---------------- khung chung ----------------
 const dau = () => { const s = S.s; return `<header class="dau"><div class="dau-t"><b class="logo">CTTT</b><span class="ten-ng">${e(s.ten)}</span><span class="hang">${HANG(s.nangLuc)} · ${Math.round(s.nangLuc)}</span></div>
   <div class="dau-p"><span class="tien" title="Vàng">🪙 ${Math.floor(s.vang)}</span><span class="tien" title="Năng lượng Hóa thân (100 mỗi cấp)">⚡ ${s.nang}</span><button class="nho" data-a="chinh">Trang chính</button></div></header>`; };
-function man(ten, html, lop = '') { gd.className = 'man ' + ten + ' ' + lop; gd.innerHTML = dau() + html; $$('[data-a]').forEach(b => b.onclick = () => ({ chinh, cay, chuanBi, thi, xepHang, hoSo: () => hoSo(S.s.ten), tran: vaoTranDau, doi: () => { dangXuat(); vao(); }, phim }[b.dataset.a]?.())); }
+const NHAC_MAN = { cay: 'menu', chinh: 'menu', chuanbi: 'chuan-bi', hs: 'menu', xh: 'menu', ket: false, giai: false };
+function man(ten, html, lop = '') { { const nm = ten in NHAC_MAN ? NHAC_MAN[ten] : 'menu'; if (nm) nhac(nm); } gd.className = 'man ' + ten + ' ' + lop; gd.innerHTML = dau() + html; $$('[data-a]').forEach(b => b.onclick = () => ({ chinh, cay, chuanBi, thi, xepHang, hoSo: () => hoSo(S.s.ten), tran: vaoTranDau, doi: () => { dangXuat(); vao(); }, phim }[b.dataset.a]?.())); }
 async function nenDoi() { const ds = doiTran().map(u => ({ toc: u.toc, loai: u.loai, sao: u.sao })); await C.dungDoi(ds); }
 
 // ---------------- trang chính ----------------
@@ -65,8 +74,8 @@ function cay() {
   });
 }
 async function phienGiai(ds, opts) {
-  gd.className = 'man giai'; gd.innerHTML = ''; const r = await chayPhien(gd, ds, opts), t = tongKet(r); luu(); if (!r.kq.length) return opts.thi ? chinh() : cay();
-  let hs = null; gd.innerHTML = '<div class="hop rong"><p class="mo">Đang lưu kết quả…</p></div>'; try { hs = await gui({ phien: goiPhien(r, opts.thi) }); } catch {}
+  nhac(opts.thi ? 'thi-thu' : 'cay-de'); gd.className = 'man giai'; gd.innerHTML = ''; const r = await chayPhien(gd, ds, opts), t = tongKet(r); luu(); if (!r.kq.length) return opts.thi ? chinh() : cay();
+  let hs = null; gd.innerHTML = '<div class="hop rong"><p class="mo">Đang lưu kết quả…</p></div>'; const nlTruoc = S.s.nangLuc; try { hs = await gui({ phien: goiPhien(r, opts.thi) }); } catch {} if (opts.thi && hs && hs.nangLuc > nlTruoc && HANG(hs.nangLuc) !== HANG(nlTruoc)) amHieu('len-hang');
   const vang = r.kq.reduce((a, k) => a + k.th.vang, 0), phep = r.kq.reduce((a, k) => a + k.th.phep, 0), nang = r.kq.reduce((a, k) => a + k.th.nang, 0);
   const theoBac = [1, 2, 3, 4].map(b => { const k = r.kq.filter(x => x.q.bac === b); return k.length ? `<tr><td>${TEN_BAC[b - 1]}</td><td>${k.length}</td><td>${pc(k.reduce((a, x) => a + x.d, 0), k.length)}%</td><td>${fmt(k.reduce((a, x) => a + x.s, 0) / k.length)} giây</td><td class="mo">chuẩn ${GIAY_BAC[b - 1]} giây</td></tr>` : ''; }).join('');
   const sai = r.kq.filter(k => k.d < .99);
@@ -106,8 +115,8 @@ function chuanBi() {
   nenDoi(); const lai = () => chuanBi();
   $$('.the').forEach(t => t.onclick = ev => { ev.stopPropagation(); chon = chon === t.dataset.u ? null : t.dataset.u; lai(); });
   $$('.o').forEach(o => o.onclick = () => { if (!chon) { const id = s[o.dataset.k][+o.dataset.i]; if (id) { chon = id; lai(); } return; } chuyen(chon, { k: o.dataset.k, i: +o.dataset.i }); chon = null; luu(); lai(); });
-  $$('.cua-the[data-m]').forEach(b => b.onclick = () => { const er = mua(+b.dataset.m); if (er) thongBao(er, '#ff8a8a'); luu(); lai(); });
-  $('#roll').onclick = () => { quay(); luu(); lai(); }; $('#tc').onchange = ev => { s.tocChinh = ev.target.value || null; luu(); };
+  $$('.cua-the[data-m]').forEach(b => b.onclick = () => { const er = mua(+b.dataset.m); if (er) thongBao(er, '#ff8a8a'); else amHieu('mua'); luu(); lai(); });
+  $('#roll').onclick = () => { amHieu('lam-moi'); quay(); luu(); lai(); }; $('#tc').onchange = ev => { s.tocChinh = ev.target.value || null; luu(); };
   if ($('#ban')) { $('#ban').onclick = () => { ban(chon); chon = null; luu(); lai(); }; $('#bo').onclick = () => { chon = null; lai(); }; }
   $$('.phep-o').forEach(b => b.onclick = () => menuPhep(+b.dataset.p));
 }
@@ -126,7 +135,7 @@ function phim(sauKhi) {
 async function vaoTranDau() {
   const s = S.s, ds = doiTran(); if (!ds.length) { thongBao('Chưa có quân ra trận! Vào Chuẩn bị để mua và đặt quân.', '#ffd24a', 3000); return chuanBi(); }
   const hoi = s.vong === 5 ? s.trumMau + (1 - s.trumMau) / 2 : 1, ta = dungDoi(ds, s.theKy, thaoToc()), dich = quanDich(s.vong, s.theKy, hoi), T = new Tran({ ta, dich, phep: s.phepMang, no: s.no, nang: s.nang, theKy: s.theKy, vong: s.vong }); dongTran = T;
-  gd.className = 'man tran'; gd.innerHTML = '<div class="cho-t">Đang dựng sàn đấu…</div>'; let tocDo = 1;
+  nhac(s.vong === 5 ? 'trum-1' : 'tran-' + s.theKy); gd.className = 'man tran'; gd.innerHTML = '<div class="cho-t">Đang dựng sàn đấu…</div>'; let tocDo = 1; const boss0 = s.vong === 5;
   await C.vaoTran(T, { sanSang: dungHud, moi: capNhat, xong: ketThuc, thongBao: (t, m) => thongBao(t, m, 1800), hoaThan: cap => { const tiep = () => C.datTocDo(tocDo); if (!s.daXemPhim) { C.datTocDo(0); phim(tiep); } else thongBao('HÓA THÂN! Long Áp cấp ' + cap, '#5ef0e0', 2600); } });
   function dungHud() {
     const boss = s.vong === 5; gd.innerHTML = `<div class="tran-dau"><div class="t-t"><b>${TEN_KY[s.theKy - 1]} · ${boss ? 'Trùm Bình Áp' : 'Vòng ' + s.vong}</b><span id="gh" class="dh"></span><div class="t-p">${[1, 2, 3].map(k => `<button class="nho tdo ${k === 1 ? 'dang' : ''}" data-v="${k}">x${k}</button>`).join('')}<button class="nho" id="rut">Rút quân</button></div></div>
@@ -135,8 +144,9 @@ async function vaoTranDau() {
     $$('.tdo').forEach(b => b.onclick = () => { tocDo = +b.dataset.v; C.datTocDo(tocDo); $$('.tdo').forEach(x => x.classList.toggle('dang', x === b)); }); $('#rut').onclick = () => { if (confirm('Rút quân? Vòng này tính thua nhưng quân còn sống được giữ.')) T.rut(); };
     $$('.phep-t').forEach(b => b.onclick = () => T.tungPhep(+b.dataset.p)); $('#vua').onclick = () => T.tatSatVua(); $('#lon').onclick = () => { if (!T.tatSatLon()) thongBao(T.nang < 100 ? 'Cần ít nhất 100 năng lượng ⚡ (giải câu Vận dụng khi cày đề)' : 'Cần đủ 100 Nộ', '#ffd24a'); };
   }
+  let caoTrao = false;
   function capNhat(t) {
-    if (!$('#gh')) return; $('#gh').textContent = Math.max(0, Math.ceil(t.gioiHan - t.t)) + ' s'; $('#no').style.width = t.no + '%'; $('#vua').disabled = t.no < 60; $('#vua').classList.toggle('san', t.no >= 60);
+    if (!$('#gh')) return; if (!caoTrao && !boss0 && t.gioiHan - t.t <= 10) { caoTrao = true; nhac('cao-trao'); } $('#gh').textContent = Math.max(0, Math.ceil(t.gioiHan - t.t)) + ' s'; $('#no').style.width = t.no + '%'; $('#vua').disabled = t.no < 60; $('#vua').classList.toggle('san', t.no >= 60);
     const cap = Math.min(3, Math.floor(t.nang / 100)), du = t.no >= NO_TOI_DA && cap >= 1 && !t.daHoaThan; $('#lon').disabled = !du; $('#lon').classList.toggle('san', du); $('#lon-s').textContent = t.daHoaThan ? 'đã dùng' : cap ? 'cấp ' + cap + ' (' + t.nang + '⚡)' : 'cần 100⚡';
     t.phep.forEach((p, i) => { const b = $('#pt' + i); if (!b) return; b.parentElement.disabled = !p || t.dungPhep >= 2 || t.cdPhep > 0; b.innerHTML = p ? `<b style="color:${mauToc(p.toc)}">${TOC_THEO[p.toc].phep}</b>${sao(p.sao)}${t.cdPhep > 0 ? ' ' + Math.ceil(t.cdPhep) + 's' : ''}` : '<span class="mo">trống</span>'; });
     const b = t.dich.find(u => u.kieu === 'trum'); if (b && $('#bb')) { $('#bb').style.width = Math.max(0, b.hp / b.hpMax * 100) + '%'; }
@@ -147,7 +157,7 @@ async function vaoTranDau() {
 async function ketThuc(T) {
   const s = S.s, r = T.ketQua(), boss = s.vong === 5; let ghi = [];
   for (const id of r.chet) { const u = quan(id); if (u) { s.doi = s.doi.filter(o => o !== u); for (const k of ['tran', 'cho']) { const i = s[k].indexOf(id); if (i >= 0) s[k][i] = null; } ghi.push(u); } }
-  T.phep.forEach((p, i) => { if (!p) s.phepMang[i] = null; }); s.no = Math.floor(r.no); s.nang = r.nang; const truoc = { theKy: s.theKy, vong: s.vong };
+  T.phep.forEach((p, i) => { if (!p) s.phepMang[i] = null; }); dieu(r.thang ? 'thang' : 'thua', 'chuan-bi'); s.no = Math.floor(r.no); s.nang = r.nang; const truoc = { theKy: s.theKy, vong: s.vong };
   let tin = '', thuong = 0;
   if (r.thang) { for (const id of r.sot) { const u = quan(id); if (u) u.ct = Math.min(4, (u.ct || 0) + 1); } thuong = 3 + s.vong * 2; if (boss) { thuong += 10 * s.theKy; s.trumMau = 1; if (s.theKy < 4) { s.theKy++; s.vong = 1; moRong(); tin = `Bạn hạ Trùm và bước sang ${TEN_KY[s.theKy - 1]}: thêm ô ra trận, Trùm mạnh hơn.`; } else { s.xong = true; s.vong = 1; tin = 'Bạn đã hạ Trùm ở thế kỷ cuối cùng! Chiến dịch hoàn thành.'; } } else s.vong++; s.vang += thuong; lamMoiCua(); }
   else if (boss && r.mauTrum != null) s.trumMau = Math.max(.05, r.mauTrum);

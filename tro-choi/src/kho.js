@@ -1,5 +1,6 @@
 // Trạng thái người chơi (lưu trên máy), kinh tế, cửa hàng, ghép sao, phép, và liên lạc với máy chủ.
 import { TOC, TOC_THEO, TOC_THEO_CD, LOAI, O_TRAN, O_CHO, GIA_ROLL, O_CUA, PHEP_CAU, NANG_TOI_DA } from './luat.js';
+import { hieu as amHieu } from './am-thanh.js';
 const KHOA = 'cttt-v1', ngau = a => a[Math.floor(Math.random() * a.length)];
 export const S = { s: null };           // S.s = trạng thái hiện tại
 let dem = 1; const moiId = () => 'q' + Date.now().toString(36) + (dem++);
@@ -25,11 +26,11 @@ export function themQuan(toc, loai, sao = 1, ct = 0) {
 export function ghep() {      // ba quân giống hệt (Tộc, loại, sao) hợp thành một quân sao cao hơn
   const s = S.s; let xong = false, lap = true;
   while (lap) { lap = false; const nhom = {}; for (const u of s.doi) if (u.sao < 3) (nhom[u.toc + '|' + u.loai + '|' + u.sao] ||= []).push(u);
-    for (const k in nhom) { const g = nhom[k]; if (g.length < 3) continue; g.sort((a, b) => (b.ct || 0) - (a.ct || 0)); const [a, b, c] = g, ct = a.ct || 0; for (const x of [b, c]) { huyChoO(x.id); s.doi = s.doi.filter(o => o !== x); } a.sao++; a.ct = ct; xong = lap = true; break; } }
+    for (const k in nhom) { const g = nhom[k]; if (g.length < 3) continue; g.sort((a, b) => (b.ct || 0) - (a.ct || 0)); const [a, b, c] = g, ct = a.ct || 0; for (const x of [b, c]) { huyChoO(x.id); s.doi = s.doi.filter(o => o !== x); } a.sao++; a.ct = ct; xong = lap = true; amHieu('ghep-sao'); break; } }
   return xong;
 }
 function huyChoO(id) { const s = S.s; for (const arr of [s.tran, s.cho]) { const i = arr.indexOf(id); if (i >= 0) arr[i] = null; } }
-export function ban(id) { const s = S.s, u = quan(id); if (!u) return 0; const hoan = LOAI[u.loai].gia * 3 ** (u.sao - 1) * (u.sao > 1 ? 1 : 1); huyChoO(id); s.doi = s.doi.filter(o => o !== u); s.vang += hoan; return hoan; }
+export function ban(id) { const s = S.s, u = quan(id); if (!u) return 0; const hoan = LOAI[u.loai].gia * 3 ** (u.sao - 1) * (u.sao > 1 ? 1 : 1); huyChoO(id); s.doi = s.doi.filter(o => o !== u); s.vang += hoan; amHieu('ban'); return hoan; }
 export function chuyen(id, den) {      // den: {k:'tran'|'cho', i}
   const s = S.s; if (!quan(id)) return false; const dich = s[den.k]; if (!dich || den.i >= dich.length) return false; const tu = huyViTri(id); const khac = dich[den.i]; dich[den.i] = id; if (khac) { const t = s[tu.k]; t[tu.i] = khac; } return true;
 }

@@ -3,6 +3,7 @@ import { THREE, V, may, canh, quay, hau, co, denTheo, nang, bauTroi, taiModel, K
 import { CLIP, DAI, ap } from '../../hoa-than/nguon/dong-tac.js';
 import { TOC_THEO } from './luat.js';
 import { DT, SAN } from './tran.js';
+import { hieu as amHieu, nhac as amNhac } from './am-thanh.js';
 
 const DO = Math.PI / 180, goc = { che: 'bat', rong: 0, cao: 0, bo: null, nho: 0 };
 let che = 'nghi', cam = { x: 0, y: 6.5, z: 21, nhin: V(0, 1.6, 0) }, rung = 0, dongHo = 0, ve2 = null, ctx = null, lop = null;
@@ -56,17 +57,17 @@ function hinhSkTran(sk) {
   const mauTa = '#9ff', mauDich = '#f96';
   for (const s of sk) {
     const hu = s.u && HQ.get(s.u), mt = s.u?.toc ? TOC_THEO[s.u.toc].mau : '#ffd27a';
-    if (s.k === 'danh') { const hm = HQ.get(s.m); if (s.xa && hu && hm) ban({ x: s.u.x, z: s.u.z }, { x: s.m.x, z: s.m.z }, mt); else if (hm) phun(s.m.x, 1.1, s.m.z, '#ffe2a8', 4, 2, .3); }
+    if (s.k === 'danh') { amHieu('danh', { gian: 110, cao: .12, to: .6 }); const hm = HQ.get(s.m); if (s.xa && hu && hm) ban({ x: s.u.x, z: s.u.z }, { x: s.m.x, z: s.m.z }, mt); else if (hm) phun(s.m.x, 1.1, s.m.z, '#ffe2a8', 4, 2, .3); }
     else if (s.k === 'trung') { if (!hu) continue; const lon = s.d >= 150; so(s.u.x, hu.cao * .9, s.u.z, Math.round(s.d), s.u.phe ? '#ffe9a0' : '#ff8a8a', lon ? 1.4 : 1); phun(s.u.x, 1.2, s.u.z, s.u.phe ? '#ffd27a' : '#ff7a7a', lon ? 10 : 4, 2.5, .35); if (s.u.kieu === 'trum' && lon) rung = Math.max(rung, .35); }
-    else if (s.k === 'chet') { if (hu) { phun(s.u.x, 1, s.u.z, s.u.phe ? '#c9a0ff' : '#9fd8ff', 22, 4, .8); if (s.u.kieu === 'trum') { rung = 1.4; } } }
+    else if (s.k === 'chet') { amHieu(s.u?.kieu === 'trum' ? 'tat-sat' : 'quan-chet', { gian: 90, cao: .1, to: .7 }); if (hu) { phun(s.u.x, 1, s.u.z, s.u.phe ? '#c9a0ff' : '#9fd8ff', 22, 4, .8); if (s.u.kieu === 'trum') { rung = 1.4; } } }
     else if (s.k === 'hoi') { if (hu) { phun(s.u.x, .8, s.u.z, '#7dffa8', 6, 1.4, .8); so(s.u.x, hu.cao, s.u.z, '+' + Math.round(s.d), '#8dffb0'); } }
     else if (s.k === 'chua') { if (HQ.get(s.m)) vong3(s.m.x, s.m.z, '#7dffa8', 1.6, .6); }
     else if (s.k === 'chieu') { if (hu) { vong3(s.u.x, s.u.z, mt, 2.2, .5); phun(s.u.x, 1.2, s.u.z, mt, 14, 3, .6, 1.8); } }
-    else if (s.k === 'phep') { const mauP = TOC_THEO[s.toc].mau; vong3(s.x, 0, mauP, 6, .9); cot(s.x, 0, mauP, .9); phun(s.x, 1, 0, mauP, 50, 6, .9, 2); if (s.cong) vong3(s.x, 0, '#ffffff', 8, 1.1); rung = Math.max(rung, .5); cb.thongBao?.(TOC_THEO[s.toc].phep + (s.cong ? ' (cộng hưởng!)' : ''), mauP); }
-    else if (s.k === 'vua') { const mauP = TOC_THEO[s.toc].mau; for (let i = 0; i < 4; i++) vong3(-6 + i * 4, 0, mauP, 8, .8 + i * .15); phun(0, 1, 0, mauP, 80, 9, 1, 2); rung = Math.max(rung, .7); cb.thongBao?.('Tất sát: đạo quân ' + TOC_THEO[s.toc].ten, mauP); }
-    else if (s.k === 'lon') { vong3(0, 0, '#5ef0e0', 14, 1.3); cot(2, 0, '#5ef0e0', 1.2, 16); phun(0, 1, 0, '#5ef0e0', 120, 10, 1.2, 2.4); rung = 1.2; cb.hoaThan?.(s.cap); }
-    else if (s.k === 'the') { rung = 1; vong3(s.u.x, s.u.z, s.n === 3 ? '#ff5a3a' : '#ffb050', 9, 1.2); cb.thongBao?.(s.n === 3 ? 'Trùm cuồng nộ!' : 'Trùm gọi hộ vệ!', '#ff8a5a'); }
-    else if (s.k === 'dam') { vong3(s.u.x, s.u.z, '#ff8a5a', 5, .7); rung = Math.max(rung, .5); }
+    else if (s.k === 'phep') { amHieu('phep'); const mauP = TOC_THEO[s.toc].mau; vong3(s.x, 0, mauP, 6, .9); cot(s.x, 0, mauP, .9); phun(s.x, 1, 0, mauP, 50, 6, .9, 2); if (s.cong) vong3(s.x, 0, '#ffffff', 8, 1.1); rung = Math.max(rung, .5); cb.thongBao?.(TOC_THEO[s.toc].phep + (s.cong ? ' (cộng hưởng!)' : ''), mauP); }
+    else if (s.k === 'vua') { amHieu('tat-sat'); const mauP = TOC_THEO[s.toc].mau; for (let i = 0; i < 4; i++) vong3(-6 + i * 4, 0, mauP, 8, .8 + i * .15); phun(0, 1, 0, mauP, 80, 9, 1, 2); rung = Math.max(rung, .7); cb.thongBao?.('Tất sát: đạo quân ' + TOC_THEO[s.toc].ten, mauP); }
+    else if (s.k === 'lon') { amHieu('hoa-than'); vong3(0, 0, '#5ef0e0', 14, 1.3); cot(2, 0, '#5ef0e0', 1.2, 16); phun(0, 1, 0, '#5ef0e0', 120, 10, 1.2, 2.4); rung = 1.2; cb.hoaThan?.(s.cap); }
+    else if (s.k === 'the') { amHieu('trum-doi-the'); amNhac(s.n === 3 ? 'trum-3' : 'trum-2'); rung = 1; vong3(s.u.x, s.u.z, s.n === 3 ? '#ff5a3a' : '#ffb050', 9, 1.2); cb.thongBao?.(s.n === 3 ? 'Trùm cuồng nộ!' : 'Trùm gọi hộ vệ!', '#ff8a5a'); }
+    else if (s.k === 'dam') { amHieu('trum-gam'); vong3(s.u.x, s.u.z, '#ff8a5a', 5, .7); rung = Math.max(rung, .5); }
   }
 }
 const hinhSan = [], cho = new Set();
