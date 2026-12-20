@@ -17,6 +17,7 @@ const so = s => { const x = parseFloat(String(s).replace(/\s/g, '').replace(',',
 export const chamNgan = (tra, dap) => { const a = so(tra), b = so(dap); return Number.isFinite(a) && Math.abs(a - b) <= Math.max(Math.abs(b) * .005, 1e-9); };
 const DIEM_TF = [0, .1, .25, .5, 1];
 
+// opts.muc2(goc, q, vuaLam): vẽ mục lục cạnh câu hỏi, gọi lúc câu hiện ra và ngay sau khi trả lời
 // opts: {thi, tro (số lượt trợ giúp), gioiHan (giây cả phiên), tieuDe, vaoViec}
 import { hieu as amHieu } from './am-thanh.js';
 export function chayPhien(goc, ds, opts = {}) {
@@ -34,11 +35,11 @@ export function chayPhien(goc, ds, opts = {}) {
       if (q.dang === 'mcq') than = `<div class="luachon">${lc.map((k, j) => `<button class="lc" data-k="${k}"><b>${'ABCD'[j]}</b><span>${e(q.luaChon[k])}</span></button>`).join('')}</div>`;
       else if (q.dang === 'tf') than = `<div class="tf">${tf.map((m, j) => `<div class="tf-hang" data-j="${j}"><div class="tf-nd"><b>${'abcd'[j]})</b> ${e(m.noiDung)}</div><div class="tf-nut"><button data-v="1">Đúng</button><button data-v="0">Sai</button></div></div>`).join('')}</div><button class="chinh" id="nop" disabled>Chốt đáp án</button>`;
       else than = `<div class="ngan"><input id="ngan" inputmode="decimal" autocomplete="off" placeholder="Nhập đáp án số${q.donVi ? ' (' + e(q.donVi) + ')' : ''}"><button class="chinh" id="nop">Chốt đáp án</button></div>`;
-      goc.innerHTML = `<div class="phien"><div class="phien-dau"><div><b>${e(opts.tieuDe || 'Giải đề')}</b> <span class="mo">Câu ${i + 1}/${ds.length} · ${TEN_BAC[q.bac - 1]}</span></div><div class="ben"><span id="dh" class="dh">${dongHo()}</span>${opts.thi ? '' : `<button id="tro" class="nho">Trợ giúp (${tro})</button>`}<button id="thoat" class="nho">Thoát</button></div></div>
-        <div class="tien"><i style="width:${i / ds.length * 100}%"></i></div><div class="cau-the"><p class="hoi">${e(q.hoi)}</p>${hinh}${than}<div id="ph" class="ph"></div></div></div>`;
+      goc.innerHTML = `<div class="phien-bo ${opts.muc2 ? 'co-ml' : ''}">${opts.muc2 ? '<div class="mb-nen"></div><aside class="mb" aria-label="Mục lục ôn tập"></aside>' : ''}<div class="phien"><div class="phien-dau"><div><b>${e(opts.tieuDe || 'Giải đề')}</b> <span class="mo">Câu ${i + 1}/${ds.length} · ${TEN_BAC[q.bac - 1]}</span></div><div class="ben"><span id="dh" class="dh">${dongHo()}</span>${opts.muc2 ? '<button id="mo-ml2" class="nho">Mục lục</button>' : ''}${opts.thi ? '' : `<button id="tro" class="nho">Trợ giúp (${tro})</button>`}<button id="thoat" class="nho">Thoát</button></div></div>
+        <div class="tien"><i style="width:${i / ds.length * 100}%"></i></div>${opts.muc2 ? '<div id="md"></div>' : ''}<div class="cau-the"><p class="hoi">${e(q.hoi)}</p>${hinh}${than}<div id="ph" class="ph"></div></div></div></div>`; opts.muc2?.(goc, q, false);
       const chot = (d, hien2, dung) => {
         const s = Math.min(600, Math.max(1, (Date.now() - t0) / 1000)), ket = { d, s, tg: h.dungTro ? 1 : 0, thi: !!opts.thi }, th = thuongCau(q, ket); kq.push({ q, ...ket, th }); let chuoi = 0; for (let i = kq.length - 1; i >= 0 && kq[i].d > 0; i--) chuoi++; amHieu(d > 0 ? 'gp_answer_correct' : 'gp_answer_wrong', d > 0 ? { bac: [0, 3, 5, 7, 10, 12][Math.min(5, chuoi - 1)] } : {});   // đúng liên tiếp: nốt cao dần
-        goc.querySelectorAll('button,input').forEach(b => b.disabled = true); hien2?.();
+        goc.querySelectorAll('button,input').forEach(b => b.disabled = true); hien2?.(); opts.muc2?.(goc, q, true);
         const ph = goc.querySelector('#ph'), tt = [th.vang ? `+${th.vang} vàng` : '', th.phep ? `+${th.phep} phép` : '', th.nang ? `+${th.nang} năng lượng` : ''].filter(Boolean).join(' · ');
         ph.innerHTML = `<div class="${d >= .99 ? 'dung' : d > 0 ? 'mot-phan' : 'sai'}"><b>${d >= .99 ? 'Chính xác!' : d > 0 ? 'Đúng một phần' : 'Chưa đúng'}</b> ${dung ? 'Đáp án: ' + e(dung) : ''}<span class="mo"> ${opts.thi ? '' : tt}</span></div><button class="chinh" id="tiep">${i + 1 >= ds.length ? 'Xem kết quả' : 'Câu tiếp'}</button>`;
         const t = goc.querySelector('#tiep'); t.disabled = false; t.focus(); t.onclick = () => { i++; hien(); };

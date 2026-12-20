@@ -8,7 +8,7 @@ import { nhac, dieu, hieu as amHieu, caiDat, datCai, nap_truoc, napCanh, amDai, 
 import { manVao, moCaiDat, amThanhHtml, ganAmThanh, ICON } from './cai-dat.js';
 import { bieuSkill, bieuVai, huyHieu, quaCau, saoH, chanDung, mauKhung } from './bieu-tuong.js';
 import { chayGhep } from './ghep-sao.js';
-import { tienDo, chonMuc, mucLucHtml, ganMucLuc } from './muc-luc.js';
+import { tienDo, chonMuc, mucLucHtml, ganMucLuc, daiMucHtml, benMucHtml, nhichHtml } from './muc-luc.js';
 import { khungBxh, ganBxh, hoSoHtml, ganHoSo } from './bxh.js';
 
 const gd = document.getElementById('gd'), $ = (s, r = gd) => r.querySelector(s), $$ = (s, r = gd) => [...r.querySelectorAll(s)];
@@ -94,8 +94,17 @@ function cay(cdMac = null) {
   });
 }
 const soTro = () => Math.min(4, 2 + doiTran().filter(u => u.loai === 'ho').length);
+function veMucTrongPhien() {
+  let cu = null; return (goc, q, vuaLam) => {
+    if (!vuaLam) cu = S.s.q[q.id] ? { ...S.s.q[q.id] } : null; const td = tienDo(BANK, MUC, S.s.q), b = $('.mb', goc), dong = () => { b.classList.remove('mo-ra'); $('.mb-nen', goc).classList.remove('mo-ra'); $('#mo-ml', goc)?.focus(); };
+    $('#md', goc).innerHTML = daiMucHtml(td, q, cu, vuaLam); b.innerHTML = benMucHtml(td, q.muc, CD);
+    const m2 = $('#mo-ml2', goc); m2.disabled = false; $('#mo-ml', goc).onclick = m2.onclick = () => { b.classList.add('mo-ra'); $('.mb-nen', goc).classList.add('mo-ra'); $('.mb-dong', b).focus(); $('.mb-m.nay', b)?.scrollIntoView({ block: 'nearest' }); };
+    $('.mb-dong', b).onclick = $('.mb-nen', goc).onclick = dong; b.onkeydown = ev => { if (ev.key === 'Escape') dong(); };
+  };
+}
 async function phienGiai(ds, opts) {
-  nhac('giai-de'); gd.className = 'man giai'; gd.innerHTML = ''; const r = await chayPhien(gd, ds, opts), t = tongKet(r); luu(); if (!r.kq.length) return opts.thi ? chinh() : opts.muc ? mucLuc() : cay();
+  nhac('giai-de'); gd.className = 'man giai'; gd.innerHTML = ''; const truoc = tienDo(BANK, MUC, S.s.q); if (!opts.thi) opts.muc2 = veMucTrongPhien();      // thi thử thì không hiện: tên mục là lời mách
+  const r = await chayPhien(gd, ds, opts), t = tongKet(r); luu(); if (!r.kq.length) return opts.thi ? chinh() : opts.muc ? mucLuc() : cay();
   let hs = null; gd.innerHTML = '<div class="hop rong"><p class="mo">Đang lưu kết quả…</p></div>'; const nlTruoc = S.s.nangLuc; try { hs = await gui({ phien: goiPhien(r, opts.thi) }); } catch {} if (opts.thi && hs && hs.nangLuc > nlTruoc && HANG(hs.nangLuc) !== HANG(nlTruoc)) amHieu('ui_level_up_xp');
   const vang = r.kq.reduce((a, k) => a + k.th.vang, 0), phep = r.kq.reduce((a, k) => a + k.th.phep, 0), nang = r.kq.reduce((a, k) => a + k.th.nang, 0);
   const theoBac = [1, 2, 3, 4].map(b => { const k = r.kq.filter(x => x.q.bac === b); return k.length ? `<tr><td>${TEN_BAC[b - 1]}</td><td>${k.length}</td><td>${pc(k.reduce((a, x) => a + x.d, 0), k.length)}%</td><td>${fmt(k.reduce((a, x) => a + x.s, 0) / k.length)} giây</td><td class="mo">chuẩn ${GIAY_BAC[b - 1]} giây</td></tr>` : ''; }).join('');
@@ -104,6 +113,7 @@ async function phienGiai(ds, opts) {
   man('giai', `<main class="hop rong"><h2>${opts.thi ? 'Kết quả thi thử' : 'Kết quả'}</h2><div class="so-lon"><div><b>${fmt(t.d)}/${t.n}</b><span>câu đúng (${Math.round(t.tl * 100)}%)</span></div><div><b>${fmt(t.tb)} s</b><span>trung bình mỗi câu</span></div><div><b>${gio(t.g)}</b><span>tổng thời gian</span></div>
     ${opts.thi ? `<div><b>${hs ? Math.round(hs.nangLuc) : '?'}</b><span>Năng lực mới (${hs ? hs.hang : 'chưa kết nối'})</span></div>` : `<div><b>+${fmt(vang)}</b><span>vàng${phep ? ` · +${phep} phép` : ''}${nang ? ` · +${nang} ⚡` : ''}</span></div>`}</div>
     <table class="bang"><tr><th>Bậc</th><th>Câu</th><th>Đúng</th><th>Thời gian TB</th><th></th></tr>${theoBac}</table>
+    ${nhichHtml(truoc, tienDo(BANK, MUC, S.s.q), r.kq.map(k => k.q))}
     ${sai.length ? `<h3>Câu chưa đúng (${sai.length})</h3><ol class="sai-ds">${sai.map(k => `<li>${e(k.q.hoi.slice(0, 140))}${k.q.hoi.length > 140 ? '…' : ''}</li>`).join('')}</ol><p class="nho-chu">Gói "Ôn câu sai" trong Cày đề sẽ đưa các câu này ra lại.</p>` : '<p class="dung">Không sai câu nào, tuyệt!</p>'}
     ${hs ? '' : '<p class="nho-chu">Chưa gửi được lên máy chủ. Game sẽ tự gửi lại ở lần sau.</p>'}<div class="nut-hang">${(() => { const muaDuoc = !opts.thi && S.s.vang >= re() && doiTran().length < nTran(), B = (a, tx, c) => `<button class="${c ? 'chinh ' : ''}lon" data-a="${a}">${tx}</button>`;
       return opts.muc ? `<button class="chinh lon" data-muc="${opts.muc}">Ôn tiếp mục ${opts.muc}</button>` + B('mucLuc', 'Mục lục') + B(muaDuoc ? 'chuanBi' : 'tran', muaDuoc ? `Mua quân (🪙 ${Math.floor(S.s.vang)})` : 'Ra trận') : opts.thi ? B('thi', 'Thi lại') + B('xepHang', 'Xem xếp hạng', 1) + B('chinh', 'Trang chính') : muaDuoc ? B('chuanBi', `Mua quân (🪙 ${Math.floor(S.s.vang)})`, 1) + B('cay', 'Cày tiếp') + B('tran', 'Ra trận') : B('cay', 'Cày tiếp', 1) + B('chuanBi', 'Chuẩn bị đội') + B('tran', 'Ra trận'); })()}</div></main>`);
@@ -113,8 +123,8 @@ async function phienGiai(ds, opts) {
 // ---------------- mục lục ôn tập ----------------
 function mucLuc() { man('ml', mucLucHtml(tienDo(BANK, MUC, S.s.q), CD)); ganMucLuc(gd, onMuc); }
 async function onMuc(id) {
-  const m = MUC.find(x => x.id === id), ds = chonMuc(BANK, id, S.s.q); if (!ds.length) return; C.dungDoi([]);
-  await phienGiai(ds, { thi: false, muc: id, tro: soTro(), tieuDe: m.id + ' ' + m.ten });
+  const ds = chonMuc(BANK, id, S.s.q); if (!ds.length) return; C.dungDoi([]);
+  await phienGiai(ds, { thi: false, muc: id, tro: soTro(), tieuDe: 'Ôn theo mục lục' });
 }
 
 // ---------------- thi thử ----------------

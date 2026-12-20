@@ -39,6 +39,8 @@ Dữ liệu người chơi lưu bằng **Netlify Blobs** nên không cần tạo
 
 Nút **Mục lục** ở thanh trên (`src/muc-luc.js`): 8 chủ đề chia thành 27 mục. Mỗi mục có trạng thái Chưa ôn, Đang ôn, Cần ôn lại (làm từ 5 câu, đúng dưới 60%) hoặc Đã vững (làm ít nhất nửa mục và tối thiểu 10 câu, đúng từ 80%), tính theo lần làm gần nhất của từng câu. "Đang ôn tới" là mục có câu vừa làm gần nhất; mục đó vững rồi thì gợi ý mục kế tiếp. Mỗi lượt ôn 10 câu: tối đa 3 câu từng sai, còn lại là câu mới từ dễ đến khó; thưởng như Cày đề.
 
+Trong lúc giải đề (trừ Thi thử, vì tên mục là lời mách) có dải cho biết câu này thuộc mục nào, mục đó ôn tới đâu; số nhảy ngay khi trả lời. Màn rộng từ 1180 px hiện cả mục lục bên trái, màn nhỏ hơn mở bằng nút Mục lục. Màn kết quả liệt kê những mục vừa nhích lên.
+
 Danh sách mục nằm ở `MUC` trong `../du-lieu/chat-khi/tach_cau_hoi.py`. Sửa xong thì chạy lại tệp đó rồi chép `cau-hoi.json` vào `public/`. Tiến độ lưu trong `localStorage`, đổi máy thì không theo sang.
 
 ## Cài đặt trong game

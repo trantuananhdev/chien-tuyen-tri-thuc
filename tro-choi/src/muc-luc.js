@@ -47,3 +47,20 @@ export function ganMucLuc(goc, on) {
   goc.querySelectorAll('[data-muc]').forEach(b => b.onclick = () => on(b.dataset.muc));
   goc.querySelectorAll('.ml-cd').forEach(d => d.ontoggle = () => d.open ? mo.add(d.dataset.cd) : mo.delete(d.dataset.cd));
 }
+
+// ---------------- mục lục trong lúc giải đề ----------------
+// Dải trên câu hỏi: câu này thuộc mục nào, mục đó ôn tới đâu. Bấm vào thì mở cả mục lục (màn rộng thì mục lục luôn nằm bên trái).
+export function daiMucHtml(ds, q, cu, vuaLam) {
+  const x = ds.find(m => m.id === q.muc), loai = vuaLam ? '' : !cu?.n ? 'Câu mới' : dungGan(cu) ? 'Ôn lại, lần trước đúng' : 'Ôn lại, lần trước sai';
+  return `<button class="md" id="mo-ml" title="Xem mục lục ôn tập"><span class="md-ten"><i class="cham" style="background:${TOC_THEO_CD[x.cd].mau}"></i><b>${x.id}</b> ${e(x.ten)}${loai ? `<small>${loai}</small>` : ''}</span>${thanh(x.dung, x.lam, x.tong)}<span class="ml-so ${vuaLam && !cu?.n ? 'nhay' : ''}">đã ôn ${x.lam}/${x.tong} câu</span>${nhan(x.tt)}</button>`;
+}
+export function benMucHtml(ds, id, CD) {
+  const nay = ds.find(m => m.id === id);
+  return `<div class="mb-dau"><b>Mục lục</b><span class="ml-so">đã ôn ${cong(ds, 'lam')}/${cong(ds, 'tong')} câu</span><button class="nho mb-dong">Đóng</button></div>${[...new Set(ds.map(x => x.cd))].map((cd, i) => { const ms = ds.filter(x => x.cd === cd);
+    return `<details ${cd === nay.cd ? 'open' : ''}><summary><i class="cham" style="background:${TOC_THEO_CD[cd].mau}"></i><span>${i + 1}. ${e(CD[cd])}</span><span class="ml-so">${cong(ms, 'lam')}/${cong(ms, 'tong')}</span></summary>${ms.map(x => `<div class="mb-m ${x === nay ? 'nay' : ''}" ${x === nay ? 'aria-current="true"' : ''}><span class="tt tt-${x.tt}" title="${TT[x.tt].ten}"><i aria-label="${TT[x.tt].ten}">${TT[x.tt].dau}</i></span><span>${x.id} ${e(x.ten)}</span><span class="ml-so">${x.lam}/${x.tong}</span></div>`).join('')}</details>`; }).join('')}`;
+}
+// Sau một phiên: những mục vừa đụng tới đã nhích lên bao nhiêu
+export function nhichHtml(truoc, sau, cacCau) {
+  const dem = {}; for (const c of cacCau) dem[c.muc] = (dem[c.muc] || 0) + 1; const ds = sau.map((x, i) => [x, truoc[i]]).filter(([x]) => dem[x.id]);
+  return `<h3>Ôn tới đâu</h3><table class="bang nhich"><thead><tr><th>Mục</th><th>Đã ôn</th><th>Trạng thái</th></tr></thead><tbody>${ds.map(([x, t]) => `<tr><td>${x.id} ${e(x.ten)}</td><td>${thanh(x.dung, x.lam, x.tong)}<span class="ml-so">${x.lam}/${x.tong} câu${x.lam > t.lam ? ` <b class="dung">+${x.lam - t.lam}</b>` : ''}</span></td><td>${nhan(x.tt)}${x.tt !== t.tt ? `<small class="mo">trước: ${TT[t.tt].ten.toLowerCase()}</small>` : ''}</td></tr>`).join('')}</tbody></table>`;
+}
