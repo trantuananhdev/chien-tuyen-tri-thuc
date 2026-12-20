@@ -19,3 +19,7 @@
   for = "/audio/*"
   [headers.values]
     Cache-Control = "public, max-age=604800"
+
+# Nút "Deploy to Netlify" trong README hỏi các giá trị này lúc tạo trang
+[template.environment]
+  ADMIN_KEY = "Khóa quản trị: tự đặt một chuỗi dài từ 20 ký tự, dùng để vào trang /admin.html"

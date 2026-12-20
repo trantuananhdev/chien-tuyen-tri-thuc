@@ -1,0 +1,3 @@
+# Khi nhập cả repo này vào Netlify: game nằm trong tro-choi/, cấu hình đầy đủ ở tro-choi/netlify.toml
+[build]
+  base = "tro-choi"

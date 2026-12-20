@@ -13,7 +13,9 @@ Máy chạy thử lưu dữ liệu người chơi trong `.du-lieu-thu/` (không 
 
 ## Đưa lên Netlify
 
-Cách 1, qua GitHub (khuyên dùng): trong Netlify chọn thêm trang mới rồi nhập dự án có sẵn từ GitHub, chọn repo này, nhánh `main`, đặt **Base directory = `tro-choi`**. Từ đó mỗi lần đẩy lên `main` là Netlify tự đưa bản mới lên, và mỗi lần như vậy tốn điểm của gói miễn phí, nên gom nhiều chỗ sửa rồi hãy đẩy. Các mục còn lại lấy từ `netlify.toml` (publish `public`, functions `netlify/functions`). Không cần lệnh build vì `public/game.js` đã được xây sẵn; sau khi sửa mã trong `src/` hãy chạy `npm run xay` rồi commit lại `public/game.js`.
+Hướng dẫn từng bước cho thầy cô nằm ở [trang đầu của repo gốc](https://github.com/trantuananhdev/chien-tuyen-tri-thuc#readme).
+
+Cách 1, qua GitHub: nhập repo vào Netlify, các ô cấu hình để nguyên (`netlify.toml` ở gốc repo đã chỉ vào `tro-choi`). Không cần lệnh build vì `public/game.js` đã được xây sẵn; sau khi sửa mã trong `src/` hãy chạy `npm run xay` rồi commit lại `public/game.js`. Mỗi lần đẩy lên `main` là Netlify tự đưa bản mới lên và tốn điểm của gói miễn phí, nên gom nhiều chỗ sửa rồi hãy đẩy.
 
 Cách 2, dùng dòng lệnh: `npx netlify-cli deploy --prod` (chạy trong thư mục `tro-choi`, lần đầu sẽ hỏi đăng nhập Netlify và chọn site).
 
