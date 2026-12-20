@@ -1,13 +1,13 @@
 // Âm thanh: nhạc nền chia theo màn và giai đoạn trận, hiệu ứng theo tính năng.
 // File nằm ở public/am-thanh/<tên>.ogg. File chưa có thì bỏ qua, game vẫn chạy bình thường.
 const KHOA = 'cttt-am', DUONG = 'am-thanh/', CHEO = 2.5;   // CHEO: giây chồng nhạc khi lặp và khi đổi bài
-let nhuong = false, ctx, tong, gNhac, gHieu, bo = {}, dangNap = {}, hien = null, ten = null, treo = null, cd = {};
+let nhuong = false, ctx, tong, gNhac, gHa, gHieu, bo = {}, dangNap = {}, hien = null, ten = null, treo = null, cd = {};
 const cai = (() => { try { return { nhac: .6, hieu: .8, tat: false, nhacTat: false, hieuTat: false, ...JSON.parse(localStorage.getItem(KHOA) || '{}') }; } catch { return { nhac: .6, hieu: .8, tat: false, nhacTat: false, hieuTat: false }; } })();
 const luuCai = () => { try { localStorage.setItem(KHOA, JSON.stringify(cai)); } catch { } };
 
 function mo() {
   if (ctx) return ctx; const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
-  ctx = new AC(); tong = ctx.createGain(); gNhac = ctx.createGain(); gHieu = ctx.createGain(); gNhac.connect(tong); gHieu.connect(tong); tong.connect(ctx.destination); datAm(); return ctx;
+  ctx = new AC(); tong = ctx.createGain(); gNhac = ctx.createGain(); gHa = ctx.createGain(); gHieu = ctx.createGain(); gNhac.connect(gHa); gHa.connect(tong); gHieu.connect(tong); tong.connect(ctx.destination); datAm(); return ctx;
 }
 function datAm() { if (!ctx) return; const t = ctx.currentTime; tong.gain.setTargetAtTime(cai.tat ? 0 : 1, t, .05); gNhac.gain.value = cai.nhacTat ? 0 : cai.nhac; gHieu.gain.value = cai.hieuTat ? 0 : cai.hieu; }
 async function nap(t) {
@@ -46,9 +46,15 @@ export async function dieu(t, sau, mauSau = null) {
   const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b; s.connect(g); g.connect(gNhac); s.start(); ten = sau; treo = setTimeout(() => nhac(sau, true), Math.max(0, b.duration - 1) * 1000);
 }
 // ---- hiệu ứng ----
-export async function hieu(t, { gian = 0, cao = 0, to = 1 } = {}) {
+// Nhượng chỗ (ducking): âm lớn hạ nhạc nền xuống rồi trả lại từ từ, như TFT làm khi có sự kiện lớn.
+export function haNhac(muc = .4, giay = 1.2) {
+  if (!ctx || nhuong) return; const t = ctx.currentTime; gHa.gain.cancelScheduledValues(t); gHa.gain.setTargetAtTime(muc, t, .04); gHa.gain.setTargetAtTime(1, t + giay, .4);
+}
+// t: tên âm. gian: giây tối thiểu giữa hai lần (tránh chồng tiếng). cao: dao động cao độ ngẫu nhiên. to: âm lượng.
+// bac: dịch cao độ theo nửa cung (thang âm đi lên khi liên tiếp). ha: [mức, giây] hạ nhạc nền khi phát.
+export async function hieu(t, { gian = 0, cao = 0, to = 1, bac = 0, ha = null } = {}) {
   if (!ctx || nhuong) return; const n = performance.now(); if (gian && n - (cd[t] || 0) < gian) return; cd[t] = n;
-  const b = await nap(t); if (!b) return; const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b; if (cao) s.playbackRate.value = 1 + (Math.random() * 2 - 1) * cao; g.gain.value = to; s.connect(g); g.connect(gHieu); s.start();
+  const b = await nap(t); if (!b) return; const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b; s.playbackRate.value = 2 ** (bac / 12) * (cao ? 1 + (Math.random() * 2 - 1) * cao : 1); g.gain.value = to; s.connect(g); g.connect(gHieu); s.start(); if (ha) haNhac(...ha);
 }
 export const nap_truoc = (...ds) => { if (ctx) ds.forEach(nap); else addEventListener('pointerdown', () => ds.forEach(nap), { once: true }); };
 

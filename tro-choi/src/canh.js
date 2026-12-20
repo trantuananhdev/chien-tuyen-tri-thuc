@@ -65,7 +65,7 @@ function hinhSkTran(sk) {
     else if (s.k === 'hoi') { if (hu) { phun(s.u.x, .8, s.u.z, '#7dffa8', 6, 1.4, .8); so(s.u.x, hu.cao, s.u.z, '+' + Math.round(s.d), '#8dffb0'); } }
     else if (s.k === 'chua') { if (HQ.get(s.m)) vong3(s.m.x, s.m.z, '#7dffa8', 1.6, .6); }
     else if (s.k === 'chieu') { if (hu) { vong3(s.u.x, s.u.z, mt, 2.2, .5); phun(s.u.x, 1.2, s.u.z, mt, 14, 3, .6, 1.8); } }
-    else if (s.k === 'phep') { amHieu('phep'); const mauP = TOC_THEO[s.toc].mau; vong3(s.x, 0, mauP, 6, .9); cot(s.x, 0, mauP, .9); phun(s.x, 1, 0, mauP, 50, 6, .9, 2); if (s.cong) vong3(s.x, 0, '#ffffff', 8, 1.1); rung = Math.max(rung, .5); cb.thongBao?.(TOC_THEO[s.toc].phep + (s.cong ? ' (cộng hưởng!)' : ''), mauP); }
+    else if (s.k === 'phep') { amHieu('phep-' + s.toc, { ha: [.55, 1.2] }); const mauP = TOC_THEO[s.toc].mau; vong3(s.x, 0, mauP, 6, .9); cot(s.x, 0, mauP, .9); phun(s.x, 1, 0, mauP, 50, 6, .9, 2); if (s.cong) vong3(s.x, 0, '#ffffff', 8, 1.1); rung = Math.max(rung, .5); cb.thongBao?.(TOC_THEO[s.toc].phep + (s.cong ? ' (cộng hưởng!)' : ''), mauP); }
     else if (s.k === 'vua') { amHieu('tat-sat'); const mauP = TOC_THEO[s.toc].mau; for (let i = 0; i < 4; i++) vong3(-6 + i * 4, 0, mauP, 8, .8 + i * .15); phun(0, 1, 0, mauP, 80, 9, 1, 2); rung = Math.max(rung, .7); cb.thongBao?.('Tất sát: đạo quân ' + TOC_THEO[s.toc].ten, mauP); }
     else if (s.k === 'lon') { amDai('hoa-than-xa', { tuChay: true }); vong3(0, 0, '#5ef0e0', 14, 1.3); cot(2, 0, '#5ef0e0', 1.2, 16); phun(0, 1, 0, '#5ef0e0', 120, 10, 1.2, 2.4); rung = 2; for (let i = 0; i < 5; i++) vong3(-4 + i * 5, 0, '#5ef0e0', 10 + i * 3, 1 + i * .25); phun(8, 1, 0, '#bffcf6', 160, 12, 1.6, 2.6); cb.thongBao?.('HÓA THÂN! Long Áp giáng xuống', '#5ef0e0'); }
     else if (s.k === 'the') { amHieu('trum-doi-the'); amNhac(s.n === 3 ? 'trum-3' : 'trum-2'); rung = 1; vong3(s.u.x, s.u.z, s.n === 3 ? '#ff5a3a' : '#ffb050', 9, 1.2); cb.thongBao?.(s.n === 3 ? 'Trùm cuồng nộ!' : 'Trùm gọi hộ vệ!', '#ff8a5a'); }
@@ -86,6 +86,12 @@ export async function dungDoi(ds) {          // ds: [{toc, loai, sao}]
   hinhSan.push(...kq); if (che !== 'nghi') hinhSan.forEach(h => huy(h.ngoai));
 }
 export function datCam(c) { Object.assign(cam, c); }
+// hiệu ứng nâng sao ở sàn diễn: vòng sáng, cột sáng, mưa tia, quân phình ra rồi co lại
+export function hieuUngSao(i, sao) {
+  const h = hinhSan[i]; if (!h || che !== 'nghi') return; const x = h.sx, mau = sao >= 3 ? '#ffd24a' : '#cfe8ff';
+  vong3(x, 0, mau, 3.4, .8); vong3(x, 0, '#ffffff', 5.4, 1.1, .02); cot(x, 0, mau, 1.1, sao >= 3 ? 11 : 8); phun(x, 1, 0, mau, sao >= 3 ? 110 : 45, 5.5, 1.2, 2.3); h.pop = 1;
+  if (sao >= 3) { vong3(x, 0, '#ffb040', 8, 1.3); rung = Math.max(rung, .4); }
+}
 
 // ----- vòng lặp -----
 let truoc = performance.now(), tichLuy = 0, fps = 60;
@@ -102,7 +108,7 @@ function vong(now) {
 import { U } from '../../hoa-than/nguon/san-khau.js'; const U_gio = d => { U.gio.value += d; };
 
 function capNhatNghi(dt) {
-  for (const h of hinhSan) { h.khung && ap(h.khung, h.trong, 'nghi', (dongHo + h.tho) % DAI.nghi); h.ngoai.rotation.y = Math.sin(dongHo * .5 + h.tho) * .35; }
+  for (const h of hinhSan) { h.khung && ap(h.khung, h.trong, 'nghi', (dongHo + h.tho) % DAI.nghi); h.ngoai.rotation.y = Math.sin(dongHo * .5 + h.tho) * .35; if (h.pop > 0) { h.pop = Math.max(0, h.pop - dt * 1.1); const s0 = h.u.sao >= 3 ? 1.18 : h.u.sao >= 2 ? 1.09 : 1; h.ngoai.scale.setScalar(s0 * (1 + Math.sin(h.pop * Math.PI) * .38)); } }
   cam.x = Math.sin(dongHo * .2) * .8;
 }
 function capNhatTran(dt) {

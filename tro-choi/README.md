@@ -57,3 +57,10 @@ Toàn bộ nhạc và hiệu ứng (kiểu hoạt hình vui nhộn) do mã tự 
 - Đòn tối thượng Hóa thân: `tao-nhac/hoa_than.py` (`hoa-than-phim` dài 22,5 giây khớp từng cảnh của phim, `hoa-than-xa` cho lúc máu địch bị rút cạn). Khi phát, mọi nhạc nền và hiệu ứng khác tạm im (`amDai` trong `src/am-thanh.js`); âm thanh bám theo giây hiện tại của phim, lệch quá nửa giây thì tự nhảy theo.
 - Nghe thử cả bộ: mở `tao-nhac/nghe-thu.html` bằng trình duyệt.
 - Phát trong game: `src/am-thanh.js`. Nhạc đổi theo màn, theo thế kỷ, theo giai đoạn Trùm (70% và 35% máu) và 10 giây cuối của vòng; phím M hoặc nút loa để bật/tắt tiếng.
+
+## Bản 1.4: biểu tượng, thẻ tướng, nâng sao, âm thanh kiểu TFT
+
+- **Biểu tượng** (`src/bieu-tuong.js`): 8 huy hiệu Tộc, 4 biểu tượng vai, 4 biểu tượng kỹ năng (Tất sát, Cuồng Phong, Pháo Chấn Khí, Hóa thân), quả cầu phép, sao đồng/bạc/vàng. Vẽ tay bằng SVG, không dùng ảnh của ai.
+- **Thẻ tướng**: chân dung 3D dựng từ chính mô hình quân (`public/hinh-quan/chan-dung.webp`, 8 Tộc x 4 vai). Khung đổi màu theo giá (xám 1, xanh lá 2, xanh dương 3). Sao 2 viền bạc, sao 3 viền vàng có ánh quét. Dựng lại ảnh: `node tao-hinh/ra.mjs` (cần Chrome).
+- **Nâng sao** (`src/ghep-sao.js`): hai quân bay vào quân thứ ba, tụ cầu năng lượng, bùng tia sáng, sao hiện lần lượt. Sao 3 thêm cột sáng, chớp màn hình, rung nhẹ. Ghép chuỗi (1 sao lên 2 rồi lên 3) chạy nối tiếp.
+- **Âm thanh theo tư duy TFT** (`tao-nhac/giao_dien.py`): mỗi hành động một âm riêng (nhấc, đặt, mua, bán, làm mới, chọn phép); sao 2 là chuông lấp lánh, sao 3 thêm kèn, hợp xướng, trống trầm; mỗi Tộc một chất âm khi tung phép (Nén là pít-tông, Hạt nảy tưng, Nhiệt là lửa...); kỹ năng đủ Nộ thì "ting" báo hiệu (mỗi phím một cao độ); mua liên tiếp và đáp đúng liên tiếp thì nốt cao dần; âm lớn tự hạ nhạc nền rồi trả lại.

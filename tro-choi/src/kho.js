@@ -26,10 +26,12 @@ export function doiTran() { return S.s.tran.filter(Boolean).map(quan).filter(Boo
 export function themQuan(toc, loai, sao = 1, ct = 0) {
   const s = S.s, u = { id: moiId(), toc, loai, sao, ct }; const i = s.cho.indexOf(null); if (i < 0) return null; s.doi.push(u); s.cho[i] = u.id; return u;
 }
+export const SU_KIEN = [];   // các lần ghép sao vừa xảy ra, màn Chuẩn bị lấy ra để chiếu hiệu ứng
+export const layGhep = () => SU_KIEN.splice(0);
 export function ghep() {      // ba quân giống hệt (Tộc, loại, sao) hợp thành một quân sao cao hơn
   const s = S.s; let xong = false, lap = true;
   while (lap) { lap = false; const nhom = {}; for (const u of s.doi) if (u.sao < 3) (nhom[u.toc + '|' + u.loai + '|' + u.sao] ||= []).push(u);
-    for (const k in nhom) { const g = nhom[k]; if (g.length < 3) continue; g.sort((a, b) => (b.ct || 0) - (a.ct || 0)); const [a, b, c] = g, ct = a.ct || 0; for (const x of [b, c]) { huyChoO(x.id); s.doi = s.doi.filter(o => o !== x); } a.sao++; a.ct = ct; xong = lap = true; amHieu('ghep-sao'); break; } }
+    for (const k in nhom) { const g = nhom[k]; if (g.length < 3) continue; g.sort((a, b) => (b.ct || 0) - (a.ct || 0)); const [a, b, c] = g, ct = a.ct || 0; for (const x of [b, c]) { huyChoO(x.id); s.doi = s.doi.filter(o => o !== x); } a.sao++; a.ct = ct; xong = lap = true; SU_KIEN.push({ giu: a.id, bi: [b.id, c.id], sao: a.sao, toc: a.toc, loai: a.loai }); if (SU_KIEN.length > 12) SU_KIEN.shift(); break; } }
   return xong;
 }
 function huyChoO(id) { const s = S.s; for (const arr of [s.tran, s.cho]) { const i = arr.indexOf(id); if (i >= 0) arr[i] = null; } }
