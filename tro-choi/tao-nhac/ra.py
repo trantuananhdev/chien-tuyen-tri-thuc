@@ -1,7 +1,7 @@
 # Dựng toàn bộ âm thanh: python tao-nhac/ra.py [tên bài ...]   (trống = tất cả)
 import os, sys, time, numpy as np, soundfile as sf
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import hieu_ung, soan
+import hieu_ung, hoa_than, soan
 from am import SR
 RA = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public', 'am-thanh'); os.makedirs(RA, exist_ok=True)
 loc = set(sys.argv[1:])
@@ -12,6 +12,8 @@ def luu(ten, x):
     print(ten.ljust(13), f'{len(x) / SR:6.1f}s  đỉnh {pk:.2f}  rms {20 * np.log10(rms):6.1f} dB  nối {seam:.3f}', 'NAN!' if np.isnan(x).any() else '', flush=True)
 if not loc or 'hieu-ung' in loc:
     for k, x in hieu_ung.tao().items(): luu(k, x)
+if not loc or 'hoa-than' in loc:
+    for k, x in hoa_than.tao().items(): luu(k, x)
 for k, spec in soan.BAI.items():
     if loc and k not in loc: continue
     t = time.time(); luu(k, soan.render(spec)); print('   mất', round(time.time() - t), 's', flush=True)

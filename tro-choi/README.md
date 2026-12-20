@@ -39,5 +39,6 @@ Toàn bộ nhạc và hiệu ứng (kiểu hoạt hình vui nhộn) do mã tự 
 
 - Dựng lại: `python tao-nhac/ra.py` (cần `numpy scipy soundfile`), hoặc `python tao-nhac/ra.py menu tran-1` để dựng riêng vài bài.
 - Nhạc cụ và hiệu ứng: `tao-nhac/am.py`, `tao-nhac/hieu_ung.py`. Bản nhạc (hợp âm, bè bass, trống, giai điệu, bài nào dùng ở màn nào): `tao-nhac/soan.py`.
+- Đòn tối thượng Hóa thân: `tao-nhac/hoa_than.py` (`hoa-than-phim` dài 22,5 giây khớp từng cảnh của phim, `hoa-than-xa` cho lúc máu địch bị rút cạn). Khi phát, mọi nhạc nền và hiệu ứng khác tạm im (`amDai` trong `src/am-thanh.js`); âm thanh bám theo giây hiện tại của phim, lệch quá nửa giây thì tự nhảy theo.
 - Nghe thử cả bộ: mở `tao-nhac/nghe-thu.html` bằng trình duyệt.
 - Phát trong game: `src/am-thanh.js`. Nhạc đổi theo màn, theo thế kỷ, theo giai đoạn Trùm (70% và 35% máu) và 10 giây cuối của vòng; phím M hoặc nút loa để bật/tắt tiếng.

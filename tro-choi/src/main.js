@@ -4,7 +4,7 @@ import { S, nap, luu, vaoGame, dangXuat, thao, thaoToc, quan, doiTran, nTran, gh
 import { e, chonCau, chayPhien, tongKet, goiPhien, xao } from './cauhoi.js';
 import { Tran, dungDoi, quanDich } from './tran.js';
 import * as C from './canh.js';
-import { nhac, dieu, hieu as amHieu, caiDat, datCai, nap_truoc } from './am-thanh.js';
+import { nhac, dieu, hieu as amHieu, caiDat, datCai, nap_truoc, amDai } from './am-thanh.js';
 
 const gd = document.getElementById('gd'), $ = (s, r = gd) => r.querySelector(s), $$ = (s, r = gd) => [...r.querySelectorAll(s)];
 let BANK = [], CD = {}, dongTran = null;
@@ -19,7 +19,7 @@ async function khoiDong() {
   const doiAm = () => { datCai('tat', !caiDat().tat); veAm(); }; nutAm.onclick = doiAm; veAm();
   addEventListener('keydown', ev => { if (ev.key === 'm' || ev.key === 'M') { const t = ev.target.tagName; if (t !== 'INPUT' && t !== 'TEXTAREA') doiAm(); } });
   document.addEventListener('click', ev => { const b = ev.target.closest('button'); if (b && !b.disabled && !b.closest('.tran-dau') && b.id !== 'am-nut') amHieu('bam', { gian: 60, to: .5 }); });
-  nap_truoc('bam', 'dung', 'sai');
+  nap_truoc('bam', 'dung', 'sai', 'hoa-than-phim', 'hoa-than-xa');
   C.khoiTao(document.getElementById('goc'));
   const j = await fetch('cau-hoi.json').then(r => r.json()); BANK = j.cauHoi; CD = j.chuDe;
   if (nap()) { if (THU === '1') { thuBatDau(); luu(); } else if (THU === '0') { S.s.thu = false; luu(); } moRong(); chinh(); api.dangKy().then(h => { S.s.hs = h; S.s.nangLuc = h.nangLuc; luu(); }).catch(() => {}); } else vao();
@@ -129,10 +129,10 @@ function menuPhep(i) {
 // ---------------- phim Hóa thân ----------------
 function phim(sauKhi) {   // chiếu toàn màn hình, tự đóng khi hết phim (nút "Bỏ qua" ở góc)
   const m = document.createElement('div'); m.className = 'phu phu-phim'; m.innerHTML = `<div class="phim-ld">Đang tải phim Hóa thân… (trận đang tạm dừng)</div><iframe src="hoa-than.html" title="Phim Hóa thân"></iframe><button class="chinh" id="bo">Bỏ qua ▸▸</button>`; document.body.append(m); S.s.daXemPhim = true; luu();
-  let xong = false, hen = 0; const dong = () => { if (xong) return; xong = true; clearInterval(hen); m.remove(); sauKhi?.(); }; $('#bo', m).onclick = dong;
+  let xong = false, hen = 0; const am = amDai('hoa-than-phim'); const dong = () => { if (xong) return; xong = true; clearInterval(hen); am.dung(.35); m.remove(); sauKhi?.(); }; $('#bo', m).onclick = dong;
   const f = $('iframe', m); f.onload = () => { try {   // cùng nguồn gốc nên chỉnh được trang phim: ẩn thanh điều khiển, phủ kín màn, tự đóng khi tới cảnh cuối
     const d = f.contentDocument, st = d.createElement('style'); st.textContent = 'body{padding:0!important;gap:0!important;background:#000!important;align-items:center} .dk{display:none!important} #khung{width:min(100vw,calc(100vh * 16 / 9))!important;border-radius:0!important;pointer-events:none}'; d.head.append(st); f.contentWindow.dispatchEvent(new Event('resize'));
-    hen = setInterval(() => { if (d.querySelector('#chay')?.textContent === 'Xem lại') dong(); }, 250);
+    hen = setInterval(() => { if (d.querySelector('#chay')?.textContent === 'Xem lại') dong(); else am.dat(+d.querySelector('#thanh').value); }, 120);
   } catch { /* không chỉnh được thì vẫn có nút Bỏ qua */ } };
 }
 
