@@ -7,8 +7,8 @@ const D = import.meta.dirname, KHO = join(D, '.du-lieu-thu'), CONG = +process.en
 await mkdir(KHO, { recursive: true });
 process.env.ADMIN_KEY ||= 'admin-thu-nghiem';   // chỉ cho máy thử; khi triển khai thật phải đặt ADMIN_KEY riêng trên Netlify
 const tep = k => join(KHO, k.replace(/\//g, '__') + '.json');
-const kho = { get: async k => { try { return JSON.parse(await readFile(tep(k), 'utf8')); } catch { return null; } }, set: (k, v) => writeFile(tep(k), JSON.stringify(v)), del: k => unlink(tep(k)).catch(() => {}),
-  list: async t => (await readdir(KHO)).filter(f => f.startsWith(t.replace(/\//g, '__'))).map(f => f.slice(0, -5).replace(/__/g, '/')) };
+const kho = { get: async k => { try { return JSON.parse(await readFile(tep(k), 'utf8')); } catch { return null; } }, set: async (k, v) => { await mkdir(KHO, { recursive: true }); await writeFile(tep(k), JSON.stringify(v)); }, del: k => unlink(tep(k)).catch(() => {}),
+  list: async t => (await readdir(KHO).catch(() => [])).filter(f => f.startsWith(t.replace(/\//g, '__'))).map(f => f.slice(0, -5).replace(/__/g, '/')) };
 const KIEU = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.webp': 'image/webp', '.glb': 'model/gltf-binary', '.svg': 'image/svg+xml' };
 createServer(async (rq, rs) => {
   const u = new URL(rq.url, 'http://x');
