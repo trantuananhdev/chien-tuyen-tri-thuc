@@ -1,4 +1,4 @@
-# Chiến Tuyến Tri Thức (bản chơi 1.3)
+# Chiến Tuyến Tri Thức (bản chơi 1.8)
 
 Game ôn thi Vật lí 12, bản đồ **Chất khí** (869 câu). Giải đề lấy vàng, phép, năng lượng; dựng đội 8 Tộc x 4 loại quân; đánh 4 vòng rồi Trùm Bình Áp qua 4 thế kỷ. Có **tài khoản** (đăng ký, đăng nhập, đổi tên, đổi mật khẩu), **bảng xếp hạng**, **hồ sơ thống kê** (số câu, độ chính xác, thời gian mỗi câu theo chủ đề và mức khó, lịch sử phiên) mà người khác xem được.
 
@@ -13,13 +13,13 @@ Máy chạy thử lưu dữ liệu người chơi trong `.du-lieu-thu/` (không 
 
 ## Đưa lên Netlify
 
-Cách 1, qua git (khuyên dùng): đưa repo lên GitHub, trong Netlify chọn **Add new site > Import an existing project**, đặt **Base directory = `tro-choi`**. Các mục còn lại lấy từ `netlify.toml` (publish `public`, functions `netlify/functions`). Không cần lệnh build vì `public/game.js` đã được xây sẵn; sau khi sửa mã trong `src/` hãy chạy `npm run xay` rồi commit lại `public/game.js`.
+Cách 1, qua GitHub (khuyên dùng): trong Netlify chọn thêm trang mới rồi nhập dự án có sẵn từ GitHub, chọn repo này, nhánh `main`, đặt **Base directory = `tro-choi`**. Từ đó mỗi lần đẩy lên `main` là Netlify tự đưa bản mới lên, và mỗi lần như vậy tốn điểm của gói miễn phí, nên gom nhiều chỗ sửa rồi hãy đẩy. Các mục còn lại lấy từ `netlify.toml` (publish `public`, functions `netlify/functions`). Không cần lệnh build vì `public/game.js` đã được xây sẵn; sau khi sửa mã trong `src/` hãy chạy `npm run xay` rồi commit lại `public/game.js`.
 
-Cách 2, dùng dòng lệnh: `npx netlify-cli deploy --prod --dir=public --functions=netlify/functions` (chạy trong thư mục `tro-choi`, lần đầu sẽ hỏi đăng nhập Netlify và chọn site).
+Cách 2, dùng dòng lệnh: `npx netlify-cli deploy --prod` (chạy trong thư mục `tro-choi`, lần đầu sẽ hỏi đăng nhập Netlify và chọn site).
 
 Dữ liệu người chơi lưu bằng **Netlify Blobs** nên không cần tạo cơ sở dữ liệu.
 
-**Trang quản trị** (`/admin.html`) cần một khóa do bạn tự đặt: trong Netlify vào **Site configuration > Environment variables**, thêm `ADMIN_KEY` với một chuỗi dài, khó đoán (ví dụ 20 ký tự trở lên), rồi deploy lại. Chưa đặt khóa này thì mọi lệnh quản trị bị từ chối (an toàn mặc định). Khóa chỉ nằm trong trình duyệt của bạn ở tab đang mở. Khi chạy thử trên máy (`npm run chay`) khóa mặc định là `admin-thu-nghiem`, chỉ dùng ở localhost.
+**Trang quản trị** (`/admin.html`) cần một khóa do bạn tự đặt: trong phần cài đặt của trang trên Netlify, mở **Environment variables**, thêm `ADMIN_KEY` với một chuỗi dài, khó đoán (ví dụ 20 ký tự trở lên), rồi deploy lại. Chưa đặt khóa này thì mọi lệnh quản trị bị từ chối (an toàn mặc định). Khóa chỉ nằm trong trình duyệt của bạn ở tab đang mở. Khi chạy thử trên máy (`npm run chay`) khóa mặc định là `admin-thu-nghiem`, chỉ dùng ở localhost.
 
 ## Cách hoạt động của lưu trữ và bảng xếp hạng
 
