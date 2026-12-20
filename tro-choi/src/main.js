@@ -138,6 +138,7 @@ async function vaoTranDau() {
   nhac(s.vong === 5 ? 'trum-1' : 'tran-' + s.theKy); gd.className = 'man tran'; gd.innerHTML = '<div class="cho-t">Đang dựng sàn đấu…</div>'; let tocDo = 1; const boss0 = s.vong === 5;
   await C.vaoTran(T, { sanSang: dungHud, moi: capNhat, xong: ketThuc, thongBao: (t, m) => thongBao(t, m, 1800), hoaThan: cap => { const tiep = () => C.datTocDo(tocDo); if (!s.daXemPhim) { C.datTocDo(0); phim(tiep); } else thongBao('HÓA THÂN! Long Áp cấp ' + cap, '#5ef0e0', 2600); } });
   function dungHud() {
+    if (innerHeight > innerWidth * 1.15) thongBao('Xoay ngang điện thoại để xem trận rõ hơn.', '#ffd24a', 4500);
     const boss = s.vong === 5; gd.innerHTML = `<div class="tran-dau"><div class="t-t"><b>${TEN_KY[s.theKy - 1]} · ${boss ? 'Trùm Bình Áp' : 'Vòng ' + s.vong}</b><span id="gh" class="dh"></span><div class="t-p">${[1, 2, 3].map(k => `<button class="nho tdo ${k === 1 ? 'dang' : ''}" data-v="${k}">x${k}</button>`).join('')}<button class="nho" id="rut">Rút quân</button></div></div>
       ${boss ? `<div class="boss-bar"><span>Trùm Bình Áp</span><div><i id="bb"></i><u id="bb2"></u></div></div>` : ''}
       <div class="t-d"><div class="no"><span>Nộ</span><div><i id="no"></i></div></div><div class="t-nut">${[0, 1, 2].map(i => `<button class="phep-t" data-p="${i}"><kbd>${i + 1}</kbd><span id="pt${i}"></span></button>`).join('')}<button class="vua" id="vua"><kbd>Q</kbd>Tất sát<small>60 Nộ</small></button><button class="lon-b" id="lon"><kbd>E</kbd>Hóa thân<small id="lon-s"></small></button></div></div></div>`;

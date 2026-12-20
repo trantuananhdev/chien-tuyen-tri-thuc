@@ -102,8 +102,10 @@ function capNhatNghi(dt) {
 function capNhatTran(dt) {
   for (const u of T.tatCa) if (!HQ.has(u) && !cho.has(u)) hinhMoi(u);
   const ca = T.songTa().concat(T.songDich()); let min = 99, max = -99; for (const u of ca) { min = Math.min(min, u.x); max = Math.max(max, u.x); }
-  const asp = quay.aspect, tn = Math.tan(quay.fov * DO / 2), span = Math.max(8, max - min + 5), zc = Math.max(11, span / (2 * tn * asp)) + 1.5, ct = (min + max) / 2, k = T.camInit ? Math.min(1, dt * 2.2) : 1; T.camInit = 1;
-  cam.x += (ct * .6 - cam.x) * k; cam.nhin.x += (ct * .6 - cam.nhin.x) * k; cam.z += (zc - cam.z) * k; cam.y += (3.2 + zc * .28 - cam.y) * k;
+  const asp = quay.aspect, tn = Math.tan(quay.fov * DO / 2);
+  if (asp < 1) { const A = T.songTa(), D = T.songDich(); if (A.length && D.length) { const fa = Math.max(...A.map(u => u.x)), fe = Math.min(...D.map(u => u.x)); min = fa - 4; max = Math.min(fe, fa + 7) + 2; } }   // màn dọc: bám vào tuyến đầu
+  const span = Math.max(8, max - min + 5), zc = Math.min(asp < 1 ? 26 : 99, Math.max(11, span / (2 * tn * asp)) + 1.5), ct = (min + max) / 2, k = T.camInit ? Math.min(1, dt * 2.2) : 1; T.camInit = 1;
+  const kx = asp < 1 ? 1 : .6; cam.x += (ct * kx - cam.x) * k; cam.nhin.x += (ct * kx - cam.nhin.x) * k; cam.z += (zc - cam.z) * k; cam.y += (3.2 + zc * .28 - cam.y) * k;
   for (const [u, h] of HQ) {
     const o = h.ngoai; o.visible = u.song || T.t - (u.tgChet ?? 0) < 2.2; if (!o.visible) continue; h.tien += (u.x - h.tien) * Math.min(1, dt * 14); o.position.set(u.x, 0, u.z); const hg = u.huong ?? h.truoc; o.rotation.y += ((hg >= 0 ? Math.PI / 2 : -Math.PI / 2) - o.rotation.y) * Math.min(1, dt * 10);
     const sc = (u.kieu === 'quai' ? 1.15 : u.kieu === 'trum' ? 1 : u.sao >= 3 ? 1.18 : u.sao >= 2 ? 1.09 : 1) * (u.neu > 0 ? 1.06 : 1); o.scale.setScalar(sc);
