@@ -35,6 +35,12 @@ Dữ liệu người chơi lưu bằng **Netlify Blobs** nên không cần tạo
 - Tài khoản dạng cũ (bản 1.0 chỉ có tên) không còn dùng được; người chơi tạo tài khoản mới.
 - Nếu mất mạng, kết quả được xếp hàng và gửi lại ở lần sau.
 
+## Mục lục ôn tập
+
+Nút **Mục lục** ở thanh trên (`src/muc-luc.js`): 8 chủ đề chia thành 27 mục. Mỗi mục có trạng thái Chưa ôn, Đang ôn, Cần ôn lại (làm từ 5 câu, đúng dưới 60%) hoặc Đã vững (làm ít nhất nửa mục và tối thiểu 10 câu, đúng từ 80%), tính theo lần làm gần nhất của từng câu. "Đang ôn tới" là mục có câu vừa làm gần nhất; mục đó vững rồi thì gợi ý mục kế tiếp. Mỗi lượt ôn 10 câu: tối đa 3 câu từng sai, còn lại là câu mới từ dễ đến khó; thưởng như Cày đề.
+
+Danh sách mục nằm ở `MUC` trong `../du-lieu/chat-khi/tach_cau_hoi.py`. Sửa xong thì chạy lại tệp đó rồi chép `cau-hoi.json` vào `public/`. Tiến độ lưu trong `localStorage`, đổi máy thì không theo sang.
+
 ## Cài đặt trong game
 
 Nút bánh răng ở góc trên: bật/tắt và chỉnh âm lượng nhạc nền, hiệu ứng, đổi tên hiển thị, đổi mật khẩu, xem lại phim Hóa thân, đăng xuất. Nút loa cạnh đó (hoặc phím M) tắt/bật toàn bộ âm thanh. Trong trận, nút **Tạm dừng** (hoặc phím Esc) dừng trận, chỉnh âm thanh hoặc rút quân (có bước xác nhận).

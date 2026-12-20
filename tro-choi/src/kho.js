@@ -83,7 +83,7 @@ export function mangPhep(slot, toc, sao) {       // đưa phép vào ô mang; tr
 
 // ----- thưởng khi giải câu hỏi -----
 export function thuongCau(q, ket) {        // ket: {d: 0..1, tg: dùng trợ giúp, s: giây, thi}
-  const s = S.s, h = s.q[q.id] ||= { n: 0, dung: 0, t: 0 }, lan = h.n; h.n++; const d = ket.d; if (d >= .99) h.dung++; h.t = Date.now();
+  const s = S.s, h = s.q[q.id] ||= { n: 0, dung: 0, t: 0 }, lan = h.n; h.n++; const d = ket.d; h.c = d >= .99 ? 1 : 0; if (h.c) h.dung++; h.t = Date.now();      // c: lần gần nhất đúng hay sai, mục lục dùng
   const g = (s.gan[q.chuDe] ||= []); g.push(d); if (g.length > 20) g.shift(); s.tk.cay++; s.tk.dung += d; s.tk.giay += ket.s;
   if (ket.thi) return { vang: 0, phep: 0, nang: 0 };
   const diem = [1, 2, 4, 7][q.bac - 1], nhanh = ket.s < [20, 40, 70, 110][q.bac - 1] * .4 ? 1.2 : 1, lai = lan === 0 ? 1 : h.dung > 1 ? .3 : .5;

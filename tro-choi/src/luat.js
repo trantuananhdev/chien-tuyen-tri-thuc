@@ -16,3 +16,6 @@ export const DIEM_BAC = [1, 2, 4, 7], GIAY_BAC = [20, 40, 70, 110], TEN_BAC = ['
 export const THOI_TRAN = 40, THOI_TRUM = 60, NO_TOI_DA = 100, NO_HAT = 40, NO_PHAO = 70, NANG_TOI_DA = 300, PHEP_CAU = 5;
 export const CO_BAN = { binh: { hp: 230, atk: 16, tam: 1.5, cd: 1.0, v: 2.4 }, do: { hp: 560, atk: 12, tam: 1.6, cd: 1.2, v: 1.9 }, tan: { hp: 230, atk: 38, tam: 6.5, cd: 1.1, v: 2.0 }, ho: { hp: 300, atk: 0, tam: 6, cd: 1.6, v: 1.9 } };
 export const HANG = nl => nl < 900 ? 'Đồng' : nl < 1100 ? 'Bạc' : nl < 1300 ? 'Vàng' : nl < 1500 ? 'Bạch Kim' : 'Kim Cương';
+// Hai hàm nhỏ dùng chung: chống chèn mã khi đưa chữ vào HTML, và xáo thứ tự
+export const e = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+export const xao = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };

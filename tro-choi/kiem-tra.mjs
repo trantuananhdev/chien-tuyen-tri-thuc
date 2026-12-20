@@ -1,5 +1,7 @@
 // Kiểm tra nhanh: máy chủ lưu/xếp hạng + mô phỏng cân bằng trận đánh. Chạy: npm run kiem-tra
 import { xuLy, xacSuat, doDac } from './netlify/lib/luu.mjs';
+import { readFileSync } from 'node:fs';
+import { tienDo, dangODau, chonMuc } from './src/muc-luc.js';
 import { Tran, dungDoi, quanDich } from './src/tran.js';
 const m = new Map(), kho = { get: async k => structuredClone(m.get(k) ?? null), set: async (k, v) => m.set(k, structuredClone(v)), list: async t => [...m.keys()].filter(k => k.startsWith(t)) };
 const ok = (c, t) => { if (!c) { console.error('LỖI:', t); process.exitCode = 1; } else console.log('ok  ', t); };
@@ -31,6 +33,13 @@ await goi('POST', 'admin/dat-mat-khau', { tenDn: 'annguyen', matKhau: 'dat-lai-1
 r = await goi('POST', 'dang-ky', { tenDn: 'to.an_9', ten: 'Tổ An', matKhau: 'mat-khau-3' }); ok(r.ma === 200 && (await goi('GET', 'toi', null, au(r.d.token))).ma === 200, 'tên đăng nhập có dấu chấm vẫn dùng được phiên đăng nhập');
 delete process.env.ADMIN_KEY; ok((await goi('GET', 'admin/tong-quan', null, ad)).ma === 403, 'chưa đặt ADMIN_KEY thì trang quản trị tắt');
 ok(xacSuat(1000, 2, 'mcq') > .25, 'xác suất đoán');
+{ // mục lục ôn tập
+  const j = JSON.parse(readFileSync('public/cau-hoi.json', 'utf8')), B = j.cauHoi, M = j.mucLuc, lam = (id, n, c) => Object.fromEntries(B.filter(q => q.muc === id).slice(0, n).map((q, i) => [q.id, { n: 1, dung: i < c ? 1 : 0, c: i < c ? 1 : 0, t: 1000 + i }])), tt = (q, id) => tienDo(B, M, q).find(x => x.id === id).tt;
+  ok(M.length === 27 && B.every(q => M.some(m => m.id === q.muc && m.cd === q.chuDe)), 'mục lục: câu nào cũng thuộc một mục đúng chủ đề'); ok(tienDo(B, M, {}).reduce((a, x) => a + x.tong, 0) === 869, 'mục lục: tổng đủ 869 câu');
+  ok(tt({}, '1.1') === 'chua' && tt(lam('1.1', 3, 0), '1.1') === 'dang' && tt(lam('1.1', 10, 5), '1.1') === 'yeu' && tt(lam('1.1', 13, 13), '1.1') === 'dang' && tt(lam('1.1', 14, 12), '1.1') === 'vung' && tt(lam('2.1', 7, 7), '2.1') === 'vung', 'mục lục: bốn trạng thái');
+  ok(dangODau(tienDo(B, M, {})).tiep.id === '1.1' && dangODau(tienDo(B, M, lam('2.1', 7, 7))).tiep.id === '2.2' && dangODau(tienDo(B, M, lam('8.3', 32, 32))).tiep.id === '1.1', 'mục lục: gợi ý mục tiếp theo');
+  ok(M.every(m => { const ds = chonMuc(B, m.id, {}); return ds.length === Math.min(10, B.filter(q => q.muc === m.id).length) && ds.every(q => q.muc === m.id); }), 'mục lục: lượt ôn đúng mục, tối đa 10 câu'); { const q = lam('1.1', 20, 10), ds = chonMuc(B, '1.1', q); ok(new Set(ds.map(c => c.id)).size === 10 && ds.filter(c => !q[c.id]).length === 7 && ds.filter(c => q[c.id] && !q[c.id].c).length === 3, 'mục lục: 7 câu mới và 3 câu từng sai'); }
+}
 // cân bằng: đội nhiều sao hơn thì phải thắng Trùm
 const doi = (n, sao, ct = 0) => Array.from({ length: n }, (_, i) => ({ id: i, toc: ['nen', 'nhiet', 'hat', 'mol'][i % 4], loai: ['do', 'tan', 'tan', 'ho', 'binh', 'tan', 'do'][i % 7], sao, ct }));
 function choi(d, vong, ky, thao, phep, nang, dung) { const t = new Tran({ ta: dungDoi(d, ky, thao), dich: quanDich(vong, ky), phep, theKy: ky, vong, no: 0, nang }); let n = 0; while (!t.xong && n++ < 4000) { if (dung) { if (t.no >= 60 && n % 90 === 0) t.tatSatVua(); if (phep.length && n % 40 === 0) for (let i = 0; i < 3; i++) if (t.tungPhep(i)) break; } t.buoc(); } return t; }

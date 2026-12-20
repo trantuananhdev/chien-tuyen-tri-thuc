@@ -1,8 +1,7 @@
 // Chọn câu hỏi và chạy một phiên giải đề (giao diện + chấm điểm + đo thời gian từng câu).
 import { S, thuongCau } from './kho.js';
-import { TEN_BAC } from './luat.js';
-export const e = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-export const xao = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+import { TEN_BAC, e, xao } from './luat.js';
+export { e, xao };
 
 // quy: [{bac:[1,2], n:5}], loc: {cd}
 export function chonCau(bank, quy, { cd = null, chiSai = false } = {}) {
