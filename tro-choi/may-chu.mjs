@@ -18,8 +18,8 @@ createServer(async (rq, rs) => {
       const r = await xuLy(kho, rq.method, u.pathname, Object.fromEntries(u.searchParams), than, rq.headers); rs.writeHead(r.ma, { 'content-type': 'application/json' }); return rs.end(JSON.stringify(r.d));
     }
     let f = normalize(decodeURIComponent(u.pathname)).replace(/^([/\\])+/, ''); if (!f || f.endsWith('/')) f += 'index.html'; if (f.includes('..')) throw 0;
-    const nt = f.match(/^nghe-thu(?:[/\\](assets|bien-the)[/\\](.+))?$/);   // trang nghe thử âm thanh: chỉ có ở máy chạy thử, không nằm trong public/
-    const b = await readFile(!nt ? join(D, 'public', f) : !nt[1] ? join(D, 'tao-nhac', 'nghe-thu.html') : join(D, ...(nt[1] === 'assets' ? ['assets', 'audio'] : ['nhac-goc', 'bien-the']), nt[2])); if (f === 'nghe-thu') f += '.html';
+    const nt = f.match(/^nghe-thu(?:[/\\](assets|cc0)[/\\](.+))?$/);   // trang nghe thử âm thanh: chỉ có ở máy chạy thử, không nằm trong public/
+    const b = await readFile(!nt ? join(D, 'public', f) : !nt[1] ? join(D, 'tao-nhac', 'nghe-thu.html') : join(D, ...(nt[1] === 'assets' ? ['assets', 'audio'] : ['nhac-goc', 'cc0']), nt[2])); if (f === 'nghe-thu') f += '.html';
     rs.writeHead(200, { 'content-type': KIEU[extname(f)] || 'application/octet-stream' }); rs.end(b);
   } catch { rs.writeHead(404); rs.end('Không có'); }
 }).listen(CONG, () => console.log('Chạy thử tại http://localhost:' + CONG + '  ·  trang quản trị: /admin.html'));

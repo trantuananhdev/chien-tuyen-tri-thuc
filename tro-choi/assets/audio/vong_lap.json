@@ -1,0 +1,30 @@
+{
+ "bgm_menu": {
+  "loop_start_s": 0.0,
+  "duration_s": 49.951395833333336
+ },
+ "bgm_study": {
+  "loop_start_s": 45.83,
+  "duration_s": 124.36
+ },
+ "bgm_prepare": {
+  "loop_start_s": 0.0,
+  "duration_s": 64.86489583333334
+ },
+ "bgm_battle": {
+  "loop_start_s": 17.428,
+  "duration_s": 67.714
+ },
+ "bgm_boss": {
+  "loop_start_s": 28.91,
+  "duration_s": 81.513
+ },
+ "bgm_boss_final": {
+  "loop_start_s": 0.0,
+  "duration_s": 123.42860416666667
+ },
+ "bgm_result": {
+  "loop_start_s": 0.0,
+  "duration_s": 41.7959375
+ }
+}

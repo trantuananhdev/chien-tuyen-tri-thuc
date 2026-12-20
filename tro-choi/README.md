@@ -52,13 +52,13 @@ Nút bánh răng ở góc trên: bật/tắt và chỉnh âm lượng nhạc n�
 
 Thiết kế đầy đủ: `assets/audio/AUDIO_BIBLE.md`. Mọi con số to nhỏ nằm ở một chỗ: `assets/audio/audio_manifest.json`.
 
-- **Nhạc** (`tao-nhac/nhac_nen.py`): 7 bản soạn từng nốt, cùng Rê thứ 118 BPM, chơi bằng mẫu nhạc cụ thu thật VSCO 2 CE (CC0). Trận đánh gồm 4 lớp chạy song song (chuẩn bị, giao tranh, 10 giây cuối, Trùm), đổi giai đoạn chỉ là thêm bớt lớp. Có kèm file `.mid`.
-- **Hiệu ứng** (`tao-nhac/che_sfx.py`): bản thô do Mirli (Stable Audio 3 SFX, chạy trên máy) tạo, chồng thêm chuông, harp, kèn, trống thật đúng tông nhạc nền. 13 âm cũ (phép 8 Tộc, Trùm, Hóa thân, pháo nạp) được giữ, chỉ chỉnh độ to.
+- **Nhạc và hiệu ứng**: nhạc thật do người làm, tải từ OpenGameArt, tất cả giấy phép CC0 (dùng được trong game bán tiền). Danh sách tác giả và trang gốc: `assets/audio/NGUON.md`. Mỗi màn một bài; trong trận có bài giao tranh, hai bài Trùm, kèn thắng thua riêng.
+- **Cắt nối** (`tao-nhac/lap_cc0.py`): tìm chỗ lặp, nối đúng phách, trộn hiệu ứng.
 - **5 tầng to nhỏ** (`tao-nhac/xuat.py`, bảng `SFX`): rê chuột gần như không nghe thấy, bấm nút nhỏ, mua bán vừa, kỹ năng rõ, chỉ 3 sao, chiến thắng, Hóa thân và Trùm đổi thế mới to. Muốn chỉnh: sửa số LUFS trong bảng, chạy `python -X utf8 tao-nhac/xuat.py` rồi `npm run xay`.
 - **Phát trong game** (`src/am-thanh.js`): âm lớn làm nhạc lùi xuống, trận đông thì từng đòn tự nhỏ đi, tối đa 12 tiếng cùng lúc, bộ nén ở đầu ra.
-- **Nghe thử**: chạy `npm run chay`, mở `http://localhost:8888/nghe-thu` (chỉ có ở máy chạy thử).
-- **Dựng lại từ đầu**: `tai_mau.py` (tải 680 MB mẫu) → `nhac_nen.py` → `tao_sfx.py` (cần mở Soundbox) → `che_sfx.py` → `xuat.py`. Mẫu và bản thô nằm ở `nhac-goc/`, bản gốc wav của nhạc nền cũng không đưa vào git.
-- 13 âm giữ lại từ bộ cũ có nguồn ở `tao-nhac/am-giu/`. Phần còn lại của bộ cũ (và mã tổng hợp ra nó) đã xóa, xem lại được ở thẻ git `v1.4.0`.
+- **Nghe thử**: chạy `npm run chay`, mở `http://localhost:8888/nghe-thu`, có cả vài bài dự phòng để so (chỉ có ở máy chạy thử).
+- **Dựng lại từ đầu**: `tai_cc0.py` → `lap_cc0.py` → `xuat.py`. Bản tải về nằm ở `nhac-goc/cc0/`, không đưa vào git.
+- Chỉ còn hai âm tự tổng hợp là phim Hóa thân và cú rút máu (`tao-nhac/am-giu/`), vì khớp từng giây với phim. Bộ 1.5 xem lại được ở thẻ git `v1.5.1`.
 
 ## Bản 1.4: biểu tượng, thẻ tướng, nâng sao, âm thanh kiểu TFT
 

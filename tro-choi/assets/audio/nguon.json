@@ -1,0 +1,82 @@
+{
+ "bgm_menu": {
+  "ten": "Medieval: The Old Tower Inn",
+  "tac_gia": "RandomMind",
+  "giay_phep": "CC0 1.0",
+  "nguon": "https://opengameart.org/content/medieval-the-old-tower-inn"
+ },
+ "bgm_study": {
+  "ten": "Medieval: Exploration",
+  "tac_gia": "RandomMind",
+  "giay_phep": "CC0 1.0",
+  "nguon": "https://opengameart.org/content/medieval-exploration"
+ },
+ "bgm_prepare": {
+  "ten": "Medieval: Market Day",
+  "tac_gia": "RandomMind",
+  "giay_phep": "CC0 1.0",
+  "nguon": "https://opengameart.org/content/medieval-market-day"
+ },
+ "bgm_battle": {
+  "ten": "Medieval: Battle",
+  "tac_gia": "RandomMind",
+  "giay_phep": "CC0 1.0",
+  "nguon": "https://opengameart.org/content/medieval-battle"
+ },
+ "bgm_boss": {
+  "ten": "Battle Theme A",
+  "tac_gia": "cynicmusic",
+  "giay_phep": "CC0 1.0",
+  "nguon": "https://opengameart.org/content/battle-theme-a"
+ },
+ "bgm_boss_final": {
+  "ten": "Boss Battle Music",
+  "tac_gia": "SubspaceAudio",
+  "giay_phep": "CC0 1.0",
+  "nguon": "https://opengameart.org/content/boss-battle-music"
+ },
+ "bgm_result": {
+  "ten": "Medieval: Rejoicing",
+  "tac_gia": "RandomMind",
+  "giay_phep": "CC0 1.0",
+  "nguon": "https://opengameart.org/content/medieval-rejoicing"
+ },
+ "du_phong": [
+  {
+   "ten": "Town Theme RPG",
+   "tac_gia": "cynicmusic",
+   "giay_phep": "CC0 1.0",
+   "nguon": "https://opengameart.org/content/town-theme-rpg",
+   "tep": "town-theme-rpg/TownTheme.mp3",
+   "lufs": -12.9,
+   "hop": "Trang chính"
+  },
+  {
+   "ten": "Chill lofi inspired",
+   "tac_gia": "omfgdude",
+   "giay_phep": "CC0 1.0",
+   "nguon": "https://opengameart.org/content/chill-lofi-inspired",
+   "tep": "chill-lofi-inspired/ChillLofi.ogg",
+   "lufs": -22.1,
+   "hop": "Giải đề"
+  },
+  {
+   "ten": "Medieval: Harvest Season",
+   "tac_gia": "RandomMind",
+   "giay_phep": "CC0 1.0",
+   "nguon": "https://opengameart.org/content/medieval-harvest-season",
+   "tep": "medieval-harvest-season/harvestseason.wav",
+   "lufs": -11.1,
+   "hop": "Chuẩn bị"
+  },
+  {
+   "ten": "Boss Battle Theme",
+   "tac_gia": "CleytonKauffman",
+   "giay_phep": "CC0 1.0",
+   "nguon": "https://opengameart.org/content/boss-battle-theme",
+   "tep": "boss-battle-theme/CleytonRX - Battle RPG Theme_1.mp3",
+   "lufs": -12.8,
+   "hop": "Giao tranh, Trùm"
+  }
+ ]
+}

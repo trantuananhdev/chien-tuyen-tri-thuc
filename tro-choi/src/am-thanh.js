@@ -1,8 +1,8 @@
 // Âm thanh. Mọi con số to nhỏ nằm ở assets/audio/audio_manifest.json (do tao-nhac/xuat.py đo và tính), không đặt rải rác trong game.
-// - Nhạc trận gồm nhiều lớp cùng tông, cùng nhịp chạy song song; đổi giai đoạn chỉ là kéo từng lớp lên xuống.
+// - Mỗi cảnh một bài nhạc thật (nguồn CC0, xem assets/audio/NGUON.md). Bài có đoạn mở đầu chạy một lần rồi mới vào vòng lặp.
 // - Hiệu ứng chia 5 tầng. Tầng 3, 4 làm nhạc lùi xuống; tầng thấp bị giới hạn số tiếng và tự nhỏ đi khi trận đông.
 import M from '../assets/audio/audio_manifest.json';
-const KHOA = 'cttt-am', A = M.assets, DEM = M.ogg_loop_pad_s, CHUAN = .7, NHIP = 60 / M.bpm;
+const KHOA = 'cttt-am', A = M.assets, DEM = M.ogg_loop_pad_s, CHUAN = .7;
 const bien = v => (v / CHUAN) ** 1.6;                        // thanh trượt 70% = đúng bản phối; kéo hết cỡ chỉ to thêm khoảng 5 dB
 let ctx, tong, gNhac, gHa, gHieu, nhuong = false, canh = null, nhom = null, bo = {}, dangNap = {}, cd = {}, dangKeu = [], luot = {}, haMuc = 0, haDen = 0;
 const cai = (() => { const m = { v: 2, nhac: CHUAN, hieu: CHUAN, tat: false, nhacTat: false, hieuTat: false }; try { const c = JSON.parse(localStorage.getItem(KHOA) || '{}'); return c.v === 2 ? { ...m, ...c } : { ...m, tat: !!c.tat, nhacTat: !!c.nhacTat, hieuTat: !!c.hieuTat }; } catch { return m; } })();
@@ -25,25 +25,30 @@ for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, () => { mo(); 
 document.addEventListener('visibilitychange', () => { if (ctx) document.hidden ? ctx.suspend() : ctx.resume(); });
 
 // ---------------- nhạc nền theo cảnh ----------------
-// Các cảnh dùng chung một nhóm lớp (bgm_battle_*) thì không đổi bài, chỉ đổi mức từng lớp, rơi đúng phách.
-const loaiNhom = c => Object.keys(M.music_scenes[c]).some(k => k.startsWith('bgm_battle')) ? 'tran' : Object.keys(M.music_scenes[c])[0];
-const dai = k => Math.round(A[k].bars * 4 * NHIP * M.sample_rate) / M.sample_rate;
-function themLop(n, k) {
-  if (n.lop[k]) return; const l = n.lop[k] = { g: ctx.createGain(), muc: 0 }; l.g.gain.value = 0; l.g.connect(n.g);
-  l.san = nap(A[k].files[0]).then(b => { if (!b || n.het) return; const s = l.s = ctx.createBufferSource(); s.buffer = b; s.loop = true; s.loopStart = DEM; s.loopEnd = DEM + dai(k); s.connect(l.g); const t = ctx.currentTime + .06; n.t0 ??= t; s.start(t, DEM + (t - n.t0) % dai(k)); keo(n, k, n.vao); });
+const choDo = {};                                             // bài -> giây đang dở, để quay lại thì nghe tiếp
+const cuon = (a, v) => v < a.duration_s ? v : a.loop_start_s + (v - a.loop_start_s) % (a.duration_s - a.loop_start_s);
+const viTri = n => cuon(A[n.bai], n.vt + (ctx.currentTime - n.t0) * n.nhanh);
+function nhanh(n, v) { if (n.nhanh === v) return; if (n.s) { n.vt = viTri(n); n.t0 = ctx.currentTime; const p = n.s.playbackRate; p.cancelScheduledValues(n.t0); p.setValueAtTime(p.value, n.t0); p.linearRampToValueAtTime(v, n.t0 + .8); } n.nhanh = v; }
+function dongBai(n, giay) {
+  n.het = true; if (n.s) choDo[n.bai] = viTri(n); truot(n.g.gain, 0, giay);
+  setTimeout(() => { try { n.s?.stop(); } catch { } n.g.disconnect(); if (nhom?.bai !== n.bai) delete bo[A[n.bai].files[0]]; }, giay * 1000 + 120);   // bỏ bản giải nén của bài không còn dùng cho nhẹ máy
 }
-function keo(n, k, giay) {                                   // đưa một lớp tới mức của nó, bắt đầu ở phách kế tiếp
-  const l = n.lop[k]; if (!l.s) return; const v = l.muc * A[k].volume, t = ctx.currentTime, p = l.g.gain, b = n.t0 == null ? t : n.t0 + Math.ceil((t - n.t0) / NHIP) * NHIP; p.cancelScheduledValues(t); p.setValueAtTime(p.value, t); p.setValueAtTime(p.value, Math.max(t, b)); p.linearRampToValueAtTime(v, Math.max(t, b) + giay);
+let nenHT = null;                                             // âm nền bàn cờ (gió, chim, hang đá), chạy rất nhỏ bên dưới nhạc
+function nenAm(k) {
+  if (nenHT?.k === k) return; if (nenHT) { const n = nenHT; nenHT = null; n.het = true; truot(n.g.gain, 0, 1.5); setTimeout(() => { try { n.s?.stop(); } catch { } n.g.disconnect(); }, 1700); } if (!k) return;
+  const a = A[k], n = nenHT = { k, g: ctx.createGain() }; n.g.gain.value = 0; n.g.connect(gNhac); nap(a.files[0]).then(b => { if (!b || n.het) return; const s = n.s = ctx.createBufferSource(); s.buffer = b; s.loop = true; s.loopStart = DEM; s.loopEnd = DEM + a.duration_s; s.connect(n.g); s.start(0, DEM); truot(n.g.gain, a.volume, 2); });
 }
-function dongNhom(n, giay) { n.het = true; truot(n.g.gain, 0, giay); setTimeout(() => { for (const k in n.lop) { try { n.lop[k].s?.stop(); } catch { } if (!nhom?.lop[k]) delete bo[A[k].files[0]]; } n.g.disconnect(); }, giay * 1000 + 120); }   // bỏ bản giải nén của nhạc không còn dùng cho nhẹ máy
 export function nhac(c) {
-  if (c && !M.music_scenes[c]) return; const cu = canh; canh = c; if (!ctx) return; if (!c) { if (nhom) { dongNhom(nhom, 1.2); nhom = null; } return; }
-  if (c === cu && nhom) return; const ten = loaiNhom(c), can = M.music_scenes[c];
-  if (nhom && nhom.ten !== ten) { dongNhom(nhom, 1.4); nhom = null; }
-  if (!nhom) { const g = ctx.createGain(); g.connect(gNhac); nhom = { ten, g, lop: {}, t0: null, vao: 1.4 }; }
-  for (const k of new Set([...Object.keys(can), ...Object.keys(nhom.lop)])) { if (can[k] && !nhom.lop[k]) themLop(nhom, k); const l = nhom.lop[k], v = can[k] || 0, len = v > l.muc; l.muc = v; keo(nhom, k, len ? .9 : 2.2); }
+  if (c && !M.music_scenes[c]) return; const cu = canh; canh = c; if (!ctx) return; const q = M.music_scenes[c]; nenAm(q?.nen);
+  if (nhom && nhom.bai !== q?.bai) { dongBai(nhom, q?.ra ?? 1.2); nhom = null; } if (!c || c === cu && nhom) return;
+  if (nhom) return nhanh(nhom, q.nhanh || 1);                 // cùng bài, khác mức gấp: chỉ đổi tốc độ, nhạc không đứt
+  const g = ctx.createGain(), a = A[q.bai], n = nhom = { bai: q.bai, g, nhanh: q.nhanh || 1, vt: 0, t0: 0 }; g.gain.value = 0; g.connect(gNhac);
+  nap(a.files[0]).then(b => {
+    if (!b || n.het) return; const s = n.s = ctx.createBufferSource(); s.buffer = b; s.loop = true; s.loopStart = DEM + a.loop_start_s; s.loopEnd = DEM + a.duration_s; s.playbackRate.value = n.nhanh; s.connect(g);
+    n.vt = q.tiep ? choDo[q.bai] || 0 : 0; n.t0 = ctx.currentTime + .03; s.start(n.t0, DEM + n.vt); truot(g.gain, a.volume, n.vt ? 1.2 : q.vao ?? 1);
+  });
 }
-export const napCanh = (...cs) => { if (ctx) for (const c of cs) for (const k in M.music_scenes[c]) nap(A[k].files[0]); };   // tải trước lớp sắp dùng
+export const napCanh = (...cs) => { if (ctx) for (const c of cs) nap(A[M.music_scenes[c].bai].files[0]); };   // tải trước bài sắp dùng
 // hồi kết (thắng, thua): nhạc lùi hẳn cho kèn hiệu, rồi cảnh sau hiện dần
 let choKen = null;                                            // thắng ngay bằng Hóa thân: kèn hiệu chờ âm rút máu dứt rồi mới thổi
 export function dieu(t, sau) { nhac(sau); if (nhuong) { choKen = t; return; } hieu(t); haNhac(-16, A[t].duration_s * .8); }

@@ -12,32 +12,27 @@ button.bat{background:var(--x);color:#0c1a22;border-color:var(--x);font-weight:6
 @media(max-width:640px){.am{grid-template-columns:1fr auto}.am .giua{display:none}}
 </style></head><body>
 <h1>Nghe thử âm thanh</h1><p>Độ to ở đây đúng như trong game (thanh âm lượng 70%). Bật một cảnh nhạc rồi bấm các hiệu ứng để nghe chúng nằm cùng nhau.</p>
-<h2>1. Nhạc nền</h2><p>Trong trận, các nút dưới đây không đổi bài mà chỉ thêm bớt lớp nhạc, nên chuyển liền mạch.</p><div class="h" id="canh"></div>
+<h2>1. Nhạc đang dùng trong game</h2><div class="h" id="canh"></div>
+<h2>Bài dự phòng</h2><p>Cùng giấy phép tự do, chưa đưa vào game. Thấy bài nào hợp hơn thì nhắn tên bài và chỗ muốn thay.</p><div class="h" id="khac"></div>
 <div id="sfx"></div>
-<div class="day"><div class="h"><button id="im">Tắt nhạc</button><span id="chon" style="color:var(--m)">Âm nào có nút Bản 2, Bản 3: nghe rồi chọn bản hay nhất, danh sách chọn sẽ hiện ở đây để gửi lại.</span></div></div>
+<div class="day"><div class="h"><button id="im">Tắt nhạc</button><button id="noi">Nghe chỗ nối vòng lặp</button><span id="bai" style="color:var(--m)">Chưa bật nhạc.</span></div></div>
 <script type="module">
-const M = await fetch('/nghe-thu/assets/audio_manifest.json').then(r => r.json()), A = M.assets, P = M.ogg_loop_pad_s, $ = s => document.querySelector(s);
-let ctx, gN, gD, bo = {}, nhom = null, hen = 0; const chon = {};
+const M = await fetch('/nghe-thu/assets/audio_manifest.json').then(r => r.json()), N = await fetch('/nghe-thu/assets/nguon.json').then(r => r.json()), A = M.assets, P = M.ogg_loop_pad_s, $ = s => document.querySelector(s);
+let ctx, gN, gD, bo = {}, dang = null, luot = {};
 const mo = () => { if (!ctx) { ctx = new AudioContext({ sampleRate: 48000 }); gN = ctx.createGain(); gD = ctx.createGain(); gN.connect(gD); gD.connect(ctx.destination); } ctx.resume(); };
 const nap = async u => bo[u] ||= await fetch(u).then(r => { if (!r.ok) throw Error(u); return r.arrayBuffer(); }).then(b => ctx.decodeAudioData(b));
-const TEN = { 'menu': 'Trang chính', 'ket-thang': 'Thắng, Xếp hạng', 'giai-de': 'Giải đề', 'chuan-bi': 'Chuẩn bị', 'tran': 'Giao tranh', 'tran-gap': '10 giây cuối', 'trum-1': 'Trùm', 'trum-2': 'Trùm gọi hộ vệ', 'trum-3': 'Trùm cuồng nộ' };
-async function canh(c) {
-  mo(); document.querySelectorAll('#canh button').forEach(b => b.classList.toggle('bat', b.dataset.c === c)); const can = c ? M.music_scenes[c] : {}, loai = c && Object.keys(can).some(k => k.includes('battle')) ? 'tran' : c, t = ctx.currentTime;
-  if (nhom && nhom.loai !== loai) { const n = nhom; nhom = null; n.g.gain.setTargetAtTime(0, t, .4); setTimeout(() => Object.values(n.lop).forEach(l => l.s.stop()), 2500); } if (!c) return;
-  const n = nhom ||= { loai, g: (() => { const g = ctx.createGain(); g.connect(gN); return g; })(), lop: {}, t0: null }; n.can = can;
-  await Promise.all(Object.keys(can).map(async k => { const b = await nap('/audio/' + A[k].files[0] + '.ogg'); if (n.lop[k] || n !== nhom) return; const s = ctx.createBufferSource(), g = ctx.createGain(), d = b.duration - 2 * P; g.gain.value = 0; s.buffer = b; s.loop = true; s.loopStart = P; s.loopEnd = P + d; s.connect(g); g.connect(n.g); const t = ctx.currentTime + .05; n.t0 ??= t; s.start(t, P + (t - n.t0) % d); n.lop[k] = { s, g }; }));
-  for (const k in n.lop) n.lop[k].g.gain.setTargetAtTime((n.can[k] || 0) * A[k].volume, ctx.currentTime, .4);
+const TEN = { 'menu': 'Trang chính', 'giai-de': 'Giải đề', 'chuan-bi': 'Chuẩn bị', 'tran': 'Giao tranh', 'tran-gap': '10 giây cuối', 'trum-1': 'Trùm', 'trum-2': 'Trùm gọi hộ vệ', 'trum-3': 'Trùm cuồng nộ', 'ket-thang': 'Thắng, Xếp hạng' };
+async function phat(u, to, tu, den, nhanh, ten, nut, vt = 0) {
+  mo(); document.querySelectorAll('#canh button,#khac button').forEach(b => b.classList.toggle('bat', b === nut)); const ma = {}; const cu = dang; dang = { ma }; if (cu?.s) { cu.g.gain.setTargetAtTime(0, ctx.currentTime, .3); cu.s.stop(ctx.currentTime + 2); } if (!u) { dang = null; $('#bai').textContent = 'Đã tắt nhạc.'; return; }
+  $('#bai').textContent = ten; const b = await nap(u); if (dang?.ma !== ma) return; const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b; s.loop = true; s.loopStart = tu; s.loopEnd = den || b.duration; s.playbackRate.value = nhanh; g.gain.value = to; s.connect(g); g.connect(gN); s.start(0, vt || (den ? P : 0)); dang = { ma, s, g, lai: () => phat(u, to, tu, den, nhanh, ten + ' · 5 giây trước chỗ nối', nut, (den || b.duration) - 5) };
 }
-for (const c in TEN) { const b = document.createElement('button'); b.textContent = TEN[c]; b.dataset.c = c; b.onclick = () => canh(c); $('#canh').append(b); }
-$('#im').onclick = () => canh(null);
-const luot = {};
-async function keu(k, ban) {
-  mo(); const a = A[k]; let u; if (ban > 1 && a.files.length < 3) u = `/nghe-thu/bien-the/sfx_${k}_${ban}.wav`; else u = '/audio/' + a.files[ban ? ban - 1 : (luot[k] = ((luot[k] ?? -1) + 1) % a.files.length)] + '.ogg';
-  const b = await nap(u), s = ctx.createBufferSource(), g = ctx.createGain(), t = ctx.currentTime; s.buffer = b; g.gain.value = a.volume; s.connect(g); g.connect(ctx.destination); s.start(); const h = M.duck_by_tier[a.tier]; if (h) { gD.gain.cancelScheduledValues(t); gD.gain.setTargetAtTime(10 ** (h[0] / 20), t, .05); gD.gain.setTargetAtTime(1, t + Math.max(h[1], Math.min(2.2, a.duration_s * .55)), .35); }
+for (const c in TEN) { const q = M.music_scenes[c], a = A[q.bai], n = N[q.bai], b = document.createElement('button'); b.textContent = TEN[c]; b.onclick = () => phat('/audio/' + a.files[0] + '.ogg', a.volume, P + a.loop_start_s, P + a.duration_s, q.nhanh || 1, `${n.ten} (${n.tac_gia})`, b); $('#canh').append(b); }
+for (const d of N.du_phong) { const b = document.createElement('button'); b.textContent = `${d.ten} (hợp: ${d.hop})`; b.onclick = () => phat('/nghe-thu/cc0/' + d.tep, 10 ** ((-26 - d.lufs) / 20), 0, 0, 1, `${d.ten} (${d.tac_gia}), bài dự phòng`, b); $('#khac').append(b); }
+$('#im').onclick = () => phat(null); $('#noi').onclick = () => dang?.lai?.();
+async function keu(k) {
+  mo(); const a = A[k], b = await nap('/audio/' + a.files[luot[k] = ((luot[k] ?? -1) + 1) % a.files.length] + '.ogg'), s = ctx.createBufferSource(), g = ctx.createGain(), t = ctx.currentTime; s.buffer = b; g.gain.value = a.volume; s.connect(g); g.connect(ctx.destination); s.start(); const h = M.duck_by_tier[a.tier]; if (h) { gD.gain.cancelScheduledValues(t); gD.gain.setTargetAtTime(10 ** (h[0] / 20), t, .05); gD.gain.setTargetAtTime(1, t + Math.max(h[1], Math.min(2.2, a.duration_s * .55)), .35); }
 }
 const TANG = ['Gần như vô hình', 'Nhỏ', 'Vừa', 'Rõ, nhạc lùi nhẹ', 'Sự kiện lớn, nhạc lùi sâu']; let h = '';
-for (let t = 0; t < 5; t++) { h += `<h2>${t + 2}. Tầng ${t}: ${TANG[t]}</h2>`; for (const k in A) { const a = A[k]; if (a.tier !== t) continue; const cu = /spell|boss|ultimate|charge$/.test(k) && k !== 'gp_merge_charge', nhieu = a.files.length > 1;
-  h += `<div class="am"><div><b>${a.use}</b><small>${k}</small></div><div class="giua"><div class="tb" title="Độ to nghe ra: ${a.target_lufs} LUFS"><i style="width:${Math.max(3, (a.target_lufs + 38) / 22 * 100)}%"></i></div><small>${nhieu ? 'phát luân phiên 3 bản' : cu ? 'âm cũ giữ lại' : ''}</small></div><div class="h">${cu || nhieu ? `<button data-k="${k}">Nghe</button>` : [1, 2, 3].map(b => `<button data-k="${k}" data-b="${b}" class="${b === 1 ? 'bat' : ''}">Bản ${b}</button>`).join('')}</div></div>`; } }
-$('#sfx').innerHTML = h;
-$('#sfx').onclick = e => { const b = e.target.closest('button'); if (!b) return; const k = b.dataset.k, n = +b.dataset.b; keu(k, n); if (n) { b.parentElement.querySelectorAll('button').forEach(x => x.classList.toggle('bat', x === b)); if (n > 1) chon[k] = n; else delete chon[k]; const L = Object.entries(chon).map(([k, n]) => `${k}=${n}`); $('#chon').innerHTML = L.length ? 'Lựa chọn của bạn (sao chép gửi lại): <code>' + L.join(', ') + '</code>' : 'Đang dùng Bản 1 cho mọi âm.'; } };
+for (let t = 0; t < 5; t++) { h += `<h2>${t + 2}. Tầng ${t}: ${TANG[t]}</h2>`; for (const k in A) { const a = A[k]; if (a.tier === t) h += `<div class="am"><div><b>${a.use}</b><small>${k}</small></div><div class="giua"><div class="tb" title="Độ to nghe ra: ${a.target_lufs} LUFS"><i style="width:${Math.max(3, (a.target_lufs + 38) / 22 * 100)}%"></i></div><small>${a.files.length > 1 ? 'phát luân phiên 3 bản' : ''}</small></div><button data-k="${k}">Nghe</button></div>`; } }
+$('#sfx').innerHTML = h; $('#sfx').onclick = e => { const b = e.target.closest('button'); if (b) keu(b.dataset.k); };
 </script></body></html>
