@@ -1,6 +1,6 @@
 # AUDIO BIBLE: Chiến Tuyến Tri Thức
 
-Trạng thái: **đã duyệt và làm xong cả 4 phase (2026-12-20), chờ nghe thử để chọn bản.** Phase 2 làm theo phương án A. Mục 11 ghi kết quả thật; chỗ nào khác kế hoạch thì theo mục 11.
+Trạng thái: **đã duyệt và làm xong cả 4 phase (2026-12-20), đã được duyệt sau khi nghe thử.** Phase 2 làm theo phương án A. Mục 11 ghi kết quả thật; chỗ nào khác kế hoạch thì theo mục 11.
 
 ## 1. Công cụ: cái gì dùng được
 
@@ -134,7 +134,7 @@ Nếu bỏ, game sẽ im lặng ở những chỗ này. Đề xuất: Phase 3 l�
 - Theo brief: 5 nhạc + 19 SFX = **24 file**. Đề xuất thêm: 2 nhạc + 7 SFX làm mới, 12 SFX giữ lại.
 - Mỗi file kiểm tự động: đúng 48 kHz 16-bit, đúng LUFS, đỉnh không quá -1 dBTP, khoảng lặng đầu dưới 5 ms. Nhạc kiểm thêm số mẫu đúng ô nhịp và chỗ nối vòng.
 - SFX do AI tạo: mỗi âm làm 2 đến 3 bản, loại bản rỗng hoặc rè bằng số đo. **Chọn bản hay nhất cần tai người**, nên có trang nghe thử để bạn chọn.
-- Bộ âm cũ trong `public/am-thanh/` chỉ bị thay sau khi bạn nghe và duyệt bộ mới.
+- Bộ âm cũ đã xóa ngày 2026-12-20 sau khi bộ mới được duyệt; 13 âm giữ lại có nguồn ở `tao-nhac/am-giu/`.
 
 ## 11. Kết quả thật
 

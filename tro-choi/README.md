@@ -58,11 +58,11 @@ Thiết kế đầy đủ: `assets/audio/AUDIO_BIBLE.md`. Mọi con số to nh�
 - **Phát trong game** (`src/am-thanh.js`): âm lớn làm nhạc lùi xuống, trận đông thì từng đòn tự nhỏ đi, tối đa 12 tiếng cùng lúc, bộ nén ở đầu ra.
 - **Nghe thử**: chạy `npm run chay`, mở `http://localhost:8888/nghe-thu` (chỉ có ở máy chạy thử).
 - **Dựng lại từ đầu**: `tai_mau.py` (tải 680 MB mẫu) → `nhac_nen.py` → `tao_sfx.py` (cần mở Soundbox) → `che_sfx.py` → `xuat.py`. Mẫu và bản thô nằm ở `nhac-goc/`, bản gốc wav của nhạc nền cũng không đưa vào git.
-- Bộ âm cũ còn ở `public/am-thanh/` (kèm `ra.py`, `soan.py`, `hieu_ung.py`, `giao_dien.py`, `hoa_than.py`), game không phát nữa; xóa khi đã duyệt bộ mới, nhưng `che_sfx.py` lấy 13 âm giữ lại từ đây.
+- 13 âm giữ lại từ bộ cũ có nguồn ở `tao-nhac/am-giu/`. Phần còn lại của bộ cũ (và mã tổng hợp ra nó) đã xóa, xem lại được ở thẻ git `v1.4.0`.
 
 ## Bản 1.4: biểu tượng, thẻ tướng, nâng sao, âm thanh kiểu TFT
 
 - **Biểu tượng** (`src/bieu-tuong.js`): 8 huy hiệu Tộc, 4 biểu tượng vai, 4 biểu tượng kỹ năng (Tất sát, Cuồng Phong, Pháo Chấn Khí, Hóa thân), quả cầu phép, sao đồng/bạc/vàng. Vẽ tay bằng SVG, không dùng ảnh của ai.
 - **Thẻ tướng**: chân dung 3D dựng từ chính mô hình quân (`public/hinh-quan/chan-dung.webp`, 8 Tộc x 4 vai). Khung đổi màu theo giá (xám 1, xanh lá 2, xanh dương 3). Sao 2 viền bạc, sao 3 viền vàng có ánh quét. Dựng lại ảnh: `node tao-hinh/ra.mjs` (cần Chrome).
 - **Nâng sao** (`src/ghep-sao.js`): hai quân bay vào quân thứ ba, tụ cầu năng lượng, bùng tia sáng, sao hiện lần lượt. Sao 3 thêm cột sáng, chớp màn hình, rung nhẹ. Ghép chuỗi (1 sao lên 2 rồi lên 3) chạy nối tiếp.
-- **Âm thanh theo tư duy TFT** (`tao-nhac/giao_dien.py`): mỗi hành động một âm riêng (nhấc, đặt, mua, bán, làm mới, chọn phép); sao 2 là chuông lấp lánh, sao 3 thêm kèn, hợp xướng, trống trầm; mỗi Tộc một chất âm khi tung phép (Nén là pít-tông, Hạt nảy tưng, Nhiệt là lửa...); kỹ năng đủ Nộ thì "ting" báo hiệu (mỗi phím một cao độ); mua liên tiếp và đáp đúng liên tiếp thì nốt cao dần; âm lớn tự hạ nhạc nền rồi trả lại.
+- **Âm thanh theo tư duy TFT** (đã được bộ âm 1.5 thay thế): mỗi hành động một âm riêng (nhấc, đặt, mua, bán, làm mới, chọn phép); sao 2 là chuông lấp lánh, sao 3 thêm kèn, hợp xướng, trống trầm; mỗi Tộc một chất âm khi tung phép (Nén là pít-tông, Hạt nảy tưng, Nhiệt là lửa...); kỹ năng đủ Nộ thì "ting" báo hiệu (mỗi phím một cao độ); mua liên tiếp và đáp đúng liên tiếp thì nốt cao dần; âm lớn tự hạ nhạc nền rồi trả lại.

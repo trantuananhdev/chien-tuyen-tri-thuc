@@ -7,7 +7,7 @@ from scipy.signal import fftconvolve, resample_poly
 import dan_nhac as dn, nhac_nen as nn
 from dan_nhac import N, SR, doi_cao, loc, mau, pad, _vang
 from do_to import chan, db, dinh, tuc_thoi
-G0 = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); RA = G0 + '/assets/audio/sfx'; BT = G0 + '/nhac-goc/bien-the'; CU = G0 + '/public/am-thanh'
+G0 = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); RA = G0 + '/assets/audio/sfx'; BT = G0 + '/nhac-goc/bien-the'; CU = G0 + '/tao-nhac/am-giu'
 def doc48(p):
     x, r = sf.read(p, always_2d=True); x = x[:, :2] if x.shape[1] > 1 else np.repeat(x, 2, 1)
     if r != SR: g = gcd(SR, r); x = resample_poly(x, SR // g, r // g, axis=0)
