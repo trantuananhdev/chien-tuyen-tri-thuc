@@ -41,7 +41,9 @@ export function manVao(gd, { loi = '', thongBao, daVao, tab: tab0 }) {
     gd.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { tab = b.dataset.t; loi = ''; ve(); });
     gd.querySelectorAll('.hien-mk').forEach(b => b.onclick = () => { const i = b.previousElementSibling, an = i.type === 'password'; gd.querySelectorAll('.mk input').forEach(x => x.type = an ? 'text' : 'password'); gd.querySelectorAll('.hien-mk').forEach(x => x.textContent = an ? 'Ẩn' : 'Hiện'); });
     const dat = (t, nd) => { const o = gd.querySelector(`[data-l="${t}"]`); if (o) { o.textContent = nd; o.classList.add('co-loi'); } const i = gd.querySelector('#' + t); i?.setAttribute('aria-invalid', 'true'); i?.focus(); };
-    if (dk) { const ten = gd.querySelector('#ten'), tdn = gd.querySelector('#tdn'); tdn.onblur = () => { if (!ten.value && tdn.value) ten.value = tdn.value.replace(/[._]+/g, ' ').replace(/\b\p{L}/gu, c => c.toUpperCase()).trim().slice(0, 20); }; }
+    if (dk) { const ten = gd.querySelector('#ten'), tdn = gd.querySelector('#tdn'); let goiY = '';   // tên gợi ý tự điền từ tên đăng nhập; khi bấm vào ô này thì chọn hết để gõ đè, không bị dính chữ
+      tdn.onblur = () => { if ((!ten.value || ten.value === goiY) && tdn.value) ten.value = goiY = tdn.value.replace(/[._]+/g, ' ').replace(/\b\p{L}/gu, c => c.toUpperCase()).trim().slice(0, 20); };
+      ten.onfocus = () => { if (ten.value && ten.value === goiY) ten.select(); }; ten.oninput = () => { goiY = ''; }; }
     gd.querySelector('#f').onsubmit = async ev => {
       ev.preventDefault(); const tdn = gd.querySelector('#tdn').value.trim().toLowerCase(), mk = gd.querySelector('#mk').value, ten = gd.querySelector('#ten')?.value.replace(/\s+/g, ' ').trim();
       gd.querySelectorAll('.co-loi').forEach(o => o.classList.remove('co-loi')); gd.querySelector('#loi').textContent = '';

@@ -42,7 +42,7 @@ function phun(x, y, z, mau, n = 8, v = 3, song = .6, to = 1) { mauK.set(mau); fo
 const VONG = [], DAN = [], SO = [];
 function vong3(x, z, mau, r = 5, song = .6, cao = 0) { const m = new THREE.Mesh(new THREE.RingGeometry(.85, 1, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: new THREE.Color(mau).multiplyScalar(2), transparent: true, opacity: .9, depthWrite: false, side: THREE.DoubleSide })); m.position.set(x, .08 + cao, z); canh.add(m); VONG.push({ m, t: song, T: song, r }); }
 function cot(x, z, mau, song = .8, h = 12) { const m = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 2.4, h, 24, 1, true), new THREE.MeshBasicMaterial({ color: new THREE.Color(mau).multiplyScalar(1.8), transparent: true, opacity: .55, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide })); m.position.set(x, h / 2, z); canh.add(m); VONG.push({ m, t: song, T: song, r: 0, cot: true }); }
-function tia(x0, len, mau, r, song) { const m = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 24, 1, true).rotateZ(Math.PI / 2), new THREE.MeshBasicMaterial({ color: new THREE.Color(mau).multiplyScalar(2.2), transparent: true, opacity: 1, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide })); m.position.set(x0 + len / 2, 1.3, 0); m.scale.set(len, r, r); canh.add(m); VONG.push({ m, t: song, T: song, r, len, tia: true }); }
+function tia(x0, len, mau, r, song, dam = 1) { const m = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 24, 1, true).rotateZ(Math.PI / 2), new THREE.MeshBasicMaterial({ color: new THREE.Color(mau).multiplyScalar(2.2), transparent: true, opacity: 1, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide })); m.position.set(x0 + len / 2, 1.3, 0); m.scale.set(len, r, r); canh.add(m); VONG.push({ m, t: song, T: song, r, len, dam, tia: true }); }
 function so(x, y, z, txt, mau = '#fff', to = 1) { SO.push({ x, y, z, txt, mau, t: .9, to }); if (SO.length > 40) SO.shift(); }
 function ban(a, b, mau) { const m = new THREE.Mesh(new THREE.SphereGeometry(.16, 10, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(mau).multiplyScalar(2.4) })); canh.add(m); DAN.push({ m, a: V(a.x, 1.1, a.z), b: V(b.x, 1.0, b.z), t: 0 }); }
 
@@ -72,7 +72,7 @@ function hinhSkTran(sk) {
     else if (s.k === 'hat') { amHieu('cbt_skill_whirlwind'); vong3(s.x, 0, '#cfe8ff', 7, .9); vong3(s.x, 0, '#ffffff', 4, .7); cot(s.x, 0, '#bfe6ff', .8, 9); phun(s.x, .3, 0, '#e6f6ff', 60, 5, 1, 1.6); rung = Math.max(rung, .5); cb.thongBao?.('Cuồng Phong! Địch bị hất tung', '#bfe6ff'); }
     else if (s.k === 'roi') { if (hu) phun(s.u.x, .2, s.u.z, '#e8dcc0', 10, 2.5, .5); amHieu('cbt_hit_melee'); }
     else if (s.k === 'nap') { amHieu('cbt_skill_cannon_charge'); vong3(s.x + 1, 0, '#5ef0e0', 3.2, .9); vong3(s.x + 1, 0, '#ffffff', 1.8, .9); phun(s.x + 1.2, 1.3, 0, '#7ffcf0', 70, 4, .9, 2.2); cb.thongBao?.('Pháo Chấn Khí: đang dồn sức...', '#5ef0e0'); }
-    else if (s.k === 'phao') { amHieu('cbt_skill_cannon'); tia(s.x, 34, '#46e6ff', 1.25, .7); tia(s.x, 34, '#ffffff', .55, .5); vong3(s.x + 1, 0, '#ffffff', 5, .5); phun(s.x + 2, 1.3, 0, '#9ffcff', 90, 9, .8, 2); rung = 1.3; }
+    else if (s.k === 'phao') { amHieu('cbt_skill_cannon'); tia(s.x, 34, '#46e6ff', .8, .7, .5); tia(s.x, 34, '#ffffff', .28, .45, .6); vong3(s.x + 1, 0, '#ffffff', 5, .5); phun(s.x + 2, 1.3, 0, '#9ffcff', 90, 9, .8, 2); rung = 1.3; }
     else if (s.k === 'dam') { amHieu('cbt_boss_roar'); vong3(s.u.x, s.u.z, '#ff8a5a', 5, .7); rung = Math.max(rung, .5); }
   }
 }
@@ -137,7 +137,7 @@ function capNhatHieuUng(dt, chiVe) {
   for (let i = d.length - 1; i >= 0; i--) { const p = d[i]; p.t -= dt; if (p.t <= 0) { d[i] = d[d.length - 1]; d.pop(); continue; } p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.vy -= 4 * dt; }
   for (const p of d) { const a = p.t / p.T; P[k * 3] = p.x; P[k * 3 + 1] = Math.max(.05, p.y); P[k * 3 + 2] = p.z; C[k * 3] = p.r * a; C[k * 3 + 1] = p.g * a; C[k * 3 + 2] = p.b * a; k++; }
   HAT.p.geometry.setDrawRange(0, k); HAT.p.geometry.attributes.position.needsUpdate = HAT.p.geometry.attributes.color.needsUpdate = true;
-  for (let i = VONG.length - 1; i >= 0; i--) { const v = VONG[i]; v.t -= dt; const a = Math.max(0, v.t / v.T); if (v.tia) { v.m.material.opacity = a; const rr = v.r * (.3 + a * .9); v.m.scale.set(v.len, rr, rr); } else if (v.cot) { v.m.material.opacity = a * .55; v.m.scale.set(1 + (1 - a) * .6, 1, 1 + (1 - a) * .6); } else { v.m.scale.setScalar(.3 + (1 - a) * v.r); v.m.material.opacity = a * .9; } if (v.t <= 0) { huy(v.m); VONG.splice(i, 1); } }
+  for (let i = VONG.length - 1; i >= 0; i--) { const v = VONG[i]; v.t -= dt; const a = Math.max(0, v.t / v.T); if (v.tia) { v.m.material.opacity = a * v.dam; const rr = v.r * (.3 + a * .9); v.m.scale.set(v.len, rr, rr); } else if (v.cot) { v.m.material.opacity = a * .55; v.m.scale.set(1 + (1 - a) * .6, 1, 1 + (1 - a) * .6); } else { v.m.scale.setScalar(.3 + (1 - a) * v.r); v.m.material.opacity = a * .9; } if (v.t <= 0) { huy(v.m); VONG.splice(i, 1); } }
   for (let i = DAN.length - 1; i >= 0; i--) { const b = DAN[i]; b.t += dt / .22; if (b.t >= 1) { huy(b.m); DAN.splice(i, 1); continue; } b.m.position.lerpVectors(b.a, b.b, b.t); b.m.position.y += Math.sin(b.t * Math.PI) * .5; }
 }
 const v3 = V();
