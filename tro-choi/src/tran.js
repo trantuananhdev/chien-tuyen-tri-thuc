@@ -1,41 +1,45 @@
 // Bộ mô phỏng trận đánh thuần túy (không vẽ). Chiều ngang là trục x: quân ta ở âm, địch ở dương.
-import { TOC_THEO, SAO, KY, CO_BAN, THOI_TRAN, THOI_TRUM, NO_TOI_DA, NO_HAT, NO_PHAO } from './luat.js';
+import { TOC_THEO, SAO, KY, CO_BAN, THOI_TRAN, THOI_TRUM, NO_TOI_DA, NO_HAT, NO_PHAO, BAC_NHAN, bacQuan, chiSoTb, KY_NANG, bacTb, capVong, capHopLe } from './luat.js';
 export const DT = 1 / 30, SAN = 10.5, HOA_THAN_DAI = 3.5;
 let ID = 1;
 const ngau = (a, b) => a + Math.random() * (b - a);
 
 // Quân ta: from state.doi. hs: hệ số thế kỷ. thao: {tocId: số sao thạo 0-3}
 export function quanTa(d, theKy, thao) {
-  const c = CO_BAN[d.loai], m = SAO[d.sao - 1] * (1 + .05 * (d.ct || 0)) * (1 + .1 * (thao[d.toc] || 0)) * KY[theKy - 1];
-  return { id: ID++, goc: d.id, phe: 0, toc: d.toc, loai: d.loai, sao: d.sao, hp: c.hp * m, hpMax: c.hp * m, atk: c.atk * m, tam: c.tam, cdMax: c.cd, v: c.v, cd: ngau(0, c.cd), x: 0, z: 0, song: true, tt: {}, mau: null };
+  const c = CO_BAN[d.loai], bac = bacQuan(d.toc, d.loai), it = chiSoTb(d.tb), m = SAO[d.sao - 1] * (1 + .05 * (d.ct || 0)) * (1 + .1 * (thao[d.toc] || 0)) * KY[theKy - 1] * BAC_NHAN[bac], hp = c.hp * m * (1 + it.hp);
+  return { id: ID++, goc: d.id, phe: 0, toc: d.toc, loai: d.loai, sao: d.sao, bac, hp, hpMax: hp, atk: c.atk * m * (1 + it.dmg), tam: c.tam, cdMax: c.cd / (1 + it.as), v: c.v, cd: ngau(0, c.cd), x: 0, z: 0, song: true, tt: {}, mau: null, dr: it.dr, ls: it.ls, gai: it.gai, cdc: it.cdc, khien: hp * it.khien, tb: d.tb || [] };
 }
-const THU_TU = { do: 0, binh: 1, tan: 2, ho: 3 };
-export function dungDoi(doi, theKy, thao) {
-  const ds = doi.map(d => quanTa(d, theKy, thao)).sort((a, b) => THU_TU[a.loai] - THU_TU[b.loai]);
-  ds.forEach((u, i) => { u.x = -SAN + 1.0 - THU_TU[u.loai] * 1.5 - (i % 2) * .5; u.z = ((i % 3) - 1) * 1.7; }); return ds;
-}
-export function quanDich(vong, theKy, mauTrum = 1) {
-  const hs = KY[theKy - 1], ds = [], nho = (x, z, hpk = 1, atk = 1) => ds.push({ id: ID++, phe: 1, kieu: 'quai', loai: 'quai', hp: 260 * hs * hpk, hpMax: 260 * hs * hpk, atk: 17 * hs * atk, tam: 1.5, cdMax: 1.1, v: 2.0, cd: ngau(0, 1), x, z, song: true, tt: {} });
-  const ex = theKy - 1, N = k => Array.from({ length: k + ex }, (_, i) => i);
-  if (vong === 1) N(3).forEach(i => nho(SAN - 2 + (i % 3) * 1.2, ((i % 3) - 1) * 1.8));
-  else if (vong === 2) N(4).forEach(i => nho(SAN - 2 + (i % 2) * 1.3, ((i % 4) - 1.5) * 1.5, i < 2 ? 1.6 : 1.1, 1.1));
-  else if (vong === 3) N(6).forEach(i => nho(SAN - 2 + (i % 3) * 1.1, ((i % 3) - 1) * 1.8, .7, 1));
-  else if (vong === 4) N(5).forEach(i => nho(SAN - 2 + (i % 2) * 1.2, ((i % 5) - 2) * 1.3, 2.0, 1.5));
-  else ds.push({ id: ID++, phe: 1, kieu: 'trum', loai: 'trum', hp: 15000 * hs * (1 + .5 * ex) * mauTrum, hpMax: 15000 * hs * (1 + .5 * ex), atk: 170 * hs, tam: 3.4, cdMax: 1.8, v: 1.3, cd: 1, x: SAN - 1.5, z: 0, song: true, tt: {}, thePha: 0, cdDam: 5 });
+const THU_TU = { do: 0, ky: 1, binh: 1, tan: 2, ho: 3 };
+export function dungDoi(doi, theKy, thao) {   // xếp theo vai thành các cột, trong mỗi cột dàn đều theo chiều sâu
+  const ds = doi.map(d => quanTa(d, theKy, thao)).sort((a, b) => THU_TU[a.loai] - THU_TU[b.loai]), cot = {};
+  for (const u of ds) (cot[THU_TU[u.loai]] ||= []).push(u);
+  for (const k in cot) { const g = cot[k], n = g.length, dz = Math.min(1.7, 7 / Math.max(1, n)); g.forEach((u, j) => { u.x = -SAN + 1.0 - k * 1.5 - (n > 4 && j % 2 ? .6 : 0); u.z = (j - (n - 1) / 2) * dz; }); }
   return ds;
 }
-
+// ----- quái: mạnh dần theo vòng và theo cấp của người chơi. Cấp "chuẩn" của vòng là capVong; quái bám cấp người chơi trong khoảng ±1 quanh mốc này
+export const capQuai = (vong, theKy, capNguoi = null) => { const mo = capVong(theKy, vong); return capNguoi == null ? mo : Math.max(mo - 1, Math.min(mo + 1, capHopLe(capNguoi))); };
+export const sucQuan = Le => bacTb(Le) * (1 + .09 * (Le - 3));                       // sức mạnh trung bình của một quân ở cấp Le so với quân bậc 1, 1 sao, không trang bị
+export const DICH = { hp: 1, dmg: 1, tran: [.8, 1.05, 1.4, 1.2], hpk: [1, 1.1, .75, 2], atk: [1, 1.1, 1, 1.45], trum: 1, ky: [.88, 1.05, 1.45, 2.0], trumKy: [.3, 1.1, 2.45, 4.2] };   // tinh chỉnh bằng mô phỏng (xem tinh-chinh.mjs)
+export function quanDich(vong, theKy, mauTrum = 1, capNguoi = null) {
+  const Le = capQuai(vong, theKy, capNguoi), kyK = DICH.ky[theKy - 1], hs = KY[theKy - 1] * sucQuan(Le) * DICH.hp * kyK, ha = KY[theKy - 1] * sucQuan(Le) * DICH.dmg * kyK, ds = [];
+  if (vong === 5) { const hpT = BOSS_HP * hs * DICH.trum * DICH.trumKy[theKy - 1]; ds.push({ id: ID++, phe: 1, kieu: 'trum', loai: 'trum', hp: hpT * mauTrum, hpMax: hpT, atk: 170 * ha * DICH.trum, tam: 3.4, cdMax: 1.8, v: 1.3, cd: 1, x: SAN - 1.5, z: 0, song: true, tt: {}, thePha: 0, cdDam: 5, Le }); return ds; }
+  const n = Math.min(14, Math.max(2, Math.round(Le * DICH.tran[vong - 1]))), hpk = DICH.hpk[vong - 1], ak = DICH.atk[vong - 1], cot = n > 8 ? 4 : 3, hang = Math.ceil(n / cot);
+  for (let i = 0; i < n; i++) { const c = i % cot, r = Math.floor(i / cot), manh = vong === 2 && i < Math.ceil(n / 2) ? 1.45 : 1; ds.push({ id: ID++, phe: 1, kieu: 'quai', loai: 'quai', hp: 260 * hs * hpk * manh, hpMax: 260 * hs * hpk * manh, atk: 17 * ha * ak * (manh > 1 ? 1.05 : 1), tam: 1.5, cdMax: 1.1, v: 2.0, cd: ngau(0, 1), x: SAN - 2 + c * 1.15, z: (r - (hang - 1) / 2) * 1.6 + (c % 2) * .3, song: true, tt: {}, Le }); }
+  return ds;
+}
+export const BOSS_HP = 9000;
 export class Tran {
   // cfg: {ta:[units], dich:[units], phep:[{toc,sao}|null x3], no, nang, theKy, vong}
   constructor(cfg) {
     Object.assign(this, { ta: cfg.ta, dich: cfg.dich, phep: cfg.phep.map(p => p && { ...p }), no: cfg.no || 0, nang: cfg.nang || 0, theKy: cfg.theKy, vong: cfg.vong, t: 0, xong: false, thang: null, sk: [], dungPhep: 0, cdPhep: 0, daHoaThan: false, hoaThanT: null, cdHat: 0, daPhao: false, phaoLich: null, phaoX: 0, noDau: cfg.no || 0, hpTa0: cfg.ta.reduce((a, u) => a + u.hpMax, 0), phepDung: [] });
-    this.gioiHan = cfg.vong === 5 ? THOI_TRUM : THOI_TRAN; this.hs = KY[cfg.theKy - 1];
+    this.gioiHan = cfg.vong === 5 ? THOI_TRUM : THOI_TRAN; this.hs = KY[cfg.theKy - 1]; this.coKy = cfg.ta.some(u => u.loai === 'ky');
   }
   get tatCa() { return this.ta.concat(this.dich); }
   songTa() { return this.ta.filter(u => u.song); } songDich() { return this.dich.filter(u => u.song); }
   gan(u) { let b = null, k = 1e9; for (const o of u.phe ? this.songTa() : this.songDich()) { const d = Math.abs(o.x - u.x); if (d < k) { k = d; b = o; } } return b; }
   sat(u, st, ng) {     // gây sát thương: trả về lượng thực tế
-    if (!u.song || u.baoVe > 0 && u.kieu === 'trum') return 0; let d = st * (u.tt.giap > 0 ? 1.3 : 1) * (u.thePha === 2 ? 1.2 : 1);
+    if (!u.song || u.baoVe > 0 && u.kieu === 'trum') return 0; let d = st * (u.tt.giap > 0 ? 1.3 : 1) * (u.thePha === 2 ? 1.2 : 1) * (1 - (u.dr || 0)) * (u.tt.gong > 0 ? .6 : 1);
+    if (u.gai && ng && ng.song && ng !== u) { const g = d * u.gai; ng.hp -= g; ng.neu = .12; if (ng.hp <= 0) { ng.hp = 0; ng.song = false; this.sk.push({ k: 'chet', u: ng }); ng.tgChet = this.t; if (ng.phe) this.no = Math.min(NO_TOI_DA, this.no + 10); } }
     if (u.khien > 0) { const a = Math.min(u.khien, d); u.khien -= a; d -= a; } u.hp -= d; u.neu = .12;
     this.sk.push({ k: 'trung', u, d: st, ng }); if (u.hp <= 0) { u.hp = 0; u.song = false; this.sk.push({ k: 'chet', u }); this.no = Math.min(NO_TOI_DA, this.no + 10); u.tgChet = this.t; } return d;
   }
@@ -47,7 +51,9 @@ export class Tran {
   }
   chieu(u) {
     const m = this.gan(u); if (!m) return; const a = u.atk, t = u.toc;
-    this.sk.push({ k: 'chieu', u, t });
+    this.sk.push({ k: 'chieu', u, t: t === 'rong' ? 'noinang' : t });
+    if (u.loai === 'binh') { u.tt.nhanh = 3; return; } if (u.loai === 'do') { u.tt.gong = 3; return; }
+    if (u.loai === 'ky') { this.sk.push({ k: 'long', u, m }); for (const o of this.songDich()) if (Math.abs(o.x - m.x) < 5.5) { this.sat(o, a * 1.7, u); if (o.kieu !== 'trum') this.choang(o, .8); } return; }
     if (t === 'hat') { const ds = this.songDich(); for (let i = 0; i < 3 && ds.length; i++) this.sat(ds[Math.floor(Math.random() * ds.length)], a * .7, u); }
     else if (t === 'nen') u.tt.don = 1;
     else if (t === 'nhiet') m.tt.chay = 3 + 0, m.chayAtk = a * .5;
@@ -59,7 +65,7 @@ export class Tran {
   }
   danh(u, m) {
     let d = u.atk * (u.tt.cong > 0 ? 1.5 : 1) * (u.tt.hung > 0 ? 1.3 : 1); if (u.tt.don) { d *= 2; u.tt.don = 0; }
-    this.sk.push({ k: 'danh', u, m, xa: u.tam > 3 }); this.sat(m, d, u);
+    this.sk.push({ k: 'danh', u, m, xa: u.tam > 3 }); const got = this.sat(m, d, u); if (u.ls && got > 0) this.hoi(u, got * u.ls);
   }
   // ----- phép, tất sát -----
   tungPhep(i) {
@@ -117,7 +123,7 @@ export class Tran {
   rut() { if (this.xong) return; this.xong = true; this.thang = false; this.rutQuan = true; }
   // ----- một bước mô phỏng -----
   buoc() {
-    if (this.xong) return; const dt = DT; this.t += dt; this.cdPhep = Math.max(0, this.cdPhep - dt); this.no = Math.min(NO_TOI_DA, this.no + 3 * dt); this.cdHat = Math.max(0, this.cdHat - dt);
+    if (this.xong) return; const dt = DT; this.t += dt; this.cdPhep = Math.max(0, this.cdPhep - dt); this.no = Math.min(NO_TOI_DA, this.no + 3 * dt * (this.coKy ? 1.5 : 1)); this.cdHat = Math.max(0, this.cdHat - dt);
     if (this.hoaThanT != null && !this.xong) this.rutMau(dt);
     if (this.phaoLich != null && this.t >= this.phaoLich) { this.phaoLich = null; this.banPhao(); }
     for (const u of this.tatCa) {
@@ -145,7 +151,7 @@ export class Tran {
     }
     u.cd -= dt * (u.tt.nhanh > 0 ? 1.6 : 1) * (u.phe === 0 && this.dungHieu ? 1 : 1);
     if (k > u.tam) { u.x += dir * u.v * dt; u.dangLam = 'chay'; return; }
-    if (u.loai === 'tan') { u.cdChieu = (u.cdChieu ?? 3) - dt; if (u.cdChieu <= 0) { u.cdChieu = 8; this.chieu(u); u.dangLam = 'phep'; u.tDong = this.t; return; } }
+    if (u.loai !== 'ho' && KY_NANG[u.loai]) { u.cdChieu = (u.cdChieu ?? 3) - dt; if (u.cdChieu <= 0) { u.cdChieu = KY_NANG[u.loai].cd * (1 - (u.cdc || 0)); this.chieu(u); u.dangLam = 'phep'; u.tDong = this.t; return; } }
     if (u.cd <= 0) { u.cd = u.cdMax; this.danh(u, m); u.dangLam = 'danh'; u.tDong = this.t; }
     else if (this.t - (u.tDong ?? -9) < .5) u.dangLam = u.dangLam === 'phep' ? 'phep' : 'danh';
   }

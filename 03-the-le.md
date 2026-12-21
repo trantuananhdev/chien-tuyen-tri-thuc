@@ -505,3 +505,18 @@ Bản 1 đã ghi sẵn dữ liệu từng câu, nên khi có đăng nhập thì 
 - **Trang chính "việc nên làm tiếp":** game đọc trạng thái rồi gợi ý một bước (chưa có quân thì Cày đề; có vàng và còn ô trống thì Mua quân; quân còn ở hàng chờ thì Chuẩn bị đội; Tộc yếu thì Cày đề đúng Tộc đó; ngược lại thì Ra trận). Màn kết quả giải đề cũng đổi nút chính theo tình huống (đủ vàng thì "Mua quân").
 - **Quản trị:** trang `admin.html` cho người điều hành lớp: số người chơi, hoạt động 24 giờ và 7 ngày, tỉ lệ đúng theo chủ đề (chủ đề khó nhất), phân bố hạng, đăng ký mỗi ngày; xem, tìm, khóa, đặt lại mật khẩu, đổi tên, xóa người chơi.
 
+
+## 20. Bản 1.9: cấp, roll kiểu Đấu Trường Chân Lý, trang bị, vòng đi chợ, Kỵ Sĩ Rồng
+
+Bản này đổi phần "mua quân, ra trận, vàng" cho giống Đấu Trường Chân Lý. Mọi con số nằm trong `src/luat.js`, trang Thể lệ trong game (nút "Thể lệ" ở thanh trên) tự đọc từ đó nên không bao giờ lệch với luật thật.
+
+- **Cấp thay cho ô trận theo thế kỷ.** Bắt đầu cấp 3, tối đa cấp 10. Số quân được ra trận bằng đúng cấp (cấp 3 là 3 quân, cấp 10 là 10 quân). Hàng chờ có 8 ghế.
+- **Kinh nghiệm (XP).** +2 XP sau mỗi vòng đánh (thắng hay thua đều có, rút quân thì không) và mua được 4 XP với 4 vàng. XP cần để lên cấp kế: 4, 8, 14, 24, 36, 52, 72 (cấp 3 lên 4 cần 4, cấp 9 lên 10 cần 72).
+- **Bậc quân 1–5.** Giá mua bằng vàng chính là bậc (1–5 vàng). 32 quân thường chia theo bậc, bậc cao mạnh hơn nhiều (x1, x1,18, x1,4, x1,7, x2,05 so với bậc 1). Số bản mỗi quân trong kho chung: bậc 1 có 29, bậc 2 có 22, bậc 3 có 18, bậc 4 có 12, bậc 5 có 10; quân đã ở trên bàn hay đang bày ở cửa hàng thì không ra thêm. Ghép 3 quân giống nhau ra 1 quân sao cao hơn như cũ. Bán quân được hoàn đúng số vàng đã bỏ ra.
+- **Roll (làm mới cửa hàng).** 5 ô, tốn 2 vàng. Tỉ lệ ra từng bậc phụ thuộc cấp, ví dụ cấp 3 chỉ ra bậc 1 (75%) và bậc 2 (25%), cấp 10 ra bậc 1 5%, bậc 2 10%, bậc 3 20%, bậc 4 40%, bậc 5 25% và bậc 7 4%. Bảng đầy đủ nằm trong màn Chuẩn bị và trang Thể lệ.
+- **Kỵ Sĩ Rồng, tướng bậc 7.** Thầy mặc giáp ngọc lục cưỡi Long Xa (xe rồng hai bánh). Chỉ có 1 bản, không ghép sao, chỉ xuất hiện từ cấp 9 (2%, cấp 10 là 4%), giá 7 vàng, sức mạnh x7,5. Kỹ năng Phun Long Áp: mỗi 7 giây, 170% sát thương cho mọi địch quanh mục tiêu và choáng 0,8 giây; có Kỵ Sĩ ra trận thì thanh Nộ đầy nhanh hơn 50%. Dựng từ hai mô hình của bộ thiết kế Hóa thân (`hoa-than/model/nhan-vat.glb` và `rong.glb`), ghép tư thế ngồi giống cảnh cưỡi xe trong đoạn phim.
+- **Trang bị.** 5 thành phần (Pít-tông, Nhiệt kế, Bình khí, Van an toàn, Ắc quy), ghép đôi ra 15 thành phẩm. Mỗi quân mang tối đa 3 món. Bấm món trong kho rồi bấm quân để lắp; lắp thành phần lên quân đang mang sẵn một thành phần thì tự ghép. Quân chết, bị bán hay bị ghép sao thì trang bị về kho.
+- **Vòng đi chợ.** Trước vòng 2 và vòng 4: chọn 1 trong 3 linh kiện. Trước Trùm: chọn 1 trong 3 thành phẩm. Các món được chọn ngẫu nhiên nhưng nghiêng về hợp với vai các quân đang có trong đội.
+- **Vàng.** Thắng vòng: 4 + 2 x số vòng (+2 mỗi thế kỷ sau thế kỷ I). Hạ Trùm: thêm 12 + 10 x thế kỷ. Thua vẫn được 2. Thắng liên tiếp: thêm 1 vàng mỗi 2 trận, tối đa 3. Lãi: 1 vàng mỗi 10 vàng đang có, tối đa 5. Rút quân không được gì.
+- **Quái scale theo cấp.** Sức quái tăng theo thế kỷ, theo vòng và theo cấp của người chơi (có chặn quanh "cấp chuẩn" của vòng đó để không bị phạt khi lên cấp sớm, không được lợi khi tụt cấp). Tỉ lệ thắng đội tiêu biểu từng cấp được đo bằng `node tinh-chinh.mjs` và kiểm bằng `node kiem-tra.mjs`.
+- **Dữ liệu cũ.** Lưu cũ được đổi sang luật mới: cấp bằng số ô trận cũ, quân chưa có trang bị, cửa hàng làm mới.

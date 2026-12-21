@@ -4,6 +4,7 @@ import { CLIP, DAI, ap } from '../../hoa-than/nguon/dong-tac.js';
 import { TOC_THEO } from './luat.js';
 import { DT, SAN } from './tran.js';
 import { hieu as amHieu, nhac as amNhac, amDai } from './am-thanh.js';
+import { taiKySi } from './ky-si.js';
 
 const DO = Math.PI / 180, goc = { che: 'bat', rong: 0, cao: 0, bo: null, nho: 0 };
 let che = 'nghi', cam = { x: 0, y: 6.5, z: 21, nhin: V(0, 1.6, 0) }, rung = 0, dongHo = 0, ve2 = null, ctx = null, lop = null;
@@ -28,7 +29,9 @@ function huy(o) { o.traverse(x => { if (x.geometry) x.geometry.dispose(); if (x.
 // ----- một hình quân -----
 const BO = {};
 async function hinhQuan(u) {
-  const f = u.kieu === 'trum' ? 'trum_binh_ap' : u.kieu === 'quai' ? 'quai' : u.toc + '_' + u.loai, m = await taiModel('model/' + f + '.glb', { vien: u.kieu === 'trum' ? .012 : .006, sangDo: () => 1.7 }), ngoai = new THREE.Group(), trong = new THREE.Group(); trong.add(m.g); ngoai.add(trong);
+  if (u.loai === 'ky') { const k = await taiKySi().catch(() => null); if (k) { const ngoai = new THREE.Group(), trong = new THREE.Group(); trong.add(k.g); ngoai.add(trong); ngoai.scale.setScalar(1.1); ngoai.rotation.y = u.phe === 0 ? Math.PI / 2 : -Math.PI / 2; ngoai.position.set(u.x, 0, u.z); NHOM.add(ngoai);
+    return { u, m: { M: {}, hien() {} }, ngoai, trong, khung: null, ky: k, tho: Math.random() * 6, quai: false, truoc: u.phe === 0 ? 1 : -1, cao: 2.5, tien: u.x, quang: 0 }; } }
+  const f = u.kieu === 'trum' ? 'trum_binh_ap' : u.kieu === 'quai' ? 'quai' : u.loai === 'ky' ? 'noinang_tan' : u.toc + '_' + u.loai, m = await taiModel('model/' + f + '.glb', { vien: u.kieu === 'trum' ? .012 : .006, sangDo: () => 1.7 }), ngoai = new THREE.Group(), trong = new THREE.Group(); trong.add(m.g); ngoai.add(trong);
   const h = { u, m, ngoai, trong, khung: m.M.quai ? null : new Khung(m.g), tho: Math.random() * 6, quai: !!m.M.quai, truoc: u.phe === 0 ? 1 : -1, cao: u.kieu === 'trum' ? 4.9 : u.kieu === 'quai' ? 1.7 : 1.6, tien: u.x };
   if (m.M.trum) m.hien('trum', false); if (u.kieu === 'quai') { ngoai.scale.setScalar(1.15); } if (u.sao !== undefined) { m.hien('sao2', u.sao >= 2); m.hien('sao3', u.sao >= 3); ngoai.scale.setScalar(u.sao >= 3 ? 1.18 : u.sao >= 2 ? 1.09 : 1); }
   if (u.kieu === 'trum') { m.hien('nut2', false); m.hien('cuong', false); } ngoai.rotation.y = u.phe === 0 ? Math.PI / 2 : -Math.PI / 2; ngoai.position.set(u.x, 0, u.z); NHOM.add(ngoai); return h;
@@ -69,6 +72,7 @@ function hinhSkTran(sk) {
     else if (s.k === 'vua') { amHieu('cbt_skill_execute'); const mauP = TOC_THEO[s.toc].mau; for (let i = 0; i < 4; i++) vong3(-6 + i * 4, 0, mauP, 8, .8 + i * .15); phun(0, 1, 0, mauP, 80, 9, 1, 2); rung = Math.max(rung, .7); cb.thongBao?.('Tất sát: đạo quân ' + TOC_THEO[s.toc].ten, mauP); }
     else if (s.k === 'lon') { amDai('cbt_ultimate_drain', { tuChay: true }); vong3(0, 0, '#5ef0e0', 14, 1.3); cot(2, 0, '#5ef0e0', 1.2, 16); phun(0, 1, 0, '#5ef0e0', 120, 10, 1.2, 2.4); rung = 2; for (let i = 0; i < 5; i++) vong3(-4 + i * 5, 0, '#5ef0e0', 10 + i * 3, 1 + i * .25); phun(8, 1, 0, '#bffcf6', 160, 12, 1.6, 2.6); cb.thongBao?.('HÓA THÂN! Long Áp giáng xuống', '#5ef0e0'); }
     else if (s.k === 'the') { amHieu('cbt_boss_phase'); amNhac(s.n === 3 ? 'trum-3' : 'trum-2'); rung = 1; vong3(s.u.x, s.u.z, s.n === 3 ? '#ff5a3a' : '#ffb050', 9, 1.2); cb.thongBao?.(s.n === 3 ? 'Trùm cuồng nộ!' : 'Trùm gọi hộ vệ!', '#ff8a5a'); }
+    else if (s.k === 'long') { amHieu('cbt_skill_cannon'); if (s.m) { vong3(s.m.x, s.m.z, '#5ef0e0', 6, .8); vong3(s.m.x, s.m.z, '#ffffff', 3.4, .6); cot(s.m.x, s.m.z, '#5ef0e0', .7, 7); phun(s.m.x, 1.2, s.m.z, '#9ffcff', 70, 7, .8, 2.2); for (let i = 1; i <= 5; i++) phun(s.u.x + (s.m.x - s.u.x) * i / 5, 1.3, s.u.z + (s.m.z - s.u.z) * i / 5, '#7ffcf0', 14, 2, .5, 2); } rung = Math.max(rung, .5); cb.thongBao?.('Kỵ Sĩ Rồng phun Long Áp!', '#5ef0e0'); }
     else if (s.k === 'hat') { amHieu('cbt_skill_whirlwind'); vong3(s.x, 0, '#cfe8ff', 7, .9); vong3(s.x, 0, '#ffffff', 4, .7); cot(s.x, 0, '#bfe6ff', .8, 9); phun(s.x, .3, 0, '#e6f6ff', 60, 5, 1, 1.6); rung = Math.max(rung, .5); cb.thongBao?.('Cuồng Phong! Địch bị hất tung', '#bfe6ff'); }
     else if (s.k === 'roi') { if (hu) phun(s.u.x, .2, s.u.z, '#e8dcc0', 10, 2.5, .5); amHieu('cbt_hit_melee'); }
     else if (s.k === 'nap') { amHieu('cbt_skill_cannon_charge'); vong3(s.x + 1, 0, '#5ef0e0', 3.2, .9); vong3(s.x + 1, 0, '#ffffff', 1.8, .9); phun(s.x + 1.2, 1.3, 0, '#7ffcf0', 70, 4, .9, 2.2); cb.thongBao?.('Pháo Chấn Khí: đang dồn sức...', '#5ef0e0'); }
@@ -108,7 +112,7 @@ function vong(now) {
 import { U } from '../../hoa-than/nguon/san-khau.js'; const U_gio = d => { U.gio.value += d; };
 
 function capNhatNghi(dt) {
-  for (const h of hinhSan) { h.khung && ap(h.khung, h.trong, 'nghi', (dongHo + h.tho) % DAI.nghi); h.ngoai.rotation.y = Math.sin(dongHo * .5 + h.tho) * .35; if (h.pop > 0) { h.pop = Math.max(0, h.pop - dt * 1.1); const s0 = h.u.sao >= 3 ? 1.18 : h.u.sao >= 2 ? 1.09 : 1; h.ngoai.scale.setScalar(s0 * (1 + Math.sin(h.pop * Math.PI) * .38)); } }
+  for (const h of hinhSan) { h.khung && ap(h.khung, h.trong, 'nghi', (dongHo + h.tho) % DAI.nghi); h.ky?.cap('nghi', 0, dongHo + h.tho); h.ngoai.rotation.y = Math.sin(dongHo * .5 + h.tho) * .35; if (h.pop > 0) { h.pop = Math.max(0, h.pop - dt * 1.1); const s0 = h.u.sao >= 3 ? 1.18 : h.u.sao >= 2 ? 1.09 : 1; h.ngoai.scale.setScalar(s0 * (1 + Math.sin(h.pop * Math.PI) * .38)); } }
   cam.x = Math.sin(dongHo * .2) * .8;
 }
 function capNhatTran(dt) {
@@ -127,7 +131,8 @@ function capNhatTran(dt) {
     else if (trangThai === 'danh' && T.t - (u.tDong ?? -9) < DAI.danh) { clip = 'danh'; t = T.t - u.tDong; }
     else if (trangThai === 'phep' && T.t - (u.tDong ?? -9) < DAI.phep) { clip = 'phep'; t = T.t - u.tDong; }
     else if (u.tt?.choang > 0) { clip = 'trung'; t = (dongHo * 2) % DAI.trung; }
-    if (h.quai) { h.trong.position.y = u.song ? Math.abs(Math.sin(dongHo * 6 + h.tho)) * (trangThai === 'chay' ? .18 : .04) : 0; h.trong.rotation.z = u.song ? 0 : 1.4; h.trong.position.z = trangThai === 'danh' ? Math.sin((T.t - u.tDong) * 12) * .35 : 0; if (!u.song) h.trong.scale.setScalar(Math.max(.01, 1 - (T.t - u.tgChet) * .6)); }
+    if (h.ky) { const d = u.song ? (trangThai === 'chay' ? Math.max(0, T.t - (h.tChay ?? T.t)) : 0) : 0; if (trangThai === 'chay') h.quang += u.v * dt; h.ky.cap(clip, t, dongHo + h.tho, h.quang); }
+    else if (h.quai) { h.trong.position.y = u.song ? Math.abs(Math.sin(dongHo * 6 + h.tho)) * (trangThai === 'chay' ? .18 : .04) : 0; h.trong.rotation.z = u.song ? 0 : 1.4; h.trong.position.z = trangThai === 'danh' ? Math.sin((T.t - u.tDong) * 12) * .35 : 0; if (!u.song) h.trong.scale.setScalar(Math.max(.01, 1 - (T.t - u.tgChet) * .6)); }
     else { if (clip !== h.clip) h.clip = clip; ap(h.khung, h.trong, clip, Math.max(0, t)); }
     if (u.kieu === 'trum') { h.m.hien('nut2', u.thePha >= 1); h.m.hien('cuong', u.thePha >= 2); if (u.baoVe > 0) o.scale.setScalar(1 + Math.sin(dongHo * 40) * .015); }
   }

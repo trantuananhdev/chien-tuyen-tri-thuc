@@ -1,6 +1,6 @@
 // Bộ biểu tượng vẽ tay bằng SVG (không dùng ảnh của ai): 8 Tộc, 4 vai, 4 kỹ năng, phép, sao, chân dung.
 // Mọi hình nằm trong ô 48x48, nét tròn dày, một màu nhấn (a) và nét trắng, giống phong cách biểu tượng Tộc của Đấu Trường Chân Lý.
-import { TOC, TOC_THEO, LOAI } from './luat.js';
+import { TOC, TOC_THEO, LOAI, MAU_BAC, TP, donTb, laThanhPham } from './luat.js';
 const B = '#fff', D = '#1a1538';
 const nen = (a, p = '') => `stroke-linecap="round" stroke-linejoin="round" ${p}`;
 
@@ -13,6 +13,7 @@ const TOC_H = {
   mol: a => `<path d="M19.5 6h9M21 6v12.5L9.6 37.6a3.6 3.6 0 0 0 3.1 5.4h22.6a3.6 3.6 0 0 0 3.1-5.4L27 18.5V6" fill="${D}" stroke="${B}" stroke-width="3" ${nen()}/><path d="M14 30h20l3.9 7.6a3.6 3.6 0 0 1-3.1 5.4H13.2a3.6 3.6 0 0 1-3.1-5.4z" fill="${a}"/><circle cx="21.5" cy="34.5" r="2.4" fill="${B}"/><circle cx="28.5" cy="37.5" r="1.8" fill="${B}"/><circle cx="24" cy="13" r="1.8" fill="${B}" opacity=".8"/>`,
   tocdo: a => `<path d="M5 15h14M2 24h17M7 33h13" stroke="${B}" stroke-width="3.2" fill="none" ${nen()}/><path d="M24 9l18 15-18 15v-9.5h-4v-11h4z" fill="${a}" stroke="${B}" stroke-width="2.8" stroke-linejoin="round"/>`,
   cotap: a => `<circle cx="24" cy="25" r="16.5" fill="${D}" stroke="${B}" stroke-width="3.2"/><path d="M11.5 25h4M32.5 25h4M24 12.5v4M15.2 16.2l2.8 2.8M32.8 16.2L30 19" stroke="${B}" stroke-width="2.6" fill="none" ${nen()}/><path d="M24 25l8.6-9.2" stroke="${a}" stroke-width="4.2" ${nen()}/><circle cx="24" cy="25" r="3.8" fill="${a}" stroke="${B}" stroke-width="2"/><path d="M15 43h18" stroke="${B}" stroke-width="3.2" ${nen()}/>`,
+  rong: a => `<path d="M6 36c3-13 10-21 20-23 4-.8 7 .2 9 2.6-2.2-.2-3.6.4-4.6 1.8 4.6.2 8 2.4 9.6 6.4-3.2-1.6-6-1.4-8.4.4 2.6 2 3.4 5 2.2 8.4-2.4-3.2-5.6-4-9.4-2.6 1 2.2.8 4.4-.6 6.6-2.8-4.8-7.4-6-13.8-3.4z" fill="${a}" stroke="${B}" stroke-width="2.8" stroke-linejoin="round"/><circle cx="30" cy="20" r="2.1" fill="${B}"/><path d="M31 13.5l5-7.5M26 12.5l1-8" stroke="${B}" stroke-width="2.6" ${nen()}/>`,
   noinang: a => `<circle cx="24" cy="24" r="18" fill="none" stroke="${B}" stroke-width="2.8" stroke-dasharray="3.5 5" ${nen()}/><path d="M28 4L13.5 26h9.6L19.5 44 35 20.5h-9.8z" fill="${a}" stroke="${B}" stroke-width="2.8" stroke-linejoin="round"/>`,
 };
 // ---------- hình vai ----------
@@ -20,6 +21,7 @@ const VAI_H = {
   binh: a => `<path d="M39 8l1.2 8.6L21 35.8l-8.8-8.8L31.4 7.8z" fill="${B}" stroke="${D}" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 22l14 14" stroke="${a}" stroke-width="4.6" ${nen()}/><path d="M17.5 30.5L8 40" stroke="${B}" stroke-width="4.6" ${nen()}/><circle cx="7" cy="41" r="3.2" fill="${a}" stroke="${B}" stroke-width="2"/>`,
   do: a => `<path d="M24 4l16 5.4V22c0 10.6-7 17.4-16 22-9-4.6-16-11.4-16-22V9.4z" fill="${a}" stroke="${B}" stroke-width="3" stroke-linejoin="round"/><path d="M24 10l10 3.4V22c0 6.6-4 11.4-10 15z" fill="${B}" opacity=".35"/><path d="M24 11v26" stroke="${B}" stroke-width="2.4" ${nen()}/>`,
   tan: a => `<circle cx="24" cy="24" r="11.5" fill="none" stroke="${B}" stroke-width="3.2"/><path d="M24 3v10M24 35v10M3 24h10M35 24h10" stroke="${B}" stroke-width="3.2" ${nen()}/><circle cx="24" cy="24" r="4.6" fill="${a}" stroke="${B}" stroke-width="2"/>`,
+  ky: a => `<circle cx="13" cy="35" r="7.5" fill="${D}" stroke="${B}" stroke-width="2.8"/><circle cx="37" cy="35" r="7.5" fill="${D}" stroke="${B}" stroke-width="2.8"/><path d="M13 35L22 22h9l6 13M22 22l-2-7h-6M31 22l3-8" stroke="${a}" stroke-width="4" fill="none" ${nen()}/><circle cx="24" cy="13" r="4.6" fill="${B}"/>`,
   ho: a => `<path d="M24 42C7 30.5 4.6 18.6 12.2 12.6c5.2-3.6 9.6-.4 11.8 4.2 2.2-4.6 6.6-7.8 11.8-4.2C43.4 18.6 41 30.5 24 42z" fill="${a}" stroke="${B}" stroke-width="3" stroke-linejoin="round"/><path d="M24 19.5v11M18.5 25h11" stroke="${B}" stroke-width="3.6" ${nen()}/>`,
 };
 // ---------- kỹ năng ----------
@@ -42,9 +44,23 @@ export const quaCau = id => { const t = TOC_THEO[id], u = 'o' + id; return `<svg
 // ---------- sao: đồng (1), bạc (2), vàng (3), mỗi sao là một thẻ <i> để hiện lần lượt ----------
 export const saoH = n => `<span class="st s${n}" aria-label="${n} sao">${'<i>★</i>'.repeat(n)}</span>`;
 
-// ---------- chân dung: ô trong bảng ảnh 8 Tộc x 4 vai (xem tao-hinh/ra.mjs) ----------
+// ---------- chân dung: ô trong bảng ảnh 8 Tộc x 4 vai (xem tao-hinh/ra.mjs). Kỵ Sĩ Rồng có ảnh riêng ----------
 const HANG = Object.fromEntries(TOC.map((t, i) => [t.id, i])), COT = { do: 0, tan: 1, ho: 2, binh: 3 };
-export const chanDung = (toc, loai) => `--px:${COT[loai] * 100 / 3}%;--py:${HANG[toc] * 100 / 7}%`;
-// Màu khung theo giá (như bậc giá của TFT): 1 xám, 2 xanh lá, 3 xanh dương
-export const MAU_GIA = { 1: '#9aa6b8', 2: '#46c76f', 3: '#4a93f5' };
-export const mauKhung = loai => MAU_GIA[LOAI[loai].gia];
+export const chanDung = (toc, loai) => loai === 'ky' ? '--art:url(hinh-quan/ky-si.webp);--px:50%;--py:50%;--asz:cover' : `--px:${COT[loai] * 100 / 3}%;--py:${HANG[toc] * 100 / 7}%`;
+// Màu khung theo bậc (bậc 1 xám, 2 xanh lá, 3 xanh dương, 4 tím, 5 vàng cam, 7 hồng đỏ): giống bậc giá của Đấu Trường Chân Lý
+export const mauKhung = bac => MAU_BAC[bac] || MAU_BAC[1];
+
+// ---------- trang bị: 5 thành phần vẽ tay; thành phẩm là hai thành phần chồng lên nhau trong vòng vàng ----------
+const TB_H = {
+  pit: a => `<rect x="14.5" y="27" width="19" height="14" rx="3" fill="${a}" stroke="${B}" stroke-width="2.6"/><path d="M24 27V9" stroke="${B}" stroke-width="5" ${nen()}/><rect x="12" y="5" width="24" height="6" rx="2.5" fill="${B}"/>`,
+  nhk: a => `<rect x="19.5" y="5" width="9" height="28" rx="4.5" fill="${D}" stroke="${B}" stroke-width="2.8"/><circle cx="24" cy="35.5" r="7.6" fill="${a}" stroke="${B}" stroke-width="2.8"/><path d="M24 14v21" stroke="${a}" stroke-width="3.6" ${nen()}/>`,
+  bin: a => `<rect x="12.5" y="14" width="23" height="29" rx="9" fill="${a}" stroke="${B}" stroke-width="2.8"/><rect x="19" y="5" width="10" height="9" rx="2.5" fill="${B}"/><path d="M18.5 22v12" stroke="${B}" stroke-width="3" opacity=".65" ${nen()}/>`,
+  van: a => `<circle cx="24" cy="26" r="14.5" fill="${D}" stroke="${B}" stroke-width="3"/><path d="M24 5v8M24 17v18M15 26h18" stroke="${B}" stroke-width="3.4" ${nen()}/><circle cx="24" cy="26" r="4.6" fill="${a}" stroke="${B}" stroke-width="2"/>`,
+  acq: a => `<rect x="6.5" y="16" width="35" height="24" rx="4.5" fill="${D}" stroke="${B}" stroke-width="2.8"/><rect x="12" y="10.5" width="7" height="6" rx="1.5" fill="${B}"/><rect x="29" y="10.5" width="7" height="6" rx="1.5" fill="${B}"/><path d="M26 19l-8 10h6l-2 8 8-10h-6z" fill="${a}" stroke="${B}" stroke-width="1.6" stroke-linejoin="round"/>`,
+};
+const tbSvg = id => `<svg class="bt" viewBox="0 0 48 48" aria-hidden="true">${TB_H[id](TP[id].mau)}</svg>`;
+export function bieuTb(id) {
+  const d = donTb(id); if (!d) return ''; const t = `${d.ten}: ${d.mo}`;
+  if (!laThanhPham(id)) return `<span class="tb" style="--m:${TP[id].mau}" title="${t}">${tbSvg(id)}</span>`;
+  const [a, b] = id.split('+'); return `<span class="tb ht" style="--m:${TP[a].mau};--n:${TP[b].mau}" title="${t}"><i class="tb-a">${tbSvg(a)}</i><i class="tb-b">${tbSvg(b)}</i></span>`;
+}
