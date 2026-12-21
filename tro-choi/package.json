@@ -1,6 +1,6 @@
 {
   "name": "chien-tuyen-tri-thuc",
-  "version": "1.8.3",
+  "version": "1.8.4",
   "private": true,
   "description": "Chiến Tuyến Tri Thức: game ôn thi Vật lí 12 (bản đồ Chất khí)",
   "type": "module",
@@ -9,6 +9,11 @@
     "chay": "node build.mjs && node may-chu.mjs",
     "kiem-tra": "node kiem-tra.mjs"
   },
-  "dependencies": { "@netlify/blobs": "^8.1.0" },
-  "devDependencies": { "esbuild": "^0.28.2", "three": "^0.187.0" }
+  "dependencies": {
+    "@netlify/blobs": "^8.1.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "three": "^0.187.0"
+  }
 }
