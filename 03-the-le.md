@@ -507,6 +507,7 @@ Bản 1 đã ghi sẵn dữ liệu từng câu, nên khi có đăng nhập thì 
 
 
 ## 20. Bản 1.9: cấp, roll kiểu Đấu Trường Chân Lý, trang bị, vòng đi chợ, Kỵ Sĩ Rồng
+> Lưu ý: trang bị, ghép trang bị và vòng đi chợ (trong mục này và mục 21.4, 21.6) đã **bị bỏ ở bản 1.11**, thay bằng cấp kỹ năng (mục 22).
 
 Bản này đổi phần "mua quân, ra trận, vàng" cho giống Đấu Trường Chân Lý. Mọi con số nằm trong `src/luat.js`, trang Thể lệ trong game (nút "Thể lệ" ở thanh trên) tự đọc từ đó nên không bao giờ lệch với luật thật.
 
@@ -588,3 +589,26 @@ Mã nằm trong `src/kho.js` (`danhGiaLap`, `lapTm`, `goiYQuan`, `tuLap`, `goHet
 - **Chuyển giữa hai quân:** cầm biểu tượng trang bị trên thẻ rồi bấm quân khác (hoặc kéo thả). Thành phần chuyển sang quân đang mang thành phần thì tự ghép; nếu có nhiều cách ghép thì chọn cách ra thành phẩm hợp vai nhất.
 - **Tự lắp hợp vai:** dàn cả kho lên đội ra trận (chỉ món có điểm hợp từ 2, theo điểm cao trước, dàn đều, ưu tiên ghép). **Gỡ cả đội** gỡ mọi trang bị về kho.
 - **Hoàn tác:** tối đa 30 bước; chỉ khôi phục được khi tổng số thành phần (kho và các quân) khớp ảnh chụp và các quân còn đủ, nên mua, bán, ghép sao hay nhận thêm trang bị sẽ chặn hoàn tác.
+
+## 22. Bản 1.11: cấp kỹ năng, kỹ năng Pro, màn Kỹ năng có sân tập
+
+**Bỏ hẳn:** trang bị, ghép trang bị, kho trang bị, vòng đi chợ. Lưu cũ được đổi: trang bị được hoàn vàng (2 vàng mỗi thành phần, 5 vàng mỗi thành phẩm), kho bị xóa, người chơi thấy một thông báo đổi luật một lần.
+
+**Cấp kỹ năng.** Mỗi kỹ năng (Tộc x vai: 32 kỹ năng, cộng kỹ năng Kỵ Sĩ Rồng) có cấp từ 1 đến 4, mua bằng vàng, dùng chung cho mọi quân cùng Tộc và vai, giữ nguyên khi quân bị bán hay bị hạ. Phải đang có ít nhất một quân loại đó mới nâng được.
+
+| Cấp | Tên | Sức mạnh | Mana để đầy | Giá gốc |
+|---|---|---|---|---|
+| 1 | Cơ bản | 100% | 100% | có sẵn |
+| 2 | Tinh luyện | 130% | 90% | 10 |
+| 3 | **Pro** (mở khóa) | 165% | 85% | 20 |
+| 4 | **Tối thượng** | 205% | 75% | 36 |
+
+Giá thật = giá gốc x (0,8 + 0,2 x bậc quân). Cấp 3 đổi tên kỹ năng (32 tên Pro), hiệu ứng Tộc mạnh hơn và thêm cơ chế theo vai (lính lao thêm địch thứ hai, tấn công nổ lan rộng hơn, đỡ đòn gồng giảm 55% và choáng địch quanh, hỗ trợ hồi 3 đồng đội, Kỵ Sĩ Rồng thêm dư chấn). Cấp 4 thêm lớp cuối (lao địch thứ ba và hoàn mana, dư chấn thứ hai, hồi máu cho bản thân, khiên, gỡ hiệu ứng xấu, choáng lâu hơn).
+
+**Sao scale kỹ năng.** Quân 2 sao nhân x1,25, quân 3 sao nhân x1,55 cho tầm tác dụng, thời lượng hiệu ứng và mức hồi (chưa kể sát thương đã tăng theo sao). Hình ảnh kỹ năng cũng to và sáng hơn.
+
+**Màn Kỹ năng.** Nút "Kỹ năng" ở trang chính và màn Chuẩn bị. Nửa màn là sân tập 3D: quân tung kỹ năng lên bù nhìn, lặp lại. Chọn Tộc, chọn kỹ năng, bấm ô cấp để xem thử cấp đó (cả cấp chưa mua), chọn sao 1 đến 3, chọn cộng hưởng (Tắt, I, II), phát lại. Dưới là: "Hoạt động ra sao", điều sẽ thêm khi lên cấp tiếp, giá và vàng đang có, cộng hưởng Tộc (đội đang có mấy loại quân, thưởng từng mốc), bảng so sánh bốn cấp. Thẻ quân ở màn Chuẩn bị có nhãn cấp kỹ năng (Kn 2, PRO, PRO+).
+
+**Hiệu ứng hình ảnh.** 9 mô hình dựng bằng Blender (`tro-choi/tao-hinh/fx.py`, xuất `public/model/fx_*.glb`), mỗi cái 3 lớp: cơ bản, Pro (từ cấp 3) và Tối thượng (cấp 4). Mã game tô màu theo Tộc và cộng sáng.
+
+**Cân bằng.** Công cụ `node tinh-chinh.mjs` mô phỏng đội tiêu biểu nâng kỹ năng theo tiến độ: vòng thường gần như luôn thắng, Trùm khoảng một nửa đến hai phần ba nếu chỉ tự đánh.

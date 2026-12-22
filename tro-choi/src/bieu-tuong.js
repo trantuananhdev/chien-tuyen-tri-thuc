@@ -1,6 +1,6 @@
 // Bộ biểu tượng vẽ tay bằng SVG (không dùng ảnh của ai): 8 Tộc, 4 vai, 4 kỹ năng, phép, sao, chân dung.
 // Mọi hình nằm trong ô 48x48, nét tròn dày, một màu nhấn (a) và nét trắng, giống phong cách biểu tượng Tộc của Đấu Trường Chân Lý.
-import { TOC, TOC_THEO, LOAI, MAU_BAC, TP, donTb, laThanhPham } from './luat.js';
+import { TOC, TOC_THEO, LOAI, MAU_BAC } from './luat.js';
 const B = '#fff', D = '#1a1538';
 const nen = (a, p = '') => `stroke-linecap="round" stroke-linejoin="round" ${p}`;
 
@@ -50,17 +50,3 @@ export const chanDung = (toc, loai) => loai === 'ky' ? '--art:url(hinh-quan/ky-s
 // Màu khung theo bậc (bậc 1 xám, 2 xanh lá, 3 xanh dương, 4 tím, 5 vàng cam, 7 hồng đỏ): giống bậc giá của Đấu Trường Chân Lý
 export const mauKhung = bac => MAU_BAC[bac] || MAU_BAC[1];
 
-// ---------- trang bị: 5 thành phần vẽ tay; thành phẩm là hai thành phần chồng lên nhau trong vòng vàng ----------
-const TB_H = {
-  pit: a => `<rect x="14.5" y="27" width="19" height="14" rx="3" fill="${a}" stroke="${B}" stroke-width="2.6"/><path d="M24 27V9" stroke="${B}" stroke-width="5" ${nen()}/><rect x="12" y="5" width="24" height="6" rx="2.5" fill="${B}"/>`,
-  nhk: a => `<rect x="19.5" y="5" width="9" height="28" rx="4.5" fill="${D}" stroke="${B}" stroke-width="2.8"/><circle cx="24" cy="35.5" r="7.6" fill="${a}" stroke="${B}" stroke-width="2.8"/><path d="M24 14v21" stroke="${a}" stroke-width="3.6" ${nen()}/>`,
-  bin: a => `<rect x="12.5" y="14" width="23" height="29" rx="9" fill="${a}" stroke="${B}" stroke-width="2.8"/><rect x="19" y="5" width="10" height="9" rx="2.5" fill="${B}"/><path d="M18.5 22v12" stroke="${B}" stroke-width="3" opacity=".65" ${nen()}/>`,
-  van: a => `<circle cx="24" cy="26" r="14.5" fill="${D}" stroke="${B}" stroke-width="3"/><path d="M24 5v8M24 17v18M15 26h18" stroke="${B}" stroke-width="3.4" ${nen()}/><circle cx="24" cy="26" r="4.6" fill="${a}" stroke="${B}" stroke-width="2"/>`,
-  acq: a => `<rect x="6.5" y="16" width="35" height="24" rx="4.5" fill="${D}" stroke="${B}" stroke-width="2.8"/><rect x="12" y="10.5" width="7" height="6" rx="1.5" fill="${B}"/><rect x="29" y="10.5" width="7" height="6" rx="1.5" fill="${B}"/><path d="M26 19l-8 10h6l-2 8 8-10h-6z" fill="${a}" stroke="${B}" stroke-width="1.6" stroke-linejoin="round"/>`,
-};
-const tbSvg = id => `<svg class="bt" viewBox="0 0 48 48" aria-hidden="true">${TB_H[id](TP[id].mau)}</svg>`;
-export function bieuTb(id) {
-  const d = donTb(id); if (!d) return ''; const t = `${d.ten}: ${d.mo}`;
-  if (!laThanhPham(id)) return `<span class="tb" data-id="${id}" style="--m:${TP[id].mau}" title="${t}">${tbSvg(id)}</span>`;
-  const [a, b] = id.split('+'); return `<span class="tb ht" data-id="${id}" style="--m:${TP[a].mau};--n:${TP[b].mau}" title="${t}"><i class="tb-a">${tbSvg(a)}</i><i class="tb-b">${tbSvg(b)}</i></span>`;
-}

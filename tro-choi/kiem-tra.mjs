@@ -2,7 +2,7 @@
 import { xuLy, xacSuat, doDac } from './netlify/lib/luu.mjs';
 import { readFileSync } from 'node:fs';
 import { tienDo, dangODau, chonMuc } from './src/muc-luc.js';
-import { Tran, dungDoi, quanDich } from './src/tran.js';
+import { Tran, dungDoi, quanDich, taoDemo } from './src/tran.js';
 const m = new Map(), kho = { get: async k => structuredClone(m.get(k) ?? null), set: async (k, v) => m.set(k, structuredClone(v)), list: async t => [...m.keys()].filter(k => k.startsWith(t)) };
 const ok = (c, t) => { if (!c) { console.error('LỖI:', t); process.exitCode = 1; } else console.log('ok  ', t); };
 process.env.ADMIN_KEY = 'khoa-quan-tri-thu';
@@ -58,12 +58,6 @@ import { join } from 'node:path';
   ok(k3[3] + k3[4] + k3[5] + k3[7] === 0, 'cấp 3 không bao giờ ra quân bậc 3 trở lên'); ok(k10[4] + k10[5] > 20000 * .55, 'cấp 10 ra quân bậc 4, 5 từ 55% trở lên'); ok(k8[7] === 0 && k10[7] > 20000 * .02 && k10[7] < 20000 * .07, 'Kỵ Sĩ Rồng (bậc 7) không ra dưới cấp 9, cấp 10 khoảng 4%');
   const het = (t, l) => L.QUAN_THEO_BAC[1].some(q => q.toc === t && q.loai === l) ? L.BAC_POOL[1] : 0; let sai = 0; for (let i = 0; i < 3000; i++) if (L.quanNgau(3, het, null, 1).bac === 1) sai++; ok(sai === 0, 'bậc nào hết bản trong kho thì không ra nữa, chuyển sang bậc gần nhất');
   ok(L.QUAN_THEO_BAC[7].length === 1 && L.BAC_POOL[7] === 1 && L.bacQuan('rong', 'ky') === 7 && Object.values(L.QUAN_THEO_BAC).flat().length === 33, 'có 32 quân thường (bậc 1-5) và 1 Kỵ Sĩ Rồng bậc 7');
-  // trang bị
-  ok(L.TP_ID.length === 5 && L.HT_ID.length === 15 && L.TP_ID.every(x => L.TP_ID.every(y => L.HT[L.ghepTb(x, y)])), '5 thành phần ghép đôi ra đủ 15 thành phẩm');
-  ok(L.ghepTb('pit', 'van') === L.ghepTb('van', 'pit'), 'ghép trang bị không phân biệt thứ tự');
-  const cs = L.chiSoTb(['van+van', 'van+van', 'van']); ok(cs.dr <= .6 + 1e-9, 'giảm sát thương cộng dồn bị chặn ở 60%');
-  const dem = (vai, ht) => { const c = {}; for (let i = 0; i < 6000; i++) { const id = L.tbRoi([{ loai: vai }], ht); c[id] = (c[id] || 0) + 1; } return c; };
-  const ti = dem('do', false); ok((ti.bin + ti.van) > (ti.pit + ti.nhk) * 1.2, 'quân Đỡ đòn hay nhận Bình khí và Van hơn Pít-tông và Nhiệt kế'); const ti2 = dem('tan', false); ok((ti2.pit + ti2.nhk) > (ti2.bin + ti2.van) * 1.2, 'quân Tấn công hay nhận Pít-tông và Nhiệt kế');
   // vàng
   const w = L.tinhThuong({ thang: true, vong: 2, theKy: 1, chuoi: 0, vang: 0 }), b = L.tinhThuong({ thang: true, vong: 5, theKy: 1, chuoi: 0, vang: 0 }), th = L.tinhThuong({ thang: false, vong: 2, theKy: 1, chuoi: 5, vang: 0 });
   ok(w.tong > th.tong && b.tong > w.tong && b.trum > 0 && th.chuoi === 0, 'thắng được thưởng hơn thua, hạ Trùm hơn vòng thường, thua mất chuỗi thắng');
@@ -79,36 +73,31 @@ import { join } from 'node:path';
   K.lamMoiCua(); ok(s.cua.length === 5 && s.cua.every(c => c && c.bac <= 2 && c.gia === c.bac), 'cửa hàng cấp 3 có 5 ô, chỉ quân bậc 1-2, giá bằng bậc');
   const vang0 = s.vang; ok(K.quay() && s.vang === vang0 - L.GIA_ROLL, 'làm mới cửa hàng tốn 2 vàng');
   s.vang = 100; let r = K.muaXp(); ok(!r.er && s.vang === 96 && s.xp === 0 && s.cap === 4 && r.len === 1 && s.tran.length === 4, 'mua XP: 4 vàng, lên cấp 4, thêm 1 ô trận'); s.cap = L.CAP_MAX; ok(K.muaXp().er, 'cấp tối đa thì không mua XP nữa'); s.cap = 3; s.vang = 2; ok(K.muaXp().er, 'không đủ vàng thì không mua XP'); s.vang = 50;
-  const u1 = K.themQuan('nen', 'tan'), u2 = K.themQuan('nen', 'tan'), u3 = K.themQuan('nen', 'tan'); K.S.s.kho = ['pit', 'nhk', 'bin', 'van', 'acq']; u1.tb = [];
-  ok(K.lapTb(0, u1.id).er === undefined && u1.tb[0] === 'pit' && s.kho.length === 4, 'lắp thành phần lên quân');
-  r = K.lapTb(0, u1.id); ok(r.ghep === 'nhk+pit' && u1.tb.length === 1 && u1.tb[0] === 'nhk+pit', 'lắp thêm thành phần lên quân đang mang một thành phần thì tự ghép thành thành phẩm');
-  K.lapTb(0, u1.id); K.lapTb(0, u1.id); K.lapTb(0, u1.id); s.kho.push('pit', 'pit+pit'); ok(u1.tb.length === 3 && K.lapTb(s.kho.length - 1, u1.id).er, 'mỗi quân mang tối đa 3 trang bị');
-  ok(K.goTb(u1.id, 0) && u1.tb.length === 2 && s.kho.includes('nhk+pit'), 'tháo trang bị trả về kho'); const n0 = s.kho.length; K.ghepKho(s.kho.indexOf('pit'), s.kho.indexOf('pit') + 99); s.kho = ['pit', 'van']; r = K.ghepKho(0, 1); ok(r.ghep === 'pit+van' && s.kho.length === 1, 'ghép hai thành phần trong kho'); ok(K.ghepKho(0, 0).er, 'không ghép một món với chính nó');
-  // ---- lắp, đổi, tháo thông minh ----
-  { const cu = { doi: s.doi, tran: s.tran, cho: s.cho, kho: s.kho }; const mk = (toc, loai, tb = []) => { const q = K.themQuan(toc, loai); q.tb = [...tb]; s.cho[s.cho.indexOf(q.id)] = null; s.tran[s.tran.indexOf(null)] = q.id; return q; };
-    s.doi = []; s.tran = Array(10).fill(null); s.cho = Array(8).fill(null); const tank = mk('nen', 'do'), pháp = mk('hat', 'tan'), ho = mk('nhiet', 'ho'); s.kho = ['bin', 'van', 'pit', 'nhk', 'acq'];
-    ok(K.danhGiaLap(tank, 'pit').hop === 1 && K.danhGiaLap(pháp, 'pit').hop === 3 && K.danhGiaLap(tank, 'bin+van').diem > K.danhGiaLap(tank, 'bin').diem, 'độ hợp vai: Đỡ đòn hợp Bình khí và Van, Tấn công hợp Pít-tông, thành phẩm hơn thành phần');
-    ok(K.goiYQuan(pháp) >= 0 && ['pit', 'nhk'].includes(s.kho[K.goiYQuan(pháp)]) && ['bin', 'van'].includes(s.kho[K.goiYQuan(tank)]), 'gợi ý món hợp nhất cho từng quân');
-    const snap = K.chupTb(); const r1 = K.tuLap(); const tong = () => [...s.kho, ...s.doi.flatMap(u => u.tb)].flatMap(x => x.split('+')).length;
-    ok(r1.lap + r1.ghep > 0 && tong() === 5 && s.doi.every(u => u.tb.length <= 3), 'tự lắp: có lắp, không mất món nào, không quân nào quá 3 món');
-    ok(tank.tb.some(x => /bin|van/.test(x)) && pháp.tb.some(x => /pit|nhk/.test(x)) && !tank.tb.includes('pit') && !pháp.tb.includes('van'), 'tự lắp đưa món đúng vai cho đúng quân');
-    ok(K.khoiPhucTb(snap) && s.kho.length === 5 && s.doi.every(u => u.tb.length === 0), 'hoàn tác trả lại đúng trạng thái trước khi tự lắp');
-    ok(!K.khoiPhucTb(JSON.stringify({ kho: ['pit'], q: {} })), 'hoàn tác bị từ chối khi tổng số món không khớp');
-    // chuyển thẳng giữa hai quân, đổi chỗ khi đầy
-    tank.tb = ['bin+van', 'van+van', 'bin+bin']; pháp.tb = ['pit']; s.kho = ['nhk+nhk'];
-    r = K.lapTm({ quan: pháp.id, k: 0 }, tank.id); ok(r.er, 'đầy 3 món mà món mới kém hợp hơn thì từ chối, không mất gì'); ok(tank.tb.length === 3 && pháp.tb[0] === 'pit', 'từ chối thì cả hai quân giữ nguyên');
-    tank.tb = ['pit+pit', 'nhk+nhk', 'acq+acq']; pháp.tb = ['bin+van']; r = K.lapTm({ quan: pháp.id, k: 0 }, tank.id); ok(r.thay && r.ve === pháp.id && tank.tb.includes('bin+van') && pháp.tb.length === 1 && pháp.tb[0] !== 'bin+van', 'món hợp hơn thay món kém nhất, món bị thay về quân nguồn (đổi chỗ)');
-    pháp.tb = []; tank.tb = ['bin']; r = K.lapTm({ quan: tank.id, k: 0 }, pháp.id); ok(!r.er && pháp.tb[0] === 'bin' && tank.tb.length === 0, 'chuyển một món từ quân này sang quân kia');
-    pháp.tb = ['pit']; s.kho = ['nhk']; r = K.lapTm({ kho: 0 }, pháp.id); ok(r.ghep === 'nhk+pit' && pháp.tb.length === 1 && s.kho.length === 0, 'lắp thành phần lên quân đang mang thành phần thì tự ghép');
-    tank.tb = ['bin']; pháp.tb = ['van']; r = K.lapTm({ quan: tank.id, k: 0 }, pháp.id); ok(r.ghep === 'bin+van' && tank.tb.length === 0 && pháp.tb[0] === 'bin+van', 'chuyển thành phần sang quân đang mang thành phần cũng ghép');
-    ok(K.lapTm({ quan: tank.id, k: 0 }, tank.id).er && K.lapTm({ kho: 9 }, tank.id).er, 'bắt lỗi: lắp lên chính quân đó, món không tồn tại');
-    tank.tb = ['bin']; pháp.tb = ['pit+pit']; ho.tb = ['acq']; s.kho = ['van']; ok(K.goHetDoi() === 3 && s.kho.length === 4 && s.doi.every(u => !u.tb.length), 'gỡ cả đội đưa toàn bộ trang bị về kho'); Object.assign(s, cu); }
-  u1.tb = ['pit+pit']; s.kho = []; K.ghep(); ok(s.doi.filter(x => x.sao === 2).length === 1 && s.doi.length === 1, 'ba quân giống nhau ghép thành 1 quân 2 sao'); const duoc = s.doi[0]; duoc.tb = ['pit+pit']; const ban = K.ban(duoc.id); ok(ban === L.bacQuan('nen', 'tan') * 3 && s.kho.includes('pit+pit'), 'bán quân hoàn vàng đúng và trang bị về kho');
-  // vòng đi chợ
-  s.vong = 2; s.doi = []; let v = K.taoVongCho(); ok(v && v.ds.length === 3 && new Set(v.ds).size === 3 && v.ds.every(x => !L.laThanhPham(x)), 'vòng đi chợ trước vòng 2: 3 linh kiện khác nhau'); const kho0 = s.kho.length; ok(K.chonVongCho(1) === v.ds[1] && s.kho.length === kho0 + 1 && s.vongCho === null, 'chọn 1 món thì nhận món đó và vòng đi chợ kết thúc');
-  s.vong = 5; v = K.taoVongCho(); ok(v.ds.every(L.laThanhPham), 'vòng đi chợ trước Trùm phát thành phẩm'); s.vong = 1; ok(K.taoVongCho() === null, 'vòng 1 và vòng 3 không có vòng đi chợ'); s.vongCho = null;
+  const u1 = K.themQuan('nen', 'tan'), u2 = K.themQuan('nen', 'tan'), u3 = K.themQuan('nen', 'tan'); K.ghep(); ok(s.doi.filter(x => x.sao === 2).length === 1 && s.doi.length === 1, 'ba quân giống nhau ghép thành 1 quân 2 sao'); const duoc = s.doi[0]; const ban = K.ban(duoc.id); ok(ban === L.bacQuan('nen', 'tan') * 3, 'bán quân hoàn vàng đúng'); K.themQuan('nen', 'tan');
+  // ---- cấp kỹ năng ----
+  ok(L.KN_MAX === 4 && L.PRO_TU === 3 && L.TOI_TU === 4 && L.KN_HS[4] > L.KN_HS[3] && L.KN_HS[3] > L.KN_HS[2] && L.KN_HS[2] > L.KN_HS[1] && L.KN_MANA[4] < L.KN_MANA[1], 'cấp kỹ năng: 4 cấp, càng cao càng mạnh và mana càng ngắn, Pro từ cấp 3');
+  ok(L.giaKn('nen', 'tan', 1) === 0 && L.giaKn('nen', 'tan', 2) < L.giaKn('nen', 'tan', 3) && L.giaKn('nen', 'tan', 3) < L.giaKn('nen', 'tan', 4) && L.giaKn('rong', 'ky', 3) > L.giaKn('nen', 'tan', 3), 'giá nâng kỹ năng tăng theo cấp và theo bậc quân');
+  const t = (x, v) => L.TEN_KN[x][v], pr = (x, v) => L.TEN_PRO[x][v]; ok(L.TOC.every(c => ['binh', 'do', 'tan', 'ho'].every(v => pr(c.id, v) && pr(c.id, v) !== t(c.id, v))) && new Set(L.TOC.flatMap(c => ['binh', 'do', 'tan', 'ho'].map(v => pr(c.id, v)))).size === 32, '32 tên kỹ năng Pro, khác tên cơ bản và không trùng nhau');
+  ok(L.kyNang('nen', 'tan', 2).ten === t('nen', 'tan') && L.kyNang('nen', 'tan', 3).ten === pr('nen', 'tan') && L.kyNang('nen', 'tan', 3).pro && !L.kyNang('nen', 'tan', 2).pro && L.kyNang('nen', 'tan', 4).toi, 'từ cấp 3 kỹ năng đổi sang tên Pro, cấp 4 là Tối thượng');
+  ok(L.SAO_KN[1] > 1.2 && L.SAO_KN[2] > L.SAO_KN[1] && L.kyNang('nen', 'tan', 3, 3).mo !== L.kyNang('nen', 'tan', 3, 1).mo, 'nâng sao thì kỹ năng to và lâu hơn (số trong mô tả đổi theo sao)');
+  ok(L.kyNangThem('nen', 'tan', 3).length > 0 && L.kyNangThem('ho', 'ho', 4).length >= 0 && ['binh', 'do', 'tan', 'ho', 'ky'].every(v => L.TOC.every(c => (v === 'ky' && c.id !== 'rong') || L.kyNangThem(c.id, v, 4).length > 0)), 'mọi kỹ năng đều liệt kê được điều gì mới khi lên cấp');
+  // nâng cấp bằng vàng
+  s.vang = 5; ok(K.nangKn('nen', 'tan').er, 'không đủ vàng thì không nâng được'); ok(K.nangKn('hat', 'ho').er && !s.kn.hat_ho, 'chưa có quân đó thì không nâng được kỹ năng'); s.vang = 500; const g2 = L.giaKn('nen', 'tan', 2); r = K.nangKn('nen', 'tan'); ok(!r.er && r.lv === 2 && s.kn.nen_tan === 2 && s.vang === 500 - g2 && r.gia === g2, 'nâng cấp 2 trừ đúng vàng');
+  r = K.nangKn('nen', 'tan'); ok(r.lv === 3 && r.pro === true, 'cấp 3 báo mở khóa Pro'); r = K.nangKn('nen', 'tan'); ok(r.lv === 4 && r.toi === true && K.nangKn('nen', 'tan').er, 'cấp 4 là cấp cuối, không nâng thêm');
+  ok(K.dsKnCo().find(d => d.toc === 'nen' && d.loai === 'tan').lv === 4, 'danh sách kỹ năng đang có hiện đúng cấp');
+  s.vang = 100; K.themQuan('rong', 'ky'); ok(!K.nangKn('rong', 'ky').er && s.kn.rong_ky === 2, 'Kỵ Sĩ Rồng cũng nâng cấp kỹ năng được');
+  // quân bị bán vẫn giữ cấp kỹ năng
+  s.doi = []; ok(s.kn.nen_tan === 4, 'bán hết quân vẫn giữ cấp kỹ năng đã mua');
   // dữ liệu cũ (chưa có cấp) được đổi sang luật mới
-  const cu = K.vaDuLieu({ doi: [{ id: 'a', toc: 'nen', loai: 'do', sao: 1 }], tran: [null, null, null, null, null], cho: [], cua: [{ toc: 'nen', loai: 'do', gia: 2 }] }); ok(cu.cap === 5 && cu.xp === 0 && cu.kho.length === 0 && cu.doi[0].tb.length === 0 && cu.cua.length === 0, 'lưu cũ: cấp = số ô trận cũ, quân chưa có trang bị, cửa hàng làm mới');
+  const cu = K.vaDuLieu({ doi: [{ id: 'a', toc: 'nen', loai: 'do', sao: 1, tb: ['pit+pit'] }], tran: [null, null, null, null, null], cho: [], cua: [{ toc: 'nen', loai: 'do', gia: 2 }], kho: ['pit', 'van'], vong: 2, vang: 3 }); ok(cu.cap === 5 && cu.xp === 0 && !('kho' in cu) && !('tb' in cu.doi[0]) && cu.cua.length === 0 && typeof cu.kn === 'object', 'lưu cũ: bỏ trang bị và kho, có bảng cấp kỹ năng, cửa hàng làm mới');
+  ok(cu.vang === 3 + 2 * 2 + 5 && typeof cu.thongBaoDoi === 'string' && cu.thongBaoDoi.length > 20, 'lưu cũ: trang bị được hoàn vàng (2 mỗi thành phần, 5 mỗi thành phẩm) và có thông báo đổi luật');
+  // sân tập kỹ năng: trận mô phỏng tự lặp, có kỹ năng, không kết thúc
+  for (const [tc, vv, lv, sao] of [['nhiet', 'tan', 4, 3], ['nen', 'do', 3, 2], ['cotap', 'ho', 4, 1], ['tocdo', 'binh', 3, 1], ['rong', 'ky', 4, 3]]) { const dm = taoDemo({ toc: tc, loai: vv, sao, lv, ch: 0 }); let chieu = 0, lap = 0, tt = 0; for (let i = 0; i < 30 * 40 && !dm.xong; i++) { dm.buoc(); for (const e2 of dm.sk) { if (e2.k === 'chieu' || e2.k === 'long') chieu++; if (e2.k === 'dung-lai') lap++; } dm.sk.length = 0; }
+    ok(chieu >= 3 && lap >= 2 && !dm.xong, `sân tập ${tc} ${vv} cấp ${lv}: tung kỹ năng lặp lại, đặt lại sau mỗi lần, không kết thúc`); }
+  // kỹ năng cao cấp gây nhiều sát thương hơn (cùng quân, cùng địch bù nhìn)
+  const dmg = (lv, sao = 1) => { const dm = taoDemo({ toc: 'nhiet', loai: 'tan', sao, lv, ch: 0 }); let tong = 0; for (let i = 0; i < 30 * 8; i++) { dm.buoc(); for (const e2 of dm.sk) if (e2.k === 'sat' || e2.k === 'dmg') tong += e2.d || e2.n || 0; dm.sk.length = 0; } return dm.dich.reduce((a, q) => a + (q.hpMax - q.hp), 0); }
+  ok(dmg(3) > dmg(1) * 1.2 && dmg(4) > dmg(3) && dmg(4, 3) > dmg(4, 1), 'kỹ năng cấp cao và sao cao gây nhiều sát thương hơn trong sân tập');
+
 }
 // ================= cân bằng trận: đội tiêu biểu từng cấp, quái scale theo thế kỷ, vòng, cấp =================
 {
@@ -147,6 +136,4 @@ import { join } from 'node:path';
   // mỗi vai tung được kỹ năng không lỗi (mọi Tộc x vai) trong một trận mô phỏng
   let loi = 0; for (const t of tocId) for (const v of vai) { try { const d = dungDoi(doi({ toc: t, loai: v }, { toc: t, loai: 'do' }), 2, {}); d.forEach(x => x.mana = x.manaMax); const X = new Tran({ ta: d, dich: quanDich(2, 2, 1, 4), phep: [], theKy: 2, vong: 2, no: 0, nang: 0 }); for (let i = 0; i < 300 && !X.xong; i++) X.buoc(); if (!isFinite(X.ta[0].hp)) loi++; } catch (er) { loi++; console.error(t, v, er.message); } }
   ok(loi === 0, 'cả 32 kỹ năng chạy được trong trận, không lỗi');
-  // gỡ trang bị: trang bị về kho, không mất
-  const sandbox = { s: { kho: ['pit'], doi: [{ id: 'a', tb: ['bin', 'van'] }] } }; const goTbLike = (s, k) => { const u = s.doi[0]; if (!u.tb[k]) return false; s.kho.push(u.tb.splice(k, 1)[0]); return true; }; goTbLike(sandbox.s, 0); ok(sandbox.s.kho.length === 2 && sandbox.s.doi[0].tb.length === 1, 'gỡ một trang bị thì về kho');
 }

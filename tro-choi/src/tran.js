@@ -1,13 +1,13 @@
 // Bộ mô phỏng trận đánh thuần túy (không vẽ). Chiều ngang là trục x: quân ta ở âm, địch ở dương.
-import { TOC_THEO, SAO, KY, CO_BAN, THOI_TRAN, THOI_TRUM, NO_TOI_DA, NO_HAT, NO_PHAO, BAC_NHAN, bacQuan, chiSoTb, MANA, KHUON, TEN_KN, tinhCongHuong, bacTb, capVong, capHopLe } from './luat.js';
+import { TOC_THEO, CONG_HUONG, SAO, KY, CO_BAN, THOI_TRAN, THOI_TRUM, NO_TOI_DA, NO_HAT, NO_PHAO, BAC_NHAN, bacQuan, MANA, KHUON, TEN_KN, TEN_PRO, KN_HS, SAO_KN, PRO_TU, TOI_TU, capKn, knId, manaKn, tinhCongHuong, bacTb, capVong, capHopLe } from './luat.js';
 export const DT = 1 / 30, SAN = 10.5, HOA_THAN_DAI = 3.5;
 let ID = 1;
 const ngau = (a, b) => a + Math.random() * (b - a);
 
-// Quân ta: from state.doi. hs: hệ số thế kỷ. thao: {tocId: số sao thạo 0-3}
-export function quanTa(d, theKy, thao) {
-  const c = CO_BAN[d.loai], bac = bacQuan(d.toc, d.loai), it = chiSoTb(d.tb), m = SAO[d.sao - 1] * (1 + .05 * (d.ct || 0)) * (1 + .1 * (thao[d.toc] || 0)) * KY[theKy - 1] * BAC_NHAN[bac], hp = c.hp * m * (1 + it.hp);
-  return { id: ID++, goc: d.id, phe: 0, toc: d.toc, loai: d.loai, sao: d.sao, bac, hp, hpMax: hp, atk: c.atk * m * (1 + it.dmg), tam: c.tam, cdMax: c.cd / (1 + it.as), v: c.v, cd: ngau(0, c.cd), x: 0, z: 0, song: true, tt: {}, mau: null, dr: it.dr, ls: it.ls, gai: it.gai, cdc: it.cdc, khien: hp * it.khien, tb: d.tb || [], manaMax: MANA.max[d.loai], mana: MANA.max[d.loai] * MANA.dau, manaTang: 1 + it.cdc, kn: 1 };
+// Quân ta: from state.doi. thao: {tocId: số sao thạo 0-3}. kn: {tộc_vai: cấp kỹ năng 1-4} (xem capKn); cấp kỹ năng quyết định sức mạnh, mana và dạng Pro của kỹ năng
+export function quanTa(d, theKy, thao, kn) {
+  const c = CO_BAN[d.loai], bac = bacQuan(d.toc, d.loai), lv = capKn(kn, d.toc, d.loai), m = SAO[d.sao - 1] * (1 + .05 * (d.ct || 0)) * (1 + .1 * (thao?.[d.toc] || 0)) * KY[theKy - 1] * BAC_NHAN[bac], hp = c.hp * m, mx = manaKn(d.loai, lv);
+  return { id: ID++, goc: d.id, phe: 0, toc: d.toc, loai: d.loai, sao: d.sao, bac, hp, hpMax: hp, atk: c.atk * m, tam: c.tam, cdMax: c.cd, v: c.v, cd: ngau(0, c.cd), x: 0, z: 0, song: true, tt: {}, mau: null, dr: 0, ls: 0, gai: 0, cdc: 0, khien: 0, manaMax: mx, mana: mx * MANA.dau, manaTang: 1, kn: KN_HS[lv], knLv: lv, pro: lv >= PRO_TU, toi: lv >= TOI_TU, sc: SAO_KN[d.sao - 1] || 1 };
 }
 // thưởng cộng hưởng Tộc hệ: cộng thẳng vào chỉ số quân lúc vào trận
 function thuongCongHuong(u, st) {
@@ -16,8 +16,8 @@ function thuongCongHuong(u, st) {
   if (st.cdc) u.manaTang += st.cdc; if (st.kn) u.kn += st.kn; if (st.md) u.mana = Math.min(u.manaMax, u.mana + u.manaMax * st.md);
 }
 const THU_TU = { do: 0, ky: 1, binh: 1, tan: 2, ho: 3 };
-export function dungDoi(doi, theKy, thao) {   // xếp theo vai thành các cột, trong mỗi cột dàn đều theo chiều sâu
-  const ds = doi.map(d => quanTa(d, theKy, thao)).sort((a, b) => THU_TU[a.loai] - THU_TU[b.loai]), cot = {}, ch = tinhCongHuong(ds);
+export function dungDoi(doi, theKy, thao, kn) {   // xếp theo vai thành các cột, trong mỗi cột dàn đều theo chiều sâu
+  const ds = doi.map(d => quanTa(d, theKy, thao, kn)).sort((a, b) => THU_TU[a.loai] - THU_TU[b.loai]), cot = {}, ch = tinhCongHuong(ds);
   for (const u of ds) { const st = ch[u.toc]?.st; if (st) thuongCongHuong(u, st); }
   for (const u of ds) (cot[THU_TU[u.loai]] ||= []).push(u);
   for (const k in cot) { const g = cot[k], n = g.length, dz = Math.min(1.7, 7 / Math.max(1, n)); g.forEach((u, j) => { u.x = -SAN + 1.0 - k * 1.5 - (n > 4 && j % 2 ? .6 : 0); u.z = (j - (n - 1) / 2) * dz; }); }
@@ -46,7 +46,7 @@ export class Tran {
   songTa() { return this.ta.filter(u => u.song); } songDich() { return this.dich.filter(u => u.song); }
   gan(u) { let b = null, k = 1e9; for (const o of u.phe ? this.songTa() : this.songDich()) { const d = Math.abs(o.x - u.x); if (d < k) { k = d; b = o; } } return b; }
   sat(u, st, ng) {     // gây sát thương: trả về lượng thực tế
-    if (!u.song || u.baoVe > 0 && u.kieu === 'trum') return 0; let d = st * (u.tt.giap > 0 ? 1.3 : 1) * (u.thePha === 2 ? 1.2 : 1) * (1 - (u.dr || 0)) * (u.tt.gong > 0 ? .6 : 1);
+    if (!u.song || u.baoVe > 0 && u.kieu === 'trum') return 0; let d = st * (u.tt.giap > 0 ? 1.3 : 1) * (u.thePha === 2 ? 1.2 : 1) * (1 - (u.dr || 0)) * (u.tt.gong > 0 ? 1 - (u.gongDr || .4) : 1);
     if (u.gai && ng && ng.song && ng !== u) { const g = d * u.gai; ng.hp -= g; ng.neu = .12; if (ng.hp <= 0) { ng.hp = 0; ng.song = false; this.sk.push({ k: 'chet', u: ng }); ng.tgChet = this.t; if (ng.phe) this.no = Math.min(NO_TOI_DA, this.no + 10); } }
     if (u.khien > 0) { const a = Math.min(u.khien, d); u.khien -= a; d -= a; } u.hp -= d; u.neu = .12; if (ng && u.manaMax) this.mana(u, MANA.trung);
     this.sk.push({ k: 'trung', u, d: st, ng }); if (u.hp <= 0) { u.hp = 0; u.song = false; this.sk.push({ k: 'chet', u }); this.no = Math.min(NO_TOI_DA, this.no + 10); u.tgChet = this.t; } return d;
@@ -58,31 +58,49 @@ export class Tran {
     const m = { id: ID++, phe: 0, goc: null, toc: 'mol', loai: 'binh', sao: 1, hp: u.hpMax * tile, hpMax: u.hpMax * tile, atk: u.atk * tile * 1.4, tam: 1.5, cdMax: 1, v: 2.4, cd: 0, x: u.x + 1, z: u.z + ngau(-1, 1), song: true, tt: {}, nho: true, het: this.t + 10, mau: null };
     this.ta.push(m); this.sk.push({ k: 'sinh', u: m }); return m;
   }
-  // ----- kỹ năng: mana đầy thì tung. Khuôn theo vai (KHUON), hiệu ứng thêm theo Tộc (HUONG_TOC trong luat.js) -----
+  // ----- kỹ năng: mana đầy thì tung. Khuôn theo vai (KHUON), hiệu ứng thêm theo Tộc (HUONG_TOC trong luat.js).
+  // Cấp kỹ năng 3 (u.pro) mở dạng Pro, cấp 4 (u.toi) là Tối thượng; sao càng cao (u.sc) thì tầm và thời lượng càng lớn -----
   huongDich(u, o, m, kc) {   // hiệu ứng Tộc lên địch o; m là mục tiêu chính; kc: cường độ (1 = mục tiêu chính)
-    const a = u.atk * (u.kn || 1), t = u.toc, boss = o.kieu === 'trum';
-    if (t === 'nen') { if (!boss && o !== m) o.x += (m.x - o.x) * .7 * kc; this.choang(o, (boss ? .3 : .9) * kc); }
-    else if (t === 'hat') this.sat(o, a * .4 * kc, u);
-    else if (t === 'nhiet') { o.tt.chay = 3; o.chayAtk = a * .5 * kc; }
-    else if (t === 'trangthai') o.tt.giap = 4;
-    else if (t === 'tocdo') o.tt.cham = 3;
-    else if (t === 'cotap') { if (!boss) o.x = Math.min(SAN + 1.5, o.x + 2.5 * kc); this.choang(o, (boss ? .2 : .6) * kc); }
-    else if (t === 'noinang') this.sat(o, a * .9 * kc, u);
+    const a = u.atk * (u.kn || 1), t = u.toc, boss = o.kieu === 'trum', pro = u.pro, sc = u.sc || 1;
+    if (t === 'nen') { if (!boss && o !== m) o.x += (m.x - o.x) * (pro ? .9 : .7) * kc; this.choang(o, (boss ? .3 : pro ? 1.5 : .9) * kc * sc); }
+    else if (t === 'hat') { for (let i = 0; i < (pro ? 3 : 1) && o.song; i++) this.sat(o, a * .4 * kc, u); }
+    else if (t === 'nhiet') { o.tt.chay = (pro ? 5 : 3) * sc; o.chayAtk = a * (pro ? .75 : .5) * kc; }
+    else if (t === 'trangthai') o.tt.giap = (pro ? 6 : 4) * sc;
+    else if (t === 'tocdo') o.tt.cham = (pro ? 5 : 3) * sc;
+    else if (t === 'cotap') { if (!boss) { o.x = Math.min(SAN + 1.5, o.x + (pro ? 4 : 2.5) * kc); if (pro) { o.bay = 1; o.bayDai = 1; o.roiDmg = a * .5 * kc; } } this.choang(o, (boss ? .2 : pro ? 1.1 : .6) * kc * sc); }
+    else if (t === 'noinang') { for (let i = 0; i < (pro ? 2 : 1) && o.song; i++) this.sat(o, a * .9 * kc, u); }
   }
   huongTa(u, al) {           // hiệu ứng Tộc lên đồng đội al (kỹ năng của quân Hỗ trợ)
-    const t = u.toc, P = u.kn || 1;
-    if (t === 'nen') al.khien = (al.khien || 0) + al.hpMax * .12 * P; else if (t === 'hat') { if (al.manaMax) al.mana = Math.min(al.manaMax, al.mana + 20); }
-    else if (t === 'nhiet') this.hoi(al, al.hpMax * .06 * P); else if (t === 'trangthai') al.tt.cong = 3; else if (t === 'tocdo') al.tt.nhanh = 4; else if (t === 'cotap') al.tt.gong = 3; else if (t === 'noinang') al.tt.hung = 4;
+    const t = u.toc, pro = u.pro, sc = u.sc || 1;
+    if (t === 'nen') al.khien = (al.khien || 0) + al.hpMax * (pro ? .2 : .12); else if (t === 'hat') { if (al.manaMax) al.mana = Math.min(al.manaMax, al.mana + (pro ? 35 : 20)); }
+    else if (t === 'nhiet') this.hoi(al, al.hpMax * (pro ? .12 : .06)); else if (t === 'trangthai') al.tt.cong = (pro ? 5 : 3) * sc; else if (t === 'tocdo') al.tt.nhanh = (pro ? 6 : 4) * sc; else if (t === 'cotap') { al.tt.gong = (pro ? 5 : 3) * sc; al.gongDr = al.gongDr || .4; } else if (t === 'noinang') al.tt.hung = (pro ? 6 : 4) * sc;
   }
-  huongThem(u) { if (u.toc === 'mol') this.goi(u, .35); else if (u.toc === 'tocdo') u.tt.nhanh = 4; }   // hiệu ứng lên chính quân tung
+  huongThem(u) { const sc = u.sc || 1; if (u.toc === 'mol') { for (let i = 0; i < (u.pro ? 2 : 1); i++) this.goi(u, .35); } else if (u.toc === 'tocdo') u.tt.nhanh = (u.pro ? 6 : 4) * sc; }   // hiệu ứng lên chính quân tung
   chieuNang(u) {
-    const m = this.gan(u), k = KHUON[u.loai], P = u.kn || 1, a = u.atk * P; if (!m && u.loai !== 'ho') return false;
-    this.sk.push({ k: 'chieu', u, t: u.toc === 'rong' ? 'noinang' : u.toc, ten: u.loai === 'ky' ? k.ten : TEN_KN[u.toc]?.[u.loai] || k.ten });
-    if (u.loai === 'binh') { this.sat(m, a * k.he, u); if (m.song) this.huongDich(u, m, m, 1); this.huongThem(u); }
-    else if (u.loai === 'tan') { const quanh = this.songDich().filter(o => o !== m && Math.abs(o.x - m.x) < k.ban); this.sat(m, a * k.he, u); for (const o of quanh) this.sat(o, a * k.he * k.lan, u); if (m.song) this.huongDich(u, m, m, 1); for (const o of quanh) if (o.song) this.huongDich(u, o, m, .6); this.huongThem(u); }
-    else if (u.loai === 'do') { u.tt.gong = k.gong; u.khien = (u.khien || 0) + u.hpMax * k.khien * P; const quanh = this.songDich().filter(o => Math.abs(o.x - u.x) < k.ban); for (const o of quanh) { this.sat(o, a * k.he, u); if (o.song) this.huongDich(u, o, m, .7); } this.huongThem(u); }
-    else if (u.loai === 'ho') { const ds = this.songTa().sort((x, y) => x.hp / x.hpMax - y.hp / y.hpMax), o = ds[0]; if (!o) return false; this.hoi(o, o.hpMax * k.hoi * P + 18 * this.hs * SAO[u.sao - 1]); this.sk.push({ k: 'chua', u, m: o }); for (const al of ds) if (Math.abs(al.x - u.x) < k.ban) this.huongTa(u, al); this.huongThem(u); }
-    else if (u.loai === 'ky') { this.sk.push({ k: 'long', u, m }); for (const o of this.songDich()) if (Math.abs(o.x - m.x) < k.ban) { this.sat(o, a * k.he, u); if (o.kieu !== 'trum') this.choang(o, .8); } }
+    const m = this.gan(u), k = KHUON[u.loai], P = u.kn || 1, a = u.atk * P, sc = u.sc || 1, pro = !!u.pro, toi = !!u.toi; if (!m && u.loai !== 'ho') return false;
+    const ten = u.loai === 'ky' ? (pro ? 'Long Áp Song Phun' : k.ten) : (pro ? TEN_PRO : TEN_KN)[u.toc]?.[u.loai] || k.ten, ev = { k: 'chieu', u, t: u.toc === 'rong' ? 'noinang' : u.toc, ten, lv: u.knLv || 1, sao: u.sao || 1, sc, m: m && { x: m.x, z: m.z }, r: 0 }; this.sk.push(ev); if (this.tChieu == null) this.tChieu = this.t;
+    if (u.loai === 'binh') {
+      const muc = [m]; if (pro || toi) { const them = this.songDich().filter(o => o !== m).sort((x, y) => Math.abs(x.x - m.x) - Math.abs(y.x - m.x)); if (pro && them[0]) muc.push(them[0]); if (toi && them[1]) muc.push(them[1]); }
+      ev.ms = muc.map(o => ({ x: o.x, z: o.z })); ev.r = 1.6;
+      muc.forEach((o, i) => { this.sat(o, a * k.he * k.muc[i], u); if (o.song) this.huongDich(u, o, m, i ? k.muc[i] : 1); }); this.huongThem(u); if (toi) u.hoan = u.manaMax * k.hoanToi;
+    } else if (u.loai === 'tan') {
+      const ban = k.ban * (pro ? k.banPro : 1) * sc, lan = pro ? k.lanPro : k.lan, quanh = this.songDich().filter(o => o !== m && Math.abs(o.x - m.x) < ban); ev.r = ban; ev.dut = toi ? 1 : 0;
+      this.sat(m, a * k.he, u); for (const o of quanh) this.sat(o, a * k.he * lan, u); if (m.song) this.huongDich(u, m, m, 1); for (const o of quanh) if (o.song) this.huongDich(u, o, m, pro ? 1 : .6);
+      if (toi) for (const o of [m, ...quanh]) if (o.song) this.sat(o, a * k.he * k.dut, u); this.huongThem(u);
+    } else if (u.loai === 'do') {
+      const ban = k.ban * (toi ? k.banToi : 1) * sc; ev.r = ban; u.tt.gong = k.gong * sc; u.gongDr = pro ? k.giamPro : .4; u.khien = (u.khien || 0) + u.hpMax * k.khien * (pro ? k.khienPro : 1) * sc * P;
+      const quanh = this.songDich().filter(o => Math.abs(o.x - u.x) < ban); for (const o of quanh) { this.sat(o, a * k.he, u); if (!o.song) continue; this.huongDich(u, o, m, .7); if (pro) { if (o.kieu !== 'trum') o.x = Math.min(SAN + 1.5, o.x + k.day); this.choang(o, k.choangPro); } }
+      if (toi) this.hoi(u, u.hpMax * k.hoiToi); this.huongThem(u);
+    } else if (u.loai === 'ho') {
+      const ds = this.songTa().sort((x, y) => x.hp / x.hpMax - y.hp / y.hpMax); if (!ds.length) return false; const ban = k.ban * (pro ? k.banPro : 1) * sc; ev.r = ban; ev.ms = [];
+      for (let i = 0; i < (pro ? 3 : 1) && ds[i]; i++) { const o = ds[i]; this.hoi(o, (o.hpMax * k.hoi * sc * P + 18 * this.hs * SAO[u.sao - 1]) * k.doi[i]); this.sk.push({ k: 'chua', u, m: o }); ev.ms.push({ x: o.x, z: o.z }); }
+      for (const al of ds) if (Math.abs(al.x - u.x) < ban) { this.huongTa(u, al); if (toi) { if (al.manaMax) al.mana = Math.min(al.manaMax, al.mana + k.manaToi); al.khien = (al.khien || 0) + al.hpMax * k.khienToi; for (const x of ['chay', 'cham', 'giap', 'choang']) al.tt[x] = 0; } }
+      this.huongThem(u);
+    } else if (u.loai === 'ky') {
+      const ban = k.ban * (pro ? k.banPro : 1) * sc; ev.r = ban; ev.n = 1 + (pro ? 1 : 0) + (toi ? 1 : 0); this.sk.push({ k: 'long', u, m, r: ban, n: ev.n, lv: u.knLv || 1 });
+      const dot = (f, ch) => { for (const o of this.songDich()) if (Math.abs(o.x - m.x) < ban) { this.sat(o, a * k.he * f, u); if (o.kieu !== 'trum' && o.song) this.choang(o, ch); } };
+      dot(1, .8); if (pro) dot(k.dut, .8); if (toi) dot(k.dut, k.choangToi);
+    }
     return true;
   }
   danh(u, m) {
@@ -153,9 +171,11 @@ export class Tran {
       if (u.het && this.t > u.het) { u.song = false; u.tgChet = this.t; this.sk.push({ k: 'chet', u }); continue; }
       if (u.tt.chay > 0) { u.cayDem = (u.cayDem || 0) + dt; if (u.cayDem >= 1) { u.cayDem = 0; this.sat(u, u.chayAtk || 5, null); if (!u.song) continue; } }
       if (u.bay > 0) { u.bay -= dt; if (u.bay <= 0) { u.bay = 0; this.sk.push({ k: 'roi', u }); this.sat(u, u.roiDmg || 0, null); if (!u.song) continue; } }   // hết bị hất tung thì rơi xuống, chịu thêm sát thương
+      if (u.bu) { u.dangLam = 'nghi'; continue; }   // bù nhìn của sân tập kỹ năng: đứng yên chịu đòn
       if (u.tt.choang > 0 || u.baoVe > 0) { u.dangLam = 'choang'; continue; }
       if (u.kieu === 'trum') this.trum(u, dt); else this.quan(u, dt);
     }
+    if (this.demo) { if (this.tChieu != null && this.t - this.tChieu > 3.1 || this.t - this.demo.t0 > 14) this.demo.reset(this); return; }   // sân tập: không thắng thua, tung xong thì dựng lại
     // ghi nhận kết thúc
     const ta = this.songTa().filter(u => !u.nho).length, di = this.songDich().length;
     if (!di) { this.xong = true; this.thang = true; } else if (!ta) { this.xong = true; this.thang = false; }
@@ -164,7 +184,7 @@ export class Tran {
   quan(u, dt) {
     const m = this.gan(u); u.dangLam = 'nghi'; if (!m) return; const k = Math.abs(m.x - u.x), dir = Math.sign(m.x - u.x) || (u.phe ? -1 : 1); u.huong = dir;
     if (u.loai === 'ho') {   // hồi máu cho đồng đội yếu nhất
-      if (u.manaMax && u.mana >= u.manaMax && this.chieuNang(u)) { u.mana = 0; u.cd = u.cdMax; u.dangLam = 'phep'; u.tDong = this.t; return; }
+      if (u.manaMax && u.mana >= u.manaMax && this.chieuNang(u)) { u.mana = u.hoan || 0; u.hoan = 0; u.cd = u.cdMax; u.dangLam = 'phep'; u.tDong = this.t; return; }
       const ds = this.songTa().filter(o => o.hp < o.hpMax), ban = this.songTa().sort((a, b) => a.hp / a.hpMax - b.hp / b.hpMax)[0]; u.cd -= dt;
       const keo = ban && Math.abs(ban.x - u.x) > 5 ? ban : null; if (keo) { u.x += Math.sign(keo.x - u.x) * u.v * dt * .8; u.dangLam = 'chay'; }
       if (u.cd <= 0) { if (ds.length) { const o = ds.sort((a, b) => a.hp / a.hpMax - b.hp / b.hpMax)[0]; if (Math.abs(o.x - u.x) < 6.5) { this.hoi(o, o.hpMax * .09 + 18 * this.hs * SAO[u.sao - 1]); this.sk.push({ k: 'chua', u, m: o }); this.mana(u, MANA.danh); u.cd = u.cdMax; u.dangLam = 'phep'; u.tDong = this.t; } } else u.cd = .3; }
@@ -174,7 +194,7 @@ export class Tran {
     }
     u.cd -= dt * (u.tt.nhanh > 0 ? 1.6 : 1) * (u.tt.cham > 0 ? .6 : 1);
     if (k > u.tam) { u.x += dir * u.v * dt; u.dangLam = 'chay'; return; }
-    if (u.manaMax && u.mana >= u.manaMax && this.chieuNang(u)) { u.mana = 0; u.dangLam = 'phep'; u.tDong = this.t; return; }
+    if (u.manaMax && u.mana >= u.manaMax && this.chieuNang(u)) { u.mana = u.hoan || 0; u.hoan = 0; u.dangLam = 'phep'; u.tDong = this.t; return; }
     if (u.cd <= 0) { u.cd = u.cdMax; this.danh(u, m); u.dangLam = 'danh'; u.tDong = this.t; }
     else if (this.t - (u.tDong ?? -9) < .5) u.dangLam = u.dangLam === 'phep' ? 'phep' : 'danh';
   }
@@ -192,4 +212,28 @@ export class Tran {
     const sot = this.ta.filter(u => u.song && !u.nho).map(u => u.goc), chet = this.ta.filter(u => !u.song && !u.nho).map(u => u.goc), tr = this.dich.find(u => u.kieu === 'trum');
     return { thang: !!this.thang, rut: !!this.rutQuan, sot, chet, no: this.no, nang: this.nang, phepDung: this.phepDung, giay: this.t, mauTrum: tr ? Math.max(0, tr.hp / tr.hpMax) : null, hetGio: !!this.hetGio };
   }
+}
+
+// ----- sân tập kỹ năng: một quân tung kỹ năng của mình lên vài bù nhìn, lặp mãi, cho màn Kỹ năng xem kỹ năng hoạt động thế nào -----
+// cfg: { toc, loai, sao, lv: cấp kỹ năng muốn xem, ch: cộng hưởng Tộc muốn xem (0 không, 1 cấp I, 2 cấp II) }
+const BAI = {   // vị trí bù nhìn và quân ta đứng theo vai: [x, z]
+  binh: { ta: [-2.6, 0], dich: [[3.3, 0], [4.2, -1.1], [4.2, 1.1], [5.1, 0]] },
+  tan: { ta: [-3.4, 0], dich: [[5.3, 0], [6.1, -1.2], [6.1, 1.2], [6.9, 0], [6.9, -2.2]] },
+  do: { ta: [1.2, 0], dich: [[3.6, 0], [4.2, -1.3], [4.2, 1.3], [5.0, 0], [5.6, -1.9], [5.6, 1.9]] },
+  ho: { ta: [-3.2, 0], dich: [[5.4, -.8], [5.9, 1]], banBe: [[-1.8, -1.3, 'binh', .35], [-1.4, 1.3, 'do', .5], [-.4, .1, 'tan', .6]] },
+  ky: { ta: [-3.6, 0], dich: [[5.0, 0], [5.9, -1.3], [5.9, 1.3], [6.8, 0], [6.8, -2.4], [6.8, 2.4]] },
+};
+export function taoDemo({ toc, loai, sao = 1, lv = 1, ch = 0 }) {
+  const bd = BAI[loai], u = quanTa({ id: 'demo', toc, loai, sao, ct: 0 }, 1, {}, { [knId(toc, loai)]: lv }), st = ch && CONG_HUONG[toc]?.bac[ch - 1]?.[1];
+  if (st) thuongCongHuong(u, st); u.x = u.x0 = bd.ta[0]; u.z = u.z0 = bd.ta[1]; u.mana = u.manaMax; u.khien0 = u.khien || 0; const ta = [u];
+  for (const [x, z, l, r] of bd.banBe || []) { const b = quanTa({ id: 'demo-' + l, toc: toc === 'rong' ? 'nen' : toc, loai: l, sao: 1, ct: 0 }, 1, {}, {}); Object.assign(b, { bu: 1, nho: true, x, z, x0: x, z0: z, hp0: r }); b.hp = b.hpMax * r; b.mana = 0; ta.push(b); }
+  const dich = bd.dich.map(([x, z]) => ({ id: ID++, phe: 1, kieu: 'quai', loai: 'quai', hp: 9e5, hpMax: 9e5, atk: 0, tam: 1.5, cdMax: 9, v: 0, cd: 9, x, z, x0: x, z0: z, song: true, tt: {}, bu: 1, Le: 5 }));
+  const T = new Tran({ ta, dich, phep: [null, null, null], no: 0, nang: 0, theKy: 1, vong: 1 }); T.gioiHan = 1e9; T.sk = [];
+  T.demo = { t0: 0, reset(T) {
+    T.demo.t0 = T.t; T.tChieu = null;
+    for (const o of T.ta) { if (o.het) { o.song = false; o.tgChet = T.t - 9; continue; } o.song = true; o.hp = o.hpMax * (o.hp0 ?? 1); o.x = o.x0; o.z = o.z0; o.mana = o.bu ? 0 : o.manaMax; o.khien = o.khien0 || 0; o.tt = {}; o.bay = 0; o.hoan = 0; o.cd = .5; o.dangLam = 'nghi'; }
+    for (const o of T.dich) { o.song = true; o.hp = o.hpMax; o.x = o.x0; o.z = o.z0; o.tt = {}; o.bay = 0; o.chayAtk = 0; }
+    T.ta = T.ta.filter(o => !o.het || T.t - (o.tgChet ?? T.t) < 4); T.sk.push({ k: 'dung-lai' });
+  } };
+  return T;
 }

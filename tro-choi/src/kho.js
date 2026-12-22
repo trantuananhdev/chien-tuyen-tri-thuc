@@ -1,20 +1,20 @@
 // Trạng thái người chơi (lưu trên máy), kinh tế, cửa hàng, ghép sao, phép, và liên lạc với máy chủ.
-import { HT, TP, TOC, TOC_THEO, TOC_THEO_CD, LOAI, O_CHO, GIA_ROLL, O_CUA, O_TB, PHEP_CAU, NANG_TOI_DA, CAP_MIN, CAP_MAX, XP_MUA, GIA_XP, XP_VONG, quanNgau, themXp, giaBan, laThanhPham, ghepTb, tbRoi, VONG_CHO, diemTb, DIEM_HOP } from './luat.js';
+import { TOC, TOC_THEO, TOC_THEO_CD, LOAI, O_CHO, GIA_ROLL, O_CUA, PHEP_CAU, NANG_TOI_DA, CAP_MIN, CAP_MAX, XP_MUA, GIA_XP, XP_VONG, KN_MAX, PRO_TU, TOI_TU, quanNgau, themXp, giaBan, capKn, knId, giaKn } from './luat.js';
 import { hieu as amHieu } from './am-thanh.js';
 const KHOA = 'cttt-v1', TOKEN = 'cttt-tk', ngau = a => a[Math.floor(Math.random() * a.length)];
 export const S = { s: null };           // S.s = trạng thái hiện tại
 let dem = 1; const moiId = () => 'q' + Date.now().toString(36) + (dem++);
 
-export const trang = (ten, tenDn = '') => ({ ten, tenDn, vang: 14, cap: CAP_MIN, xp: 0, kho: [], chuoi: 0, vongCho: null, theKy: 1, vong: 1, no: 0, nang: 0, trumMau: 1, xong: false,
+export const trang = (ten, tenDn = '') => ({ ten, tenDn, vang: 14, cap: CAP_MIN, xp: 0, kn: {}, chuoi: 0, theKy: 1, vong: 1, no: 0, nang: 0, trumMau: 1, xong: false,
   doi: [], tran: Array(CAP_MIN).fill(null), cho: Array(O_CHO).fill(null), cua: [], tocChinh: null, phep: {}, phepMang: [null, null, null], dem: {}, nangLuc: 1000, q: {}, gan: {}, tk: { cay: 0, dung: 0, giay: 0 }, hang: [], daXemPhim: false, taoLuc: Date.now() });
 
 // Mỗi tài khoản có một chỗ lưu riêng trên máy (theo tên đăng nhập). Chìa khóa đăng nhập (token) nằm ở TOKEN.
 export function nap() { try { const d = JSON.parse(localStorage.getItem(KHOA) || 'null'); if (d?.tenDn && localStorage.getItem(TOKEN)) { const t = JSON.parse(localStorage.getItem(KHOA + ':' + d.tenDn) || 'null'); S.s = Object.assign(trang(d.ten || d.tenDn, d.tenDn), t || {}); if (d.ten) S.s.ten = d.ten; vaDuLieu(S.s); return S.s; } } catch {} return null; }
-// Dữ liệu lưu từ bản trước (ô trận theo thế kỷ, chưa có cấp/trang bị) được đổi sang luật mới: cấp = số ô trận cũ, quân chưa có trang bị
+// Dữ liệu lưu từ bản trước được đổi sang luật mới: cấp = số ô trận cũ; trang bị (bản 1.9 - 1.10) đã bỏ nên quy ra vàng trả lại, thay bằng cấp kỹ năng
 export function vaDuLieu(s) {
   if (s.cap == null) { s.cap = Math.max(CAP_MIN, Math.min(CAP_MAX, (s.tran || []).length || 4)); s.xp = 0; s.cua = []; }
   if ((s.cua || []).some(c => c && c.bac == null)) s.cua = [];
-  s.cap = Math.max(CAP_MIN, Math.min(CAP_MAX, s.cap)); s.xp ||= 0; s.kho ||= []; s.chuoi ||= 0; if (s.vongCho === undefined) s.vongCho = null; for (const u of s.doi || []) u.tb ||= [];
+  s.cap = Math.max(CAP_MIN, Math.min(CAP_MAX, s.cap)); s.xp ||= 0; s.chuoi ||= 0; s.kn ||= {}; if (s.kho || s.vongCho !== undefined || (s.doi || []).some(u => u.tb)) { let n = 0; for (const id of [...(s.kho || []), ...(s.doi || []).flatMap(u => u.tb || [])]) n += String(id).includes('+') ? 5 : 2; for (const u of s.doi || []) delete u.tb; delete s.kho; delete s.vongCho; if (n) { s.vang = (s.vang || 0) + n; s.thongBaoDoi = `Trang bị đã được thay bằng cấp kỹ năng. Bạn nhận lại ${n} vàng cho số trang bị đang có: vào Kỹ năng để nâng cấp kỹ năng.`; } else s.thongBaoDoi = 'Trang bị đã được thay bằng cấp kỹ năng: vào Kỹ năng để nâng cấp và mở khóa kỹ năng Pro.'; }
   while (s.cho.length < O_CHO) s.cho.push(null);
   while (s.tran.length > s.cap) { const id = s.tran.pop(); if (!id) continue; const i = s.cho.indexOf(null); if (i >= 0) s.cho[i] = id; else s.cho.push(id); }   // quân thừa ô (lưu cũ hoặc hạ cấp) về ghế chờ
   while (s.tran.length < s.cap) s.tran.push(null); return s;
@@ -33,18 +33,18 @@ export const nTran = () => S.s.cap;   // số ô trận = cấp, như số quân
 export function doiTran() { return S.s.tran.filter(Boolean).map(quan).filter(Boolean); }
 
 export function themQuan(toc, loai, sao = 1, ct = 0) {
-  const s = S.s, u = { id: moiId(), toc, loai, sao, ct, tb: [] }; const i = s.cho.indexOf(null); if (i < 0) return null; s.doi.push(u); s.cho[i] = u.id; return u;
+  const s = S.s, u = { id: moiId(), toc, loai, sao, ct }; const i = s.cho.indexOf(null); if (i < 0) return null; s.doi.push(u); s.cho[i] = u.id; return u;
 }
 export const SU_KIEN = [];   // các lần ghép sao vừa xảy ra, màn Chuẩn bị lấy ra để chiếu hiệu ứng
 export const layGhep = () => SU_KIEN.splice(0);
 export function ghep() {      // ba quân giống hệt (Tộc, loại, sao) hợp thành một quân sao cao hơn
   const s = S.s; let xong = false, lap = true;
   while (lap) { lap = false; const nhom = {}; for (const u of s.doi) if (u.sao < 3) (nhom[u.toc + '|' + u.loai + '|' + u.sao] ||= []).push(u);
-    for (const k in nhom) { const g = nhom[k]; if (g.length < 3) continue; g.sort((a, b) => (b.ct || 0) - (a.ct || 0)); const [a, b, c] = g, ct = a.ct || 0; for (const x of [b, c]) { traTb(x); huyChoO(x.id); s.doi = s.doi.filter(o => o !== x); } a.sao++; a.ct = ct; xong = lap = true; SU_KIEN.push({ giu: a.id, bi: [b.id, c.id], sao: a.sao, toc: a.toc, loai: a.loai }); if (SU_KIEN.length > 12) SU_KIEN.shift(); break; } }
+    for (const k in nhom) { const g = nhom[k]; if (g.length < 3) continue; g.sort((a, b) => (b.ct || 0) - (a.ct || 0)); const [a, b, c] = g, ct = a.ct || 0; for (const x of [b, c]) { huyChoO(x.id); s.doi = s.doi.filter(o => o !== x); } a.sao++; a.ct = ct; xong = lap = true; SU_KIEN.push({ giu: a.id, bi: [b.id, c.id], sao: a.sao, toc: a.toc, loai: a.loai }); if (SU_KIEN.length > 12) SU_KIEN.shift(); break; } }
   return xong;
 }
 function huyChoO(id) { const s = S.s; for (const arr of [s.tran, s.cho]) { const i = arr.indexOf(id); if (i >= 0) arr[i] = null; } }
-export function ban(id) { const s = S.s, u = quan(id); if (!u) return 0; const hoan = giaBan(u); traTb(u); huyChoO(id); s.doi = s.doi.filter(o => o !== u); s.vang += hoan; amHieu('ui_sell_unit'); return hoan; }
+export function ban(id) { const s = S.s, u = quan(id); if (!u) return 0; const hoan = giaBan(u); huyChoO(id); s.doi = s.doi.filter(o => o !== u); s.vang += hoan; amHieu('ui_sell_unit'); return hoan; }
 export function chuyen(id, den) {      // den: {k:'tran'|'cho', i}
   const s = S.s; if (!quan(id)) return false; const dich = s[den.k]; if (!dich || den.i >= dich.length) return false; const tu = huyViTri(id); const khac = dich[den.i]; dich[den.i] = id; if (khac) { const t = s[tu.k]; t[tu.i] = khac; } return true;
 }
@@ -59,15 +59,15 @@ export function thuLamDay() {
   s.phepMang = [{ toc: 'nhiet', sao: 3 }, { toc: 'hat', sao: 3 }, { toc: 'nen', sao: 3 }]; thuXep();
 }
 export function thuBatDau() {      // ?thu=1: cấp tối đa, đội 3 sao có trang bị, có sẵn Kỵ Sĩ Rồng
-  const s = S.s; s.thu = true; s.theKy = 1; s.vong = 1; s.trumMau = 1; s.cap = CAP_MAX; s.xp = 0; s.vongCho = null; s.doi = []; s.cho = Array(O_CHO).fill(null); s.tran = Array(nTran()).fill(null);
+  const s = S.s; s.thu = true; s.theKy = 1; s.vong = 1; s.trumMau = 1; s.cap = CAP_MAX; s.xp = 0; s.kn = { nen_do: 3, nhiet_tan: 4, hat_tan: 3, mol_tan: 2, cotap_ho: 3, trangthai_do: 2, tocdo_binh: 3, rong_ky: 2 }; s.doi = []; s.cho = Array(O_CHO).fill(null); s.tran = Array(nTran()).fill(null);
   for (const [toc, loai, sao] of [['rong', 'ky', 1], ['nen', 'do', 3], ['nhiet', 'tan', 3], ['hat', 'tan', 3], ['mol', 'tan', 3], ['cotap', 'ho', 3], ['trangthai', 'do', 3], ['tocdo', 'binh', 3]]) {
-    const u = { id: moiId(), toc, loai, sao, ct: 4, tb: [] }; s.doi.push(u); s.cho[s.cho.indexOf(null)] = u.id;
+    const u = { id: moiId(), toc, loai, sao, ct: 4 }; s.doi.push(u); s.cho[s.cho.indexOf(null)] = u.id;
   }
-  s.kho = ['pit+pit', 'bin+van', 'nhk+nhk', 'acq+pit', 'pit', 'van']; thuLamDay();
+  thuLamDay();
 }
 // Chế độ thử 2 (?thu=2, chỉ localhost): luật chơi thường, nhưng bắt đầu như người vừa giải xong một lượt Cày đề (ít vàng, 2 phép, 100 năng lượng) để thử vòng "cày đề, mua quân, ra trận, cày lần nữa".
 export function thuSauCay() {
-  const s = S.s; s.thu = false; s.thuSau = true; s.theKy = 1; s.vong = 1; s.trumMau = 1; s.xong = false; s.cap = CAP_MIN; s.xp = 0; s.kho = []; s.chuoi = 0; s.vongCho = null; s.doi = []; s.cho = Array(O_CHO).fill(null); s.tran = Array(nTran()).fill(null); s.vang = 42; s.nang = 100; s.no = 0; s.phep = {}; s.phepMang = [null, null, null];
+  const s = S.s; s.thu = false; s.thuSau = true; s.theKy = 1; s.vong = 1; s.trumMau = 1; s.xong = false; s.cap = CAP_MIN; s.xp = 0; s.kn = {}; s.chuoi = 0; s.doi = []; s.cho = Array(O_CHO).fill(null); s.tran = Array(nTran()).fill(null); s.vang = 42; s.nang = 100; s.no = 0; s.phep = {}; s.phepMang = [null, null, null];
   themPhep('nhiet', 1, 2); themPhep('hat', 1, 1); s.tk = { cay: 10, dung: 7, giay: 300 }; s.gan = { boyle: [1, 1, 0, 1, 1, 0, 1, 1, 0, 0] }; s.cua = []; lamMoiCua();
 }
 export function moRong() { const s = S.s, n = nTran(); while (s.tran.length < n) s.tran.push(null); }
@@ -88,68 +88,17 @@ export function lamMoiCua() {
 export function quay() { const s = S.s; if (s.vang < GIA_ROLL) return false; s.vang -= GIA_ROLL; lamMoiCua(); return true; }
 export function mua(i) { const s = S.s, c = s.cua[i]; if (!c) return 'Ô này đã trống'; if (s.vang < c.gia) return 'Không đủ vàng'; if (s.cho.indexOf(null) < 0) return 'Hàng chờ đã đầy: hãy đưa quân ra trận hoặc bán bớt'; if (c.bac === 7 && demQuan(c.toc, c.loai) >= 1) return 'Bạn đã có Kỵ Sĩ Rồng'; s.vang -= c.gia; themQuan(c.toc, c.loai); s.cua[i] = null; ghep(); return ''; }
 
-// ----- trang bị: thành phần ghép đôi thành thành phẩm, mỗi quân mang tối đa O_TB món -----
-export function traTb(u) { const s = S.s; if (u.tb?.length) { s.kho.push(...u.tb); u.tb = []; } }
-export function lapTb(i, uid) {         // lắp món thứ i trong kho lên quân; hai thành phần trên cùng một quân tự ghép thành thành phẩm
-  const s = S.s, id = s.kho[i], u = quan(uid); if (!id || !u) return { er: 'Không tìm thấy trang bị hoặc quân' }; u.tb ||= [];
-  if (!laThanhPham(id)) { const k = u.tb.findIndex(x => !laThanhPham(x)); if (k >= 0) { const moi = ghepTb(u.tb[k], id); u.tb.splice(k, 1, moi); s.kho.splice(i, 1); return { ghep: moi }; } }
-  if (u.tb.length >= O_TB) return { er: `Quân này đã mang đủ ${O_TB} trang bị` }; u.tb.push(id); s.kho.splice(i, 1); return {};
+// ----- kỹ năng: mỗi kỹ năng (Tộc x vai) có cấp 1-4, nâng bằng vàng; mọi quân cùng Tộc và vai dùng chung cấp, bán quân đi cấp vẫn giữ -----
+export const capKnNay = (toc, loai) => capKn(S.s.kn, toc, loai);
+export const coQuan = (toc, loai) => S.s.doi.some(u => u.toc === toc && u.loai === loai);
+export function nangKn(toc, loai) {
+  const s = S.s, lv = capKn(s.kn, toc, loai); if (lv >= KN_MAX) return { er: 'Kỹ năng đã đạt cấp tối đa' };
+  if (!coQuan(toc, loai)) return { er: 'Bạn chưa có quân này, hãy mua quân ở cửa hàng trước' };
+  const gia = giaKn(toc, loai, lv + 1); if (s.vang < gia) return { er: `Chưa đủ vàng: cần ${gia}, bạn có ${Math.floor(s.vang)}`, thieu: gia - Math.floor(s.vang) };
+  s.vang -= gia; (s.kn ||= {})[knId(toc, loai)] = lv + 1; return { lv: lv + 1, gia, pro: lv + 1 === PRO_TU, toi: lv + 1 === TOI_TU };
 }
-export function goTb(uid, k) { const s = S.s, u = quan(uid); if (!u || !u.tb?.[k]) return false; s.kho.push(u.tb.splice(k, 1)[0]); return true; }
-// ---- lắp, đổi, tháo thông minh ----
-// danhGiaLap: nếu đặt món id lên quân u thì chuyện gì xảy ra? kieu: 'ghep' (ghép với thành phần đang mang), 'lap' (còn chỗ), 'thay' (đầy, món này hợp hơn nên thay món kém nhất), 'day' (đầy và không có món nào đáng thay)
-export function danhGiaLap(u, id) {
-  const tb = u.tb || [], hop = diemTb(u.loai, id);
-  if (!laThanhPham(id)) { let tot = null; for (const x of tb) if (!laThanhPham(x)) { const moi = ghepTb(x, id), d = diemTb(u.loai, moi) + .5; if (!tot || d > tot.diem) tot = { kieu: 'ghep', moi, bo: x, diem: d, hop }; } if (tot) return tot; }   // ghép với thành phần cho ra thành phẩm hợp vai nhất
-  if (tb.length < O_TB) return { kieu: 'lap', diem: hop - tb.length * .5, hop };   // trừ nhẹ theo số món đang mang để trang bị dàn đều cho các quân
-  let yeu = 0; tb.forEach((x, k) => { if (diemTb(u.loai, x) < diemTb(u.loai, tb[yeu])) yeu = k; });
-  if (hop > diemTb(u.loai, tb[yeu]) + .5) return { kieu: 'thay', bo: tb[yeu], k: yeu, diem: hop - diemTb(u.loai, tb[yeu]), hop };
-  return { kieu: 'day', diem: -Infinity, hop };
-}
-// lapTm: lắp món từ kho ({kho: i}) hoặc từ một quân khác ({quan: uid, k}) lên quân uid. Đầy chỗ mà món này hợp hơn thì thay món kém nhất; món bị thay về đúng chỗ món mới vừa rời (kho hoặc quân kia), tức là đổi chỗ
-export function lapTm(nguon, uid) {
-  const s = S.s, u = quan(uid); if (!u) return { er: 'Không tìm thấy quân' }; u.tb ||= [];
-  const b = nguon.quan != null ? quan(nguon.quan) : null; if (nguon.quan != null && !b) return { er: 'Không tìm thấy quân nguồn' }; if (b === u) return { er: 'Món này đang ở trên quân này rồi' };
-  const id = b ? b.tb?.[nguon.k] : s.kho[nguon.kho]; if (!id) return { er: 'Không tìm thấy trang bị' };
-  const d = danhGiaLap(u, id); if (d.kieu === 'day') return { er: `Quân này đã mang đủ ${O_TB} món và không món nào đáng thay bằng ${donTbTen(id)}. Hãy gỡ bớt trước` };
-  if (b) b.tb.splice(nguon.k, 1); else s.kho.splice(nguon.kho, 1);
-  if (d.kieu === 'ghep') { u.tb.splice(u.tb.indexOf(d.bo), 1, d.moi); return { ghep: d.moi }; }
-  if (d.kieu === 'lap') { u.tb.push(id); return { id }; }
-  const bi = u.tb.splice(d.k, 1, id)[0]; (b ? b.tb : s.kho).push(bi); return { id, thay: bi, ve: b ? b.id : 'kho' };
-}
-const donTbTen = id => (laThanhPham(id) ? HT[id] : TP[id]).ten;
-// goiYQuan: món trong kho hợp nhất với quân u (chỉ khi thật sự hợp vai); trả về chỉ số trong kho hoặc -1
-export function goiYQuan(u) { let tot = -1, dTot = -Infinity; S.s.kho.forEach((id, i) => { const d = danhGiaLap(u, id); if (d.kieu !== 'day' && d.kieu !== 'thay' && d.hop >= DIEM_HOP && d.diem > dTot) { dTot = d.diem; tot = i; } }); return tot; }
-export function goHetDoi() { let n = 0; for (const u of S.s.doi) n += u.tb?.length || 0, traTb(u); return n; }
-// tuLap: dàn các món trong kho lên đội ra trận theo độ hợp vai: món mạnh nhất vào quân hợp nhất, ưu tiên ghép thành phần, dàn đều để một quân không ôm hết
-export function tuLap() {
-  const s = S.s, doi = doiTran(); if (!doi.length) return { er: 'Chưa có quân nào ra trận' }; let lap = 0, ghep = 0, thay = 0;
-  for (let vong = 0; vong < 60 && s.kho.length; vong++) {
-    let tot = null; s.kho.forEach((id, i) => { for (const u of doi) { const d = danhGiaLap(u, id); if (d.kieu === 'day' || d.kieu === 'thay' || d.hop < DIEM_HOP) continue; if (!tot || d.diem > tot.d) tot = { i, uid: u.id, d: d.diem }; } });
-    if (!tot) break; const r = lapTm({ kho: tot.i }, tot.uid); if (r.er) break; r.ghep ? ghep++ : lap++;
-  }
-  return { lap, ghep, con: s.kho.length };
-}
-// hoàn tác: chụp toàn bộ trang bị (kho và từng quân); chỉ khôi phục được nếu tổng số món vẫn khớp (tức đội hình chưa đổi bằng bán, ghép sao hay nhận thêm)
-export const chupTb = () => JSON.stringify({ kho: S.s.kho, q: Object.fromEntries(S.s.doi.map(u => [u.id, u.tb || []])) });
-const tatCaTb = (kho, q) => [...kho, ...Object.values(q).flat()].flatMap(id => id.split('+')).sort().join(',');   // so theo thành phần: ghép hai món thành một thì tổng thành phần vẫn như cũ
-export function khoiPhucTb(snap) {
-  const s = S.s, o = JSON.parse(snap), nay = tatCaTb(s.kho, Object.fromEntries(s.doi.map(u => [u.id, u.tb || []])));
-  if (tatCaTb(o.kho, o.q) !== nay || Object.keys(o.q).some(id => !quan(id))) return false;
-  s.kho = o.kho; for (const u of s.doi) u.tb = o.q[u.id] || []; return true;
-}
-export function ghepKho(i, j) {         // hai thành phần trong kho ghép thành một thành phẩm
-  const s = S.s, a = s.kho[i], b = s.kho[j]; if (i === j || !a || !b || laThanhPham(a) || laThanhPham(b)) return { er: 'Chỉ ghép được hai thành phần với nhau' };
-  const moi = ghepTb(a, b); s.kho = s.kho.filter((_, x) => x !== i && x !== j); s.kho.push(moi); return { ghep: moi };
-}
-
-// ----- vòng đi chợ: trước vòng 2, 4 và Trùm, chọn 1 trang bị ngẫu nhiên nhưng hợp với vai các quân đang có -----
-export function taoVongCho() {
-  const s = S.s, c = VONG_CHO[s.vong]; if (!c) return null; const nguon = doiTran().length ? doiTran() : s.doi, ds = new Set();
-  for (let g = 0; ds.size < c.n && g < 80; g++) ds.add(tbRoi(nguon, c.loai === 'ht'));
-  return s.vongCho = { vong: s.vong, theKy: s.theKy, ten: c.ten, mo: c.mo, loai: c.loai, ds: [...ds] };
-}
-export function chonVongCho(i) { const s = S.s, v = s.vongCho; if (!v || !v.ds[i]) return null; s.kho.push(v.ds[i]); s.vongCho = null; return v.ds[i]; }
+// các kỹ năng của quân đang có, kèm cấp: màn Kỹ năng và gợi ý dùng
+export function dsKnCo() { const m = new Map(); for (const u of S.s.doi) { const k = knId(u.toc, u.loai); if (!m.has(k)) m.set(k, { toc: u.toc, loai: u.loai, lv: capKn(S.s.kn, u.toc, u.loai), n: 0, tran: 0 }); const o = m.get(k); o.n++; if (S.s.tran.includes(u.id)) o.tran++; } return [...m.values()]; }
 
 // ----- phép bổ trợ -----
 export function themPhep(toc, sao = 1, n = 1) { const p = S.s.phep[toc] ||= { 1: 0, 2: 0, 3: 0 }; p[sao] += n; ghepPhep(toc); }

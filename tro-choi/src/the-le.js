@@ -1,9 +1,9 @@
-// Màn "Thể lệ": giải thích đầy đủ dàn quân, cấp và roll, trang bị, tiền, mana và kỹ năng, cộng hưởng Tộc hệ.
+// Màn "Thể lệ": giải thích đầy đủ dàn quân, cấp và roll, nâng cấp kỹ năng, tiền, mana và kỹ năng, cộng hưởng Tộc hệ.
 // Mọi con số đều đọc thẳng từ luat.js nên không bao giờ lệch với luật thật đang chạy.
-import { TOC, TOC_THEO, LOAI, TEN_KY, SAO, KY, O_CHO, GIA_ROLL, O_CUA, O_TB, CAP_MIN, CAP_MAX, XP_MUA, GIA_XP, XP_VONG, XP_CAN, TI_LE, TI_LE_7, BAC_NHAN, BAC_POOL, MAU_BAC, QUAN_THEO_BAC, MANA, KHUON, HUONG_TOC, TEN_KN, CONG_HUONG, kyNang, moSt, TP, TP_ID, HT, VONG_CHO, THUONG, NO_TOI_DA, NO_HAT, NO_PHAO, THOI_TRAN, THOI_TRUM, e } from './luat.js';
-import { huyHieu, bieuVai, bieuTb } from './bieu-tuong.js';
+import { TOC, TOC_THEO, LOAI, TEN_KY, SAO, KY, O_CHO, GIA_ROLL, O_CUA, CAP_MIN, CAP_MAX, XP_MUA, GIA_XP, XP_VONG, XP_CAN, TI_LE, TI_LE_7, BAC_NHAN, BAC_POOL, MAU_BAC, QUAN_THEO_BAC, MANA, KHUON, HUONG_TOC, TEN_KN, CONG_HUONG, kyNang, moSt, KN_MAX, KN_TEN, KN_HS, KN_MANA, KN_GIA, SAO_KN, HUONG_PRO, TEN_PRO, PRO_TU, TOI_TU, THUONG, NO_TOI_DA, NO_HAT, NO_PHAO, THOI_TRAN, THOI_TRUM, e } from './luat.js';
+import { huyHieu, bieuVai } from './bieu-tuong.js';
 
-const TAB = [['cach', 'Cách chơi'], ['doi', 'Đội hình'], ['cap', 'Cấp và Roll'], ['tb', 'Trang bị'], ['vang', 'Tiền'], ['mana', 'Mana và kỹ năng'], ['cong', 'Cộng hưởng Tộc hệ'], ['phep', 'Phép và Nộ'], ['ky', 'Kỵ Sĩ Rồng']];
+const TAB = [['cach', 'Cách chơi'], ['doi', 'Đội hình'], ['cap', 'Cấp và Roll'], ['kn', 'Nâng kỹ năng'], ['vang', 'Tiền'], ['mana', 'Mana và kỹ năng'], ['cong', 'Cộng hưởng Tộc hệ'], ['phep', 'Phép và Nộ'], ['ky', 'Kỵ Sĩ Rồng']];
 const bang = (dau, hang, lop = '') => `<div class="tl-cuon"><table class="bang tl-bang ${lop}"><tr>${dau.map(d => `<th>${d}</th>`).join('')}</tr>${hang.map(h => `<tr>${h.map(o => `<td>${o}</td>`).join('')}</tr>`).join('')}</table></div>`;
 const bacH = b => `<b class="bac-chip" style="--g:${MAU_BAC[b]}">${b}</b>`;
 const tenQuan = q => `${TOC_THEO[q.toc].ten} ${LOAI[q.loai].ten}`;
@@ -17,10 +17,10 @@ const hs = x => String(x).replace('.', ',');
 const PHAN = {
   cach: () => `<h3>Một lượt chơi</h3>
     <ol class="tl-buoc"><li><b>Cày đề</b> để có vàng, phép bổ trợ và năng lượng Hóa thân. Câu càng khó, vàng càng nhiều.</li>
-      <li><b>Chuẩn bị đội</b>: mua quân ở cửa hàng, mua kinh nghiệm để lên cấp (cấp quyết định được ra trận bao nhiêu quân), lắp trang bị, xếp quân sao cho đủ <b>cộng hưởng Tộc hệ</b>, chọn phép mang vào trận.</li>
+      <li><b>Chuẩn bị đội</b>: mua quân ở cửa hàng, mua kinh nghiệm để lên cấp (cấp quyết định được ra trận bao nhiêu quân), nâng cấp kỹ năng, xếp quân sao cho đủ <b>cộng hưởng Tộc hệ</b>, chọn phép mang vào trận.</li>
       <li><b>Ra trận</b>: 4 vòng quái rồi Trùm. Trong trận không có câu hỏi: quân tự di chuyển, tự đánh, <b>tự tung kỹ năng khi đầy mana</b>. Bạn tung phép, tất sát và các kỹ năng Nộ.</li>
-      <li><b>Thắng vòng</b> được vàng và kinh nghiệm. Trước vòng 2, vòng 4 và Trùm có <b>vòng đi chợ</b>: nhận trang bị.</li>
-      <li>Hạ Trùm thì sang thế kỷ kế tiếp, quái và Trùm mạnh hơn, quân còn sống giữ nguyên sao, trang bị và Chiến tích.</li></ol>
+      <li><b>Thắng vòng</b> được vàng và kinh nghiệm. Vàng dùng để mua quân, mua kinh nghiệm hoặc <b>nâng cấp kỹ năng</b> (mở kỹ năng Pro).</li>
+      <li>Hạ Trùm thì sang thế kỷ kế tiếp, quái và Trùm mạnh hơn, quân còn sống giữ nguyên sao và Chiến tích, cấp kỹ năng cũng giữ nguyên.</li></ol>
     <h3>Trong một trận đánh</h3>
     <ul class="tl-buoc"><li>Quân ta đứng bên trái, theo cột: <b>Đỡ đòn</b> ở trước, rồi Kỵ Sĩ và Lính, rồi <b>Tấn công</b>, <b>Hỗ trợ</b> đứng sau cùng.</li>
       <li>Mỗi quân có thanh máu (xanh lá) và <b>thanh mana (xanh dương)</b> ngay dưới đó. Thanh mana đầy thì quân tung kỹ năng của mình (xem tab <b>Mana và kỹ năng</b>).</li>
@@ -28,7 +28,7 @@ const PHAN = {
       <li>Bạn tung <b>phép bổ trợ</b> (phím 1 2 3) và các kỹ năng <b>Nộ</b> (Q, W, R, E) (xem tab <b>Phép và Nộ</b>).</li>
       <li>Mỗi vòng giới hạn ${THOI_TRAN} giây (Trùm ${THOI_TRUM} giây). Hết giờ thì bên nào còn nhiều máu hơn (tính theo tỉ lệ) là bên thắng.</li></ul>
     <p class="mo">Quái và Trùm mạnh dần theo <b>thế kỷ</b>, theo <b>vòng</b> và theo <b>cấp</b> của bạn, nên lên cấp và ghép sao đều cần thiết để theo kịp.</p>
-    <p class="mo">Quân bị hạ trong trận mất hẳn (trang bị trên quân đó trở về kho). Quân ở hàng chờ không ra trận nên không bao giờ mất.</p>`,
+    <p class="mo">Quân bị hạ trong trận mất hẳn (cấp kỹ năng thì vẫn giữ, mua lại quân đó là dùng tiếp). Quân ở hàng chờ không ra trận nên không bao giờ mất.</p>`,
 
   doi: () => `<h3>Bậc của quân</h3>
     <p class="mo">Mỗi quân có một <b>bậc</b> (1, 2, 3, 4, 5, và bậc 7 đặc biệt). <b>Bậc chính là giá mua bằng vàng.</b> Bậc càng cao quân càng mạnh nhưng càng hiếm và đắt. Màu khung thẻ cho biết bậc.</p>
@@ -54,36 +54,41 @@ const PHAN = {
     <p class="mo">Chọn "Ưu tiên Tộc" để nhiều ô hơn ra quân của Tộc đó, dễ ghép sao và dễ bật cộng hưởng. Trên màn Chuẩn bị luôn có dòng tỉ lệ của cấp hiện tại.</p>
     <p class="mo"><b>Nên lên cấp sớm hay roll nhiều?</b> Muốn quân bậc cao thì phải lên cấp. Muốn ghép sao quân rẻ thì roll nhiều ở cấp thấp. Đây chính là lựa chọn của người chơi giỏi.</p>`,
 
-  tb: () => `<h3>Trang bị</h3>
-    <p class="mo">Mỗi quân mang tối đa <b>${O_TB} trang bị</b>. Có hai loại: <b>thành phần</b> (5 món cơ bản) và <b>thành phẩm</b> (ghép từ 2 thành phần, mạnh hơn hẳn). Trang bị nằm trong <b>kho trang bị</b> ở màn Chuẩn bị.</p>
-    ${bang(['Thành phần', 'Tác dụng', 'Hợp với'], TP_ID.map(id => [`<span class="tl-tb">${bieuTb(id)}<b>${TP[id].ten}</b></span>`, e(TP[id].mo), { pit: 'quân Tấn công, Lính', nhk: 'quân Tấn công, Lính', bin: 'quân Đỡ đòn', van: 'quân Đỡ đòn', acq: 'quân Hỗ trợ, quân Tấn công (mana đầy nhanh, kỹ năng tung thường xuyên)' }[id]]))}
-    <p class="mo">"Hồi mana nhanh hơn" nghĩa là mọi lượng mana quân nhận được (đánh, bị đánh, hồi máu) nhân thêm theo tỉ lệ đó. Giới hạn cộng dồn: giảm sát thương nhận tối đa 60%, hồi mana nhanh hơn tối đa 65%, hút máu tối đa 50%.</p>
-    <h3>Lắp, đổi và gỡ trang bị (cơ chế thông minh)</h3>
-    <p class="mo">Có nhiều đường để làm một việc, chọn đường nào tiện nhất. Mọi thao tác đều <b>không mất món nào</b> và <b>hoàn tác được</b>.</p>
-    ${bang(['Muốn', 'Làm thế nào'], [
-      ['Lắp một món cho một quân', 'Cách nhanh nhất: bấm quân để chọn, rồi bấm món trong kho, món lắp ngay (bấm tiếp món khác để lắp thêm). Hoặc bấm món trong kho (đang cầm), rồi bấm quân. Hoặc kéo món thả lên quân.'],
-      ['Biết quân nào hợp', 'Khi đang cầm một món, thẻ quân hiện nhãn: <b>★ Hợp nhất</b> (hợp vai nhất), <b>⚡ Ghép</b> (ghép được với thành phần quân đang mang), <b>⇄ Thay</b> (đã đủ 3 món, sẽ thay món kém hợp nhất), <b>Đầy</b> (không lắp được). Khi chọn một quân, nút <b>★ Lắp ...</b> lắp luôn món hợp nhất trong kho, món đó cũng có dấu ★ trong kho.'],
-      ['Quân đã đủ 3 món', 'Món mới hợp hơn món kém nhất thì <b>thay luôn</b>, món bị thay về kho (hoặc về quân vừa đưa món mới sang, tức là đổi chỗ). Món mới kém hơn thì game từ chối, không làm gì cả.'],
-      ['Chuyển trang bị từ quân này sang quân khác', 'Bấm quân để chọn, bấm biểu tượng trang bị trên thẻ (món sáng viền tím, đang cầm), rồi bấm quân khác. Hoặc kéo biểu tượng đó thả lên quân khác. Không cần gỡ về kho trước.'],
-      ['Gỡ một món về kho', 'Bấm quân để chọn, bấm món trong dòng "Trang bị đang mang" (có chữ Gỡ ✕). Hoặc đang cầm một món từ quân thì bấm <b>Cất về kho</b>, bấm vào một món trong kho, hoặc kéo thả vào khung kho.'],
-      ['Gỡ hết một quân / cả đội', 'Nút <b>Gỡ hết trang bị</b> (quân đang chọn) hoặc <b>Gỡ cả đội</b> (dưới kho).'],
-      ['Lắp cho cả đội một lần', 'Nút <b>✨ Tự lắp hợp vai</b>: dàn mọi món trong kho lên đội ra trận. Món mạnh vào quân hợp nhất, ưu tiên ghép thành phần thành thành phẩm, dàn đều để không quân nào ôm hết. Món không quân nào hợp thì ở lại kho. Chỉ lắp vào chỗ trống, không gỡ món đang mang.'],
-      ['Làm sai, muốn quay lại', 'Nút <b>↶ Hoàn tác</b> dưới kho: lùi từng bước các thao tác trang bị (lắp, ghép, chuyển, gỡ, tự lắp). Hoàn tác dừng lại nếu đội hình đã đổi (mua, bán, ghép sao) vì lúc đó không còn khớp.']
-    ])}
-    <p class="mo">Món nào hợp vai nào: Lính và Tấn công hợp Pít-tông, Nhiệt kế; Đỡ đòn hợp Bình khí, Van; Hỗ trợ hợp Ắc quy, rồi Bình khí, Van. Thành phẩm hợp khi cả hai thành phần của nó hợp.</p>
-    <h3>Ghép trang bị</h3>
-    <p class="mo">Bấm một thành phần trong kho: các thành phần ghép được với nó nhấp nháy vàng, và phía dưới hiện sẵn kết quả "A + B = tên thành phẩm". Bấm thành phần kia để ghép. Hoặc lắp thành phần lên quân đang mang sẵn một thành phần: hai món tự ghép thành thành phẩm (chỉ tốn 1 ô). Thành phẩm không ghép thêm được. Thứ tự không quan trọng: A + B và B + A cho cùng một thành phẩm. Hai thành phần giống nhau cũng ghép được (ví dụ Pít-tông + Pít-tông = Búa Hơi).</p>
-    ${bang(['Thành phẩm', 'Ghép từ', 'Tác dụng'], Object.values(HT).map(h => [`<span class="tl-tb">${bieuTb(h.id)}<b>${h.ten}</b></span>`, h.tp.map(i => TP[i].ten).join(' + '), e(h.mo)]), 'tl-nho')}
-    <h3>Nhận trang bị ở đâu: vòng đi chợ</h3>
-    <p class="mo">Sau khi thắng, có 3 lần mỗi thế kỷ bạn được <b>chọn 1 trong 3 trang bị</b> ngẫu nhiên. Trang bị được chọn sao cho hợp vai các quân bạn đang có (ví dụ đội nhiều quân Đỡ đòn sẽ hay ra Bình khí và Van).</p>
-    ${bang(['Đứng trước', 'Phát gì'], Object.entries(VONG_CHO).map(([v, c]) => [Number(v) === 5 ? 'Trận Trùm' : 'Vòng ' + v, e(c.mo)]))}`,
+  kn: () => {
+    const g = b => n => Math.round(KN_GIA[n] * (.8 + .2 * b)), g1 = g(1), g3 = g(3), g5 = g(5), g7 = g(7), K = KHUON, ph = x => Math.round(x * 100) + '%';
+    return `<h3>Nâng cấp kỹ năng</h3>
+    <p class="mo">Mỗi kỹ năng (Tộc x vai: 8 x 4 = 32 kỹ năng, cộng kỹ năng của Kỵ Sĩ Rồng) có một <b>cấp kỹ năng từ 1 đến ${KN_MAX}</b>. Bấm <b>⚡ Kỹ năng</b> ở trang chính hoặc màn Chuẩn bị để nâng bằng vàng. Cấp dùng chung cho mọi quân cùng Tộc và vai, và <b>giữ nguyên</b> khi quân bị bán hay bị hạ. Phải đang có ít nhất 1 quân loại đó mới nâng được.</p>
+    ${bang(['Cấp', 'Tên cấp', 'Sức mạnh kỹ năng', 'Mana để đầy', 'Giá lên cấp này (quân bậc 1 / 3 / 5 / 7)', 'Có gì mới'], [1, 2, 3, 4].map(n => [`<b>${n}</b>`, KN_TEN[n], ph(KN_HS[n]), n === 1 ? '100%' : ph(KN_MANA[n]), n === 1 ? 'có sẵn' : `🪙 ${g1(n)} / ${g3(n)} / ${g5(n)} / ${g7(n)}`, ['', 'Mạnh hơn, mana ngắn hơn', '<b>MỞ KHÓA kỹ năng Pro</b>: đổi tên, hiệu ứng Tộc mạnh hơn, thêm cơ chế theo vai', '<b>Tối thượng</b>: thêm lớp cuối, hiệu ứng đẹp và rộng hơn'][n - 1]]))}
+    <p class="mo">Giá thật = giá gốc x (0,8 + 0,2 x bậc quân), nên kỹ năng của quân bậc cao đắt hơn. "Sức mạnh kỹ năng" nhân vào sát thương, mức hồi và khiên của kỹ năng. Nâng cả bốn cấp cho một kỹ năng quân bậc 1 hết ${g1(2) + g1(3) + g1(4)} vàng.</p>
+    <h3>Kỹ năng Pro và Tối thượng: thêm gì theo vai</h3>
+    ${bang(['Vai', 'Cấp 3 (Pro)', 'Cấp 4 (Tối thượng)'], [
+      [vaiChip('binh'), `lao tiếp sang địch thứ hai (${ph(K.binh.muc[1])} sát thương)`, `lao tiếp sang địch thứ ba (${ph(K.binh.muc[2])}) và hoàn lại ${ph(K.binh.hoanToi)} mana`],
+      [vaiChip('tan'), `nổ lan mạnh hơn (${ph(K.tan.lanPro)} thay vì ${ph(K.tan.lan)}), bán kính x${hs(K.tan.banPro)}; hiệu ứng Tộc áp lên mọi địch trong vùng nổ với sức đầy đủ`, `dư chấn: nổ thêm một lần ${ph(K.tan.dut)} sát thương`],
+      [vaiChip('do'), `khiên dày gấp ${hs(K.do.khienPro)}, gồng giảm ${ph(K.do.giamPro)} sát thương nhận (thay vì 40%), đẩy lùi và choáng địch quanh ${hs(K.do.choangPro)} giây`, `hồi ${ph(K.do.hoiToi)} máu cho bản thân, vùng tác dụng x${hs(K.do.banToi)}`],
+      [vaiChip('ho'), `hồi cho 3 đồng đội yếu nhất (${K.ho.doi.map(ph).join(', ')} mức hồi), vùng hỗ trợ x${hs(K.ho.banPro)}`, `mỗi người được thêm ${K.ho.manaToi} mana, gỡ hiệu ứng xấu và có khiên ${ph(K.ho.khienToi)} máu`],
+      [vaiChip('ky'), `bán kính x${hs(K.ky.banPro)} và dư chấn ${ph(K.ky.dut)} sát thương (Long Áp Song Phun)`, `thêm dư chấn thứ hai, choáng ${hs(K.ky.choangToi)} giây`]])}
+    <h3>Hiệu ứng Tộc ở cấp Pro</h3>
+    ${bang(['Tộc', 'Cơ bản', 'Từ cấp 3 (Pro)'], TOC.map(t => { const a = HUONG_TOC[t.id], b = HUONG_PRO[t.id], j = o => [o.dich && 'Lên địch: ' + o.dich, o.ta && 'Lên đồng đội: ' + o.ta, o.them && 'Lên chính quân: ' + o.them].filter(Boolean).join('. '); return [tocChip(t), e(j(a)), e(j(b))]; }), 'tl-nho')}
+    <h3>Tên 32 kỹ năng Pro</h3>
+    ${bang(['Tộc', 'Lính thường', 'Đỡ đòn', 'Tấn công', 'Hỗ trợ'], TOC.map(t => [tocChip(t), ...['binh', 'do', 'tan', 'ho'].map(v => `${e(TEN_KN[t.id][v])} → <b>${e(TEN_PRO[t.id][v])}</b>`)]), 'tl-nho')}
+    <h3>Nâng sao thì kỹ năng cũng mạnh theo</h3>
+    <p class="mo">Sát thương và máu đã tăng theo sao (x${hs(SAO[1])} ở 2 sao, x${hs(SAO[2])} ở 3 sao). Ngoài ra kỹ năng còn <b>to và lâu hơn</b>: quân 2 sao nhân <b>x${hs(SAO_KN[1])}</b>, quân 3 sao nhân <b>x${hs(SAO_KN[2])}</b> cho tầm tác dụng, thời lượng hiệu ứng (cháy, choáng, chậm, gồng...) và mức hồi. Hiệu ứng hình ảnh cũng lớn và sáng hơn.</p>
+    <h3>Sân tập: xem kỹ năng hoạt động thế nào</h3>
+    <ul class="tl-buoc"><li>Phía trên (bên trái trên màn rộng) là <b>sân tập 3D</b>: một quân tung kỹ năng lên vài bù nhìn, lặp lại mãi. Bù nhìn đứng yên cho dễ xem, trong trận thật địch di chuyển.</li>
+      <li>Bấm <b>Tộc</b> rồi bấm <b>kỹ năng</b> (4 vai) để chọn. Quân bạn chưa có vẫn xem được.</li>
+      <li>Bấm một <b>ô cấp</b> (1 đến 4) để <b>xem thử</b> cấp đó, kể cả cấp chưa mua: sân tập chạy đúng kỹ năng ở cấp ấy, danh sách bên dưới đổi theo.</li>
+      <li>Nút <b>Sao</b> cho xem quân 1, 2, 3 sao. Nút <b>Cộng hưởng</b> (Tắt, I, II) cho xem kỹ năng khi Tộc đạt cộng hưởng. Nút <b>Phát lại</b> chạy lại từ đầu.</li>
+      <li>Phần <b>Cộng hưởng</b> trong màn cho biết đội bạn đang có mấy loại quân của Tộc đó và thưởng ở từng mốc.</li></ul>
+    <h3>Cộng hưởng với kỹ năng</h3>
+    <p class="mo">Cộng hưởng Tộc hệ (tab <b>Cộng hưởng Tộc hệ</b>) tác động trực tiếp lên kỹ năng: Trạng Thái và Nội Năng làm kỹ năng mạnh thêm, Vận Tốc làm mana đầy nhanh, Hạt Hỗn Loạn cho sẵn mana lúc vào trận. Phép bổ trợ cùng Tộc cũng mạnh gấp 1,5 lần khi Tộc đó cộng hưởng. Cấp kỹ năng, sao và cộng hưởng <b>cộng dồn</b> với nhau: đội có Tộc cộng hưởng, quân 3 sao, kỹ năng Tối thượng là mạnh nhất.</p>`;
+  },
 
   vang: () => `<h3>Vàng đến từ đâu</h3>
     ${bang(['Nguồn', 'Bao nhiêu'], [['Cày đề', 'Câu đúng: Nhận biết 1, Thông hiểu 2, Vận dụng 4, Vận dụng cao 7 vàng. Nhanh hơn chuẩn +20%. Câu đã đúng rồi chỉ được 50% (đã thạo 30%).'], ['Thắng vòng thường', `${THUONG.co(1, 1)} vàng ở vòng 1, +2 mỗi vòng, +2 mỗi thế kỷ`], ['Hạ Trùm', `thưởng vòng + ${THUONG.trum(1)} vàng ở thế kỷ I, thêm 10 mỗi thế kỷ sau`], ['Thắng liên tiếp', '2 trận +1, 4 trận +2, 6 trận trở lên +3 vàng'], ['Lãi', `mỗi 10 vàng đang giữ khi kết thúc vòng được +1 vàng, tối đa +${THUONG.lai(1e9)}. Tiết kiệm có lợi`], ['Thua vòng', `vẫn nhận ${THUONG.thua} vàng, và vẫn được ${XP_VONG} XP`], ['Rút quân', 'không nhận vàng và XP']])}
     ${bang(['Thế kỷ', 'Vòng 1', 'Vòng 2', 'Vòng 3', 'Vòng 4', 'Trùm (gồm thưởng hạ Trùm)'], TEN_KY.map((t, i) => [t, ...[1, 2, 3, 4].map(v => THUONG.co(v, i + 1)), THUONG.co(5, i + 1) + THUONG.trum(i + 1)]))}
     <p class="mo">Chưa tính thưởng liên tiếp và lãi. Người mới có sẵn 14 vàng.</p>
     <h3>Vàng tiêu vào đâu</h3>
-    ${bang(['Khoản chi', 'Giá'], [['Mua quân', 'đúng bằng bậc: 1 đến 5 vàng, Kỵ Sĩ Rồng 7 vàng'], ['Làm mới cửa hàng', GIA_ROLL + ' vàng'], ['Mua kinh nghiệm', `${GIA_XP} vàng được ${XP_MUA} XP`], ['Bán quân', 'được hoàn bậc x 3 mũ (sao − 1)'], ['Trang bị, phép', 'không tốn vàng']])}
+    ${bang(['Khoản chi', 'Giá'], [['Mua quân', 'đúng bằng bậc: 1 đến 5 vàng, Kỵ Sĩ Rồng 7 vàng'], ['Làm mới cửa hàng', GIA_ROLL + ' vàng'], ['Mua kinh nghiệm', `${GIA_XP} vàng được ${XP_MUA} XP`], ['Bán quân', 'được hoàn bậc x 3 mũ (sao − 1)'], ['Nâng cấp kỹ năng', 'cấp 2: 10, cấp 3: 20, cấp 4: 36 vàng, nhân hệ số bậc quân (xem tab Nâng kỹ năng)'], ['Phép', 'không tốn vàng']])}
     <p class="mo">Ví dụ: có 40 vàng, đang cấp 4 (cần 8 XP lên cấp 5). Mua 8 XP hết 8 vàng được cấp 5 và thêm 1 ô trận. Còn 32 vàng thì roll vài lần, mua quân bậc 2, bậc 3 để ghép sao.</p>`,
 
   mana: () => {
@@ -92,7 +97,7 @@ const PHAN = {
     <p class="mo">Mỗi quân ra trận có một <b>thanh mana</b> (màu xanh dương, nằm dưới thanh máu). <b>Mana đầy thì quân tự tung kỹ năng</b> thay cho một đòn đánh, rồi thanh mana về 0 và bắt đầu đầy lại. Không cần bấm gì. Quái và Trùm không có thanh mana, chúng dùng chiêu riêng của mình.</p>
     ${bang(['Quân nhận mana khi', 'Bao nhiêu'], [['Vào trận', `có sẵn ${Math.round(MANA.dau * 100)}% thanh`], ['Ra một đòn đánh (Hỗ trợ: mỗi lần hồi máu)', `+${MANA.danh} mana`], ['Bị địch đánh trúng', `+${MANA.trung} mana mỗi lần`], ['Đồng đội Hạt Hỗ trợ tung kỹ năng', '+20 mana (xem tab này, bảng Hỗ trợ)']])}
     ${bang(['Vai', ...['do', 'binh', 'tan', 'ho', 'ky'].map(v => LOAI[v].ten)], [['Mana để đầy', ...['do', 'binh', 'tan', 'ho', 'ky'].map(v => MANA.max[v])]])}
-    <p class="mo">Mana nhận vào còn được <b>nhân thêm</b> nhờ trang bị hồi mana (Ắc quy và các thành phẩm ghép từ Ắc quy) và cộng hưởng Tộc Vận Tốc. Quân bị choáng thì không đánh và không nhận mana từ đòn đánh. Quân Đỡ đòn bị đánh nhiều nên mana đầy rất nhanh. Quân Tấn công đánh đều nên tung kỹ năng khoảng 7 giây một lần.</p>
+    <p class="mo">Mana nhận vào còn được <b>nhân thêm</b> nhờ cộng hưởng Tộc Vận Tốc. Cấp kỹ năng cao thì thanh mana ngắn lại (cấp 4 chỉ còn 75%), nên tung nhanh hơn. Quân bị choáng thì không đánh và không nhận mana từ đòn đánh. Quân Đỡ đòn bị đánh nhiều nên mana đầy rất nhanh. Quân Tấn công đánh đều nên tung kỹ năng khoảng 7 giây một lần.</p>
     <h3>Kỹ năng hợp với vai và Tộc</h3>
     <p class="mo">Mỗi quân có <b>một kỹ năng riêng</b>, ghép từ hai phần: <b>vai</b> quyết định kỹ năng đánh ai và đánh thế nào, <b>Tộc</b> quyết định hiệu ứng đi kèm. 4 vai x 8 Tộc ra 32 kỹ năng. Quân sao cao và quân có cộng hưởng (Trạng Thái, Nội Năng) tung kỹ năng mạnh hơn.</p>
     ${bang(['Vai', 'Kỹ năng đánh ai, đánh thế nào'], [[vaiChip('binh'), `<b>Xung phong</b>: lao vào địch gần nhất, gây ${Math.round(KHUON.binh.he * 100)}% sát thương rồi gây hiệu ứng của Tộc lên địch đó.`], [vaiChip('tan'), `<b>Chiêu</b>: gây ${Math.round(KHUON.tan.he * 100)}% sát thương lên mục tiêu và ${Math.round(KHUON.tan.he * KHUON.tan.lan * 100)}% lên địch quanh mục tiêu (bán kính ${hs(KHUON.tan.ban)}). Hiệu ứng của Tộc gây lên mục tiêu (đủ mạnh) và địch xung quanh (nhẹ hơn).`], [vaiChip('do'), `<b>Gồng áp</b>: giảm 40% sát thương nhận trong ${KHUON.do.gong} giây, có khiên ${Math.round(KHUON.do.khien * 100)}% máu, và địch trong bán kính ${hs(KHUON.do.ban)} chịu ${Math.round(KHUON.do.he * 100)}% sát thương cùng hiệu ứng của Tộc (nhẹ hơn). Dùng để kéo và khống chế địch.`], [vaiChip('ho'), `<b>Hồi khí</b>: hồi ${Math.round(KHUON.ho.hoi * 100)}% máu cho đồng đội yếu nhất, và đồng đội trong bán kính ${hs(KHUON.ho.ban)} nhận hiệu ứng "đồng đội" của Tộc.`], [vaiChip('ky'), `<b>Phun Long Áp</b>: ${Math.round(KHUON.ky.he * 100)}% sát thương cho mọi địch quanh mục tiêu và choáng 0,8 giây (xem tab Kỵ Sĩ Rồng).`]])}
@@ -132,8 +137,8 @@ const PHAN = {
   ky: () => `<div class="tl-ky"><div class="tl-ky-anh" role="img" aria-label="Kỵ Sĩ Rồng"></div><div>
     <h3>Kỵ Sĩ Rồng: tướng bậc 7</h3>
     <p class="mo">Lấy ý tưởng từ bộ thiết kế <b>Hóa thân</b> của thầy: giáp ngọc lục, mũ hở mặt có kính chữ nhật, găng pít-tông, cưỡi <b>Long Xa</b>, chiếc xe rồng hai bánh chạy bằng khí nén với xi-lanh chữ V bằng thủy tinh, nhìn thấy pít-tông chạy bên trong.</p>
-    ${bang(['', ''], [['Giá', '🪙 7 (bậc 7, cao nhất)'], ['Số lượng', 'chỉ có 1 bản, không ghép sao'], ['Xuất hiện', `từ cấp ${capKy}: ${Math.round(TI_LE_7[capKy] * 100)}% mỗi ô, cấp ${CAP_MAX}: ${Math.round(TI_LE_7[CAP_MAX] * 100)}%`], ['Sức mạnh', `x${hs(BAC_NHAN[7])} so với quân bậc 1, có tầm đánh xa, máu rất dày`], ['Mana', `đầy ở ${MANA.max.ky}, nhận mana như mọi quân`], ['Kỹ năng', e(kyNang('rong', 'ky').ten + ': ' + kyNang('rong', 'ky').mo)], ['Trang bị', `mang đủ ${O_TB} món như mọi quân`]], 'tl-doc')}
-    <p class="mo">Kỵ Sĩ ra trận thì Nộ của cả đội đầy nhanh hơn, giúp bạn sớm tung được tất sát và Hóa thân. Nếu bị hạ trong trận thì mất hẳn như mọi quân khác, hãy lắp trang bị chắc chắn và đặt phía sau hàng Đỡ đòn.</p></div></div>`,
+    ${bang(['', ''], [['Giá', '🪙 7 (bậc 7, cao nhất)'], ['Số lượng', 'chỉ có 1 bản, không ghép sao'], ['Xuất hiện', `từ cấp ${capKy}: ${Math.round(TI_LE_7[capKy] * 100)}% mỗi ô, cấp ${CAP_MAX}: ${Math.round(TI_LE_7[CAP_MAX] * 100)}%`], ['Sức mạnh', `x${hs(BAC_NHAN[7])} so với quân bậc 1, có tầm đánh xa, máu rất dày`], ['Mana', `đầy ở ${MANA.max.ky}, nhận mana như mọi quân`], ['Kỹ năng', e(kyNang('rong', 'ky').ten + ': ' + kyNang('rong', 'ky').mo)], ['Nâng cấp kỹ năng', 'như mọi kỹ năng, có cấp Pro và Tối thượng (giá nhân hệ số bậc 7)']], 'tl-doc')}
+    <p class="mo">Kỵ Sĩ ra trận thì Nộ của cả đội đầy nhanh hơn, giúp bạn sớm tung được tất sát và Hóa thân. Nếu bị hạ trong trận thì mất hẳn như mọi quân khác, hãy đặt phía sau hàng Đỡ đòn.</p></div></div>`,
 };
 
 export function theLeHtml(tab = 'cach') {
