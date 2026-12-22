@@ -1,9 +1,11 @@
 // Màn "Thể lệ": giải thích đầy đủ dàn quân, cấp và roll, nâng cấp kỹ năng, tiền, mana và kỹ năng, cộng hưởng Tộc hệ.
 // Mọi con số đều đọc thẳng từ luat.js nên không bao giờ lệch với luật thật đang chạy.
+import { GOI_DE, THUONG_CHANG, DIEM_BAC, TEN_BAC } from './luat.js';
 import { TOC, TOC_THEO, LOAI, TEN_KY, SAO, KY, O_CHO, GIA_ROLL, O_CUA, CAP_MIN, CAP_MAX, XP_MUA, GIA_XP, XP_VONG, XP_CAN, TI_LE, TI_LE_7, BAC_NHAN, BAC_POOL, MAU_BAC, QUAN_THEO_BAC, MANA, KHUON, HUONG_TOC, TEN_KN, CONG_HUONG, kyNang, moSt, KN_MAX, KN_TEN, KN_HS, KN_MANA, KN_GIA, SAO_KN, HUONG_PRO, TEN_PRO, PRO_TU, TOI_TU, THUONG, NO_TOI_DA, NO_HAT, NO_PHAO, THOI_TRAN, THOI_TRUM, e } from './luat.js';
 import { huyHieu, bieuVai } from './bieu-tuong.js';
+import { tuongHtml, ganTuong } from './tuong.js';
 
-const TAB = [['cach', 'Cách chơi'], ['doi', 'Đội hình'], ['cap', 'Cấp và Roll'], ['kn', 'Nâng kỹ năng'], ['vang', 'Tiền'], ['mana', 'Mana và kỹ năng'], ['cong', 'Cộng hưởng Tộc hệ'], ['phep', 'Phép và Nộ'], ['ky', 'Kỵ Sĩ Rồng']];
+const TAB = [['cach', 'Cách chơi'], ['tuong', 'Tướng'], ['doi', 'Đội hình'], ['cap', 'Cấp và Roll'], ['kn', 'Nâng kỹ năng'], ['vang', 'Tiền'], ['mana', 'Mana và kỹ năng'], ['cong', 'Cộng hưởng Tộc hệ'], ['phep', 'Phép và Nộ'], ['ky', 'Kỵ Sĩ Rồng']];
 const bang = (dau, hang, lop = '') => `<div class="tl-cuon"><table class="bang tl-bang ${lop}"><tr>${dau.map(d => `<th>${d}</th>`).join('')}</tr>${hang.map(h => `<tr>${h.map(o => `<td>${o}</td>`).join('')}</tr>`).join('')}</table></div>`;
 const bacH = b => `<b class="bac-chip" style="--g:${MAU_BAC[b]}">${b}</b>`;
 const tenQuan = q => `${TOC_THEO[q.toc].ten} ${LOAI[q.loai].ten}`;
@@ -16,8 +18,8 @@ const hs = x => String(x).replace('.', ',');
 
 const PHAN = {
   cach: () => `<h3>Một lượt chơi</h3>
-    <ol class="tl-buoc"><li><b>Cày đề</b> để có vàng, phép bổ trợ và năng lượng Hóa thân. Câu càng khó, vàng càng nhiều.</li>
-      <li><b>Chuẩn bị đội</b>: mua quân ở cửa hàng, mua kinh nghiệm để lên cấp (cấp quyết định được ra trận bao nhiêu quân), nâng cấp kỹ năng, xếp quân sao cho đủ <b>cộng hưởng Tộc hệ</b>, chọn phép mang vào trận.</li>
+    <ol class="tl-buoc"><li><b>Cày đề</b> để có vàng, phép bổ trợ và năng lượng Hóa thân. Câu càng khó, vàng càng nhiều. Chọn gói theo sức và dừng lúc nào cũng được (xem tab <b>Tiền</b>).</li>
+      <li><b>Chuẩn bị đội</b>: mua quân ở cửa hàng, mua kinh nghiệm để lên cấp (cấp quyết định được ra trận bao nhiêu quân), nâng cấp kỹ năng, xếp quân sao cho đủ <b>cộng hưởng Tộc hệ</b>, chọn phép mang vào trận. Muốn biết tướng nào mạnh, có kỹ năng gì thì xem tab <b>Tướng</b>.</li>
       <li><b>Ra trận</b>: 4 vòng quái rồi Trùm. Trong trận không có câu hỏi: quân tự di chuyển, tự đánh, <b>tự tung kỹ năng khi đầy mana</b>. Bạn tung phép, tất sát và các kỹ năng Nộ.</li>
       <li><b>Thắng vòng</b> được vàng và kinh nghiệm. Vàng dùng để mua quân, mua kinh nghiệm hoặc <b>nâng cấp kỹ năng</b> (mở kỹ năng Pro).</li>
       <li>Hạ Trùm thì sang thế kỷ kế tiếp, quái và Trùm mạnh hơn, quân còn sống giữ nguyên sao và Chiến tích, cấp kỹ năng cũng giữ nguyên.</li></ol>
@@ -26,9 +28,12 @@ const PHAN = {
       <li>Mỗi quân có thanh máu (xanh lá) và <b>thanh mana (xanh dương)</b> ngay dưới đó. Thanh mana đầy thì quân tung kỹ năng của mình (xem tab <b>Mana và kỹ năng</b>).</li>
       <li>Khi vào trận sẽ hiện thông báo các <b>cộng hưởng Tộc hệ</b> đang có (xem tab <b>Cộng hưởng Tộc hệ</b>).</li>
       <li>Bạn tung <b>phép bổ trợ</b> (phím 1 2 3) và các kỹ năng <b>Nộ</b> (Q, W, R, E) (xem tab <b>Phép và Nộ</b>).</li>
+      <li>Bấm <b>x2, x3, x4</b> ở góc trên bên phải để trận chạy nhanh gấp 2, 3, 4 lần, bấm <b>x1</b> để về bình thường. Tốc độ chỉ làm trận trôi nhanh hơn, không làm quân mạnh hay yếu đi.</li>
       <li>Mỗi vòng giới hạn ${THOI_TRAN} giây (Trùm ${THOI_TRUM} giây). Hết giờ thì bên nào còn nhiều máu hơn (tính theo tỉ lệ) là bên thắng.</li></ul>
     <p class="mo">Quái và Trùm mạnh dần theo <b>thế kỷ</b>, theo <b>vòng</b> và theo <b>cấp</b> của bạn, nên lên cấp và ghép sao đều cần thiết để theo kịp.</p>
     <p class="mo">Quân bị hạ trong trận mất hẳn (cấp kỹ năng thì vẫn giữ, mua lại quân đó là dùng tiếp). Quân ở hàng chờ không ra trận nên không bao giờ mất.</p>`,
+
+  tuong: tuongHtml,
 
   doi: () => `<h3>Bậc của quân</h3>
     <p class="mo">Mỗi quân có một <b>bậc</b> (1, 2, 3, 4, 5, và bậc 7 đặc biệt). <b>Bậc chính là giá mua bằng vàng.</b> Bậc càng cao quân càng mạnh nhưng càng hiếm và đắt. Màu khung thẻ cho biết bậc.</p>
@@ -38,7 +43,7 @@ const PHAN = {
     ${bang(['Vai', 'Vị trí', 'Đặc điểm', 'Mana đầy'], ['do', 'binh', 'tan', 'ho', 'ky'].map(v => [vaiChip(v), { do: 'hàng đầu', binh: 'hàng giữa', tan: 'sau hàng giữa, đánh xa', ho: 'sau cùng', ky: 'hàng giữa, đánh xa' }[v], e(LOAI[v].ghi), MANA.max[v]]))}
     <h3>Sao: ghép quân</h3>
     <p class="mo">3 quân giống hệt (cùng Tộc, cùng vai, cùng sao) tự ghép thành 1 quân sao cao hơn: 2 sao mạnh x${hs(SAO[1])}, 3 sao mạnh x${hs(SAO[2])}. Sao ghép và bậc là hai thứ khác nhau: bậc là độ hiếm của quân, sao là số lần ghép.</p>
-    <p class="mo">Quân bán lại được hoàn đủ vàng: <b>bậc x 3 mũ (sao − 1)</b>. Ví dụ quân bậc 3 đã ghép 2 sao bán được 9 vàng. Kho chung có số bản giới hạn, quân bạn đang giữ (kể cả đã ghép sao) được trừ khỏi kho nên cửa hàng ít ra quân đó dần.</p>
+    <p class="mo">Có 3 cách bán: kéo quân xuống cửa hàng, bấm quân rồi bấm <b>Bán</b>, hoặc bấm phím <b>E</b>. Trên điện thoại, giữ tay vào quân một chút rồi kéo. Quân bán lại được hoàn đủ vàng: <b>bậc x 3 mũ (sao − 1)</b>. Ví dụ quân bậc 3 đã ghép 2 sao bán được 9 vàng. Kho chung có số bản giới hạn, quân bạn đang giữ (kể cả đã ghép sao) được trừ khỏi kho nên cửa hàng ít ra quân đó dần.</p>
     <h3>Số quân ra trận</h3>
     <p class="mo">Số ô ra trận bằng <b>cấp</b> của bạn (từ ${CAP_MIN} đến ${CAP_MAX} quân), giống số quân tối đa trên bàn cờ của Đấu Trường Chân Lý. Hàng chờ chứa ${O_CHO} quân, quân ở đó không ra trận và không bị mất. Đổi chỗ quân bằng cách bấm quân rồi bấm ô muốn đặt.</p>
     <h3>Chỉ số theo thế kỷ và Chiến tích</h3>
@@ -83,7 +88,13 @@ const PHAN = {
     <p class="mo">Cộng hưởng Tộc hệ (tab <b>Cộng hưởng Tộc hệ</b>) tác động trực tiếp lên kỹ năng: Trạng Thái và Nội Năng làm kỹ năng mạnh thêm, Vận Tốc làm mana đầy nhanh, Hạt Hỗn Loạn cho sẵn mana lúc vào trận. Phép bổ trợ cùng Tộc cũng mạnh gấp 1,5 lần khi Tộc đó cộng hưởng. Cấp kỹ năng, sao và cộng hưởng <b>cộng dồn</b> với nhau: đội có Tộc cộng hưởng, quân 3 sao, kỹ năng Tối thượng là mạnh nhất.</p>`;
   },
 
-  vang: () => `<h3>Vàng đến từ đâu</h3>
+  vang: () => `<h3>Cày đề: chọn gói theo sức, dừng lúc nào cũng được</h3>
+    ${bang(['Gói', 'Độ khó', 'Các chặng', 'Đúng hết, toàn câu mới'], GOI_DE.map(g => { const nen = g.chang.reduce((a, [b, n]) => a + DIEM_BAC[b - 1] * n, 0); return [`<b>${g.ten}</b>`, g.muc, g.chang.map(([b, n]) => `${n} ${TEN_BAC[b - 1]}`).join(', '), `${nen} + thưởng ${Math.round(THUONG_CHANG[g.chang.length] * 100)}% = ${Math.round(nen * (1 + THUONG_CHANG[g.chang.length]))} vàng`]; }))}
+    <p class="mo">Mỗi chặng là một mức khó. Hết chặng, game cho xem đang có bao nhiêu vàng để bạn chọn đi tiếp hay dừng. Giữa chặng cũng dừng được bằng nút <b>Dừng, nhận vàng</b>.</p>
+    <p class="mo">Khi dừng, vàng tính trên <b>tổng số câu đã làm</b>: cộng vàng từng câu, rồi thêm thưởng theo số chặng đã xong: 1 chặng +${Math.round(THUONG_CHANG[1] * 100)}%, 2 chặng +${Math.round(THUONG_CHANG[2] * 100)}%, 3 chặng +${Math.round(THUONG_CHANG[3] * 100)}%, 4 chặng +${Math.round(THUONG_CHANG[4] * 100)}%. Câu đang mở mà chưa trả lời thì không tính và không bị coi là sai. Đi tiếp rồi làm sai cũng không mất vàng đã có.</p>
+    <p class="mo">Ví dụ gói Vừa sức: làm đúng 4 câu Nhận biết (4 vàng) và 3 câu Thông hiểu (6 vàng) rồi dừng. Mới xong 1 chặng nên nhận 10 + 5% = 10,5 vàng. Nếu làm nốt 3 câu Thông hiểu và đúng cả, xong 2 chặng, nhận 16 + 10% = 17,6 vàng.</p>
+    <p class="mo">Nhãn <b>Hợp với bạn</b> dựa vào tỉ lệ đúng của bạn: vững một mức (từ 5 lượt làm, đúng từ 65%) thì game gợi ý gói khó hơn. Gói nào cũng mở, không bị khóa.</p>
+    <h3>Vàng đến từ đâu</h3>
     ${bang(['Nguồn', 'Bao nhiêu'], [['Cày đề', 'Câu đúng: Nhận biết 1, Thông hiểu 2, Vận dụng 4, Vận dụng cao 7 vàng. Nhanh hơn chuẩn +20%. Câu đã đúng rồi chỉ được 50% (đã thạo 30%).'], ['Thắng vòng thường', `${THUONG.co(1, 1)} vàng ở vòng 1, +2 mỗi vòng, +2 mỗi thế kỷ`], ['Hạ Trùm', `thưởng vòng + ${THUONG.trum(1)} vàng ở thế kỷ I, thêm 10 mỗi thế kỷ sau`], ['Thắng liên tiếp', '2 trận +1, 4 trận +2, 6 trận trở lên +3 vàng'], ['Lãi', `mỗi 10 vàng đang giữ khi kết thúc vòng được +1 vàng, tối đa +${THUONG.lai(1e9)}. Tiết kiệm có lợi`], ['Thua vòng', `vẫn nhận ${THUONG.thua} vàng, và vẫn được ${XP_VONG} XP`], ['Rút quân', 'không nhận vàng và XP']])}
     ${bang(['Thế kỷ', 'Vòng 1', 'Vòng 2', 'Vòng 3', 'Vòng 4', 'Trùm (gồm thưởng hạ Trùm)'], TEN_KY.map((t, i) => [t, ...[1, 2, 3, 4].map(v => THUONG.co(v, i + 1)), THUONG.co(5, i + 1) + THUONG.trum(i + 1)]))}
     <p class="mo">Chưa tính thưởng liên tiếp và lãi. Người mới có sẵn 14 vàng.</p>
@@ -109,7 +120,7 @@ const PHAN = {
     <h4>Tấn công</h4>${bang(['Tộc', 'Kỹ năng', 'Tác dụng'], hang('tan'), 'tl-nho')}
     <h4>Đỡ đòn</h4>${bang(['Tộc', 'Kỹ năng', 'Tác dụng'], hang('do'), 'tl-nho')}
     <h4>Hỗ trợ</h4>${bang(['Tộc', 'Kỹ năng', 'Tác dụng'], hang('ho'), 'tl-nho')}
-    <p class="mo">Bấm vào một quân ở màn Chuẩn bị sẽ thấy tên và tác dụng kỹ năng của quân đó.</p>`;
+    <p class="mo">Tab <b>Tướng</b> cho xem kỹ năng từng quân ở mọi cấp, mọi sao, kèm số sát thương thật và nút xem trên sân tập 3D.</p>`;
   },
 
   cong: () => `<h3>Cộng hưởng Tộc hệ</h3>
@@ -142,6 +153,6 @@ const PHAN = {
 };
 
 export function theLeHtml(tab = 'cach') {
-  return `<main class="hop rong tl-trang"><h2>Thể lệ</h2><div class="tl-tab" role="tablist">${TAB.map(([k, t]) => `<button role="tab" class="nho ${k === tab ? 'chinh' : ''}" data-tl="${k}" aria-selected="${k === tab}">${t}</button>`).join('')}</div><div class="tl-nd" id="tl-nd">${(PHAN[tab] || PHAN.cach)()}</div></main>`;
+  return `<main class="hop rong tl-trang ${tab === 'tuong' ? 'tl-tuong' : ''}"><h2>Thể lệ</h2><div class="tl-tab" role="tablist">${TAB.map(([k, t]) => `<button role="tab" class="nho ${k === tab ? 'chinh' : ''}" data-tl="${k}" aria-selected="${k === tab}">${t}</button>`).join('')}</div><div class="tl-nd" id="tl-nd">${(PHAN[tab] || PHAN.cach)()}</div></main>`;
 }
-export function ganTheLe(goc, mo) { goc.querySelectorAll('[data-tl]').forEach(b => b.onclick = () => mo(b.dataset.tl)); }
+export function ganTheLe(goc, mo, moSan) { goc.querySelectorAll('[data-tl]').forEach(b => b.onclick = () => mo(b.dataset.tl)); if (goc.querySelector('.tg')) ganTuong(goc, { moSan }); }

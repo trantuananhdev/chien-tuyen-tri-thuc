@@ -67,7 +67,8 @@ function dichSan() {   // đưa tâm cảnh vào giữa khung sân tập (setVie
   quay.setViewOffset(W, H, W / 2 - (r.left + r.width / 2), H / 2 - (r.top + r.height / 2), W, H); lech = true; T.asp = r.width / H;
 }
 let nghiVe = false; export const tamDungVe = b => { nghiVe = b; };   // khi chiếu phim Hóa thân: ngừng vẽ cảnh trận để phim chạy mượt
-export function roiCanh() { for (const h of HQ.values()) huy(h.ngoai); HQ.clear(); for (const o of [...VONG, ...DAN]) huy(o.m); VONG.length = DAN.length = 0; FXL.splice(0).forEach(f => fxXoa(f.o)); HAT.ds.length = 0; SO.length = 0; if (hinhSan.length) { hinhSan.forEach(h => huy(h.ngoai)); hinhSan.length = 0; } T = null; che = 'nghi'; ctx?.clearRect(0, 0, lop.width, lop.height); }
+let lanDung = 0;   // mỗi lần đổi đội hoặc rời cảnh thì tăng: bản đang tải dở của lần cũ bị bỏ
+export function roiCanh() { lanDung++; for (const h of HQ.values()) huy(h.ngoai); HQ.clear(); for (const o of [...VONG, ...DAN]) huy(o.m); VONG.length = DAN.length = 0; FXL.splice(0).forEach(f => fxXoa(f.o)); HAT.ds.length = 0; SO.length = 0; if (hinhSan.length) { hinhSan.forEach(h => huy(h.ngoai)); hinhSan.length = 0; } T = null; che = 'nghi'; ctx?.clearRect(0, 0, lop.width, lop.height); }
 // ----- hiệu ứng kỹ năng: mô hình 3 lớp dựng bằng Blender (model/fx_<tộc>.glb: nút co = cơ bản, pro = từ cấp 3, toi = cấp 4), cộng sáng và nở ra theo thời gian -----
 const FXG = {}, FXL = [], gltf = new GLTFLoader(), DAI_FX = { rong: 6, tocdo: 3 };   // mẫu đã nạp; hiệu ứng đang sống; chiều dài gốc của mô hình có hướng
 export function napFx(toc) { if (FXG[toc] !== undefined) return FXG[toc]; FXG[toc] = null; return gltf.loadAsync('model/fx_' + toc + '.glb').then(g => (FXG[toc] = g.scene), () => (FXG[toc] = false)); }
@@ -124,9 +125,12 @@ async function hinhMoi(u) { cho.add(u); const h = await hinhQuan(u); if (T) HQ.s
 
 // ----- sàn diễn: đội đứng nghỉ -----
 export async function dungDoi(ds) {          // ds: [{toc, loai, sao}]
-  roiCanh(); che = 'nghi'; dongHo = 0; cam = { x: 0, y: 2.6, z: 11, nhin: V(0, -.55, 0) };
-  const kq = await Promise.all(ds.map((d, i) => hinhQuan({ ...d, phe: 0, x: 0, z: 0 }).then(h => { h.sx = (i - (ds.length - 1) / 2) * 1.55; h.ngoai.position.set(h.sx, 0, 0); h.ngoai.rotation.y = 0; return h; })));
-  hinhSan.push(...kq); if (che !== 'nghi') hinhSan.forEach(h => huy(h.ngoai));
+  if (T || che !== 'nghi') { roiCanh(); dongHo = 0; } const lan = ++lanDung; cam = { x: cam?.x || 0, y: 2.6, z: 11, nhin: V(0, -.55, 0) };
+  // quân đã đứng sẵn thì giữ lại, chỉ dựng quân mới và bỏ quân thừa: mua bán không làm cả đội biến mất rồi hiện lại
+  const khoa = d => d.toc + d.loai + (d.sao || 1), san = [...hinhSan], dung = ds.map(d => { const k = san.findIndex(h => khoa(h.u) === khoa(d)); return k >= 0 ? san.splice(k, 1)[0] : null; });
+  const kq = await Promise.all(ds.map((d, i) => dung[i] || hinhQuan({ ...d, phe: 0, x: 0, z: 0 }).then(h => { h.ngoai.visible = false; h.ngoai.rotation.y = 0; h.moi = true; return h; })));
+  if (lan !== lanDung || che !== 'nghi') { kq.forEach((h, i) => { if (!dung[i]) huy(h.ngoai); }); return; }
+  san.forEach(h => huy(h.ngoai)); hinhSan.length = 0; kq.forEach((h, i) => { h.sx = (i - (ds.length - 1) / 2) * 1.55; if (h.moi) { h.moi = false; h.ngoai.position.set(h.sx, 0, 0); h.ngoai.visible = true; } hinhSan.push(h); });
 }
 export function datCam(c) { Object.assign(cam, c); }
 // hiệu ứng nâng sao ở sàn diễn: vòng sáng, cột sáng, mưa tia, quân phình ra rồi co lại
@@ -151,7 +155,7 @@ function vong(now) {
 import { U } from '../../hoa-than/nguon/san-khau.js'; const U_gio = d => { U.gio.value += d; };
 
 function capNhatNghi(dt) {
-  for (const h of hinhSan) { h.khung && ap(h.khung, h.trong, 'nghi', (dongHo + h.tho) % DAI.nghi); h.ky?.cap('nghi', 0, dongHo + h.tho); h.ngoai.rotation.y = Math.sin(dongHo * .5 + h.tho) * .35; if (h.pop > 0) { h.pop = Math.max(0, h.pop - dt * 1.1); const s0 = h.u.sao >= 3 ? 1.18 : h.u.sao >= 2 ? 1.09 : 1; h.ngoai.scale.setScalar(s0 * (1 + Math.sin(h.pop * Math.PI) * .38)); } }
+  for (const h of hinhSan) { h.ngoai.position.x += (h.sx - h.ngoai.position.x) * Math.min(1, dt * 9); h.khung && ap(h.khung, h.trong, 'nghi', (dongHo + h.tho) % DAI.nghi); h.ky?.cap('nghi', 0, dongHo + h.tho); h.ngoai.rotation.y = Math.sin(dongHo * .5 + h.tho) * .35; if (h.pop > 0) { h.pop = Math.max(0, h.pop - dt * 1.1); const s0 = h.u.sao >= 3 ? 1.18 : h.u.sao >= 2 ? 1.09 : 1; h.ngoai.scale.setScalar(s0 * (1 + Math.sin(h.pop * Math.PI) * .38)); } }
   cam.x = Math.sin(dongHo * .2) * .8;
 }
 function capNhatTran(dt) {

@@ -234,6 +234,7 @@ Màn hình nhìn ngang, căn cứ mình bên trái, địch bên phải. Hai đ�
 **Qua ải = hạ Trùm.** Qua ải thì cắm cờ và **tiến hóa**: quân đổi hình dáng và tăng chỉ số, thêm ô ra trận, giữ nguyên sao, vàng, phép và Chiến tích của quân còn sống.
 
 ## 8. Cày đề
+> Lưu ý: cách chia gói ở mục này đã được thay ở bản 1.12, xem mục 23.
 
 Ra cày đề được bất cứ lúc nào, đặc biệt sau khi thua. Game gợi ý gói theo cái bạn đang thiếu:
 
@@ -612,3 +613,29 @@ Giá thật = giá gốc x (0,8 + 0,2 x bậc quân). Cấp 3 đổi tên kỹ n
 **Hiệu ứng hình ảnh.** 9 mô hình dựng bằng Blender (`tro-choi/tao-hinh/fx.py`, xuất `public/model/fx_*.glb`), mỗi cái 3 lớp: cơ bản, Pro (từ cấp 3) và Tối thượng (cấp 4). Mã game tô màu theo Tộc và cộng sáng.
 
 **Cân bằng.** Công cụ `node tinh-chinh.mjs` mô phỏng đội tiêu biểu nâng kỹ năng theo tiến độ: vòng thường gần như luôn thắng, Trùm khoảng một nửa đến hai phần ba nếu chỉ tự đánh.
+
+## 23. Bản 1.12: cày đề theo gói có độ khó, dừng lúc nào cũng được
+
+**Năm gói theo độ khó, thêm Ôn câu sai.** Mỗi gói chia thành các chặng, mỗi chặng đúng một mức khó, đi từ dễ đến khó.
+
+| Gói | Độ khó | Các chặng | Đúng hết, toàn câu mới |
+|---|---|---|---|
+| Nhẹ nhàng | Dễ | 6 Nhận biết, 4 Thông hiểu | 14 + 10% = 15 vàng |
+| Vừa sức | Vừa | 4 Nhận biết, 6 Thông hiểu, 4 Vận dụng | 32 + 20% = 38 vàng |
+| Nâng cao | Khó | 4 Thông hiểu, 7 Vận dụng, 3 Vận dụng cao | 57 + 20% = 68 vàng |
+| Thử thách | Rất khó | 5 Vận dụng, 7 Vận dụng cao | 69 + 10% = 76 vàng |
+| Leo tháp | Khó dần | 5 câu mỗi mức, đủ bốn mức | 70 + 30% = 91 vàng |
+
+**Dừng giữa chừng.** Nút "Dừng, nhận 🪙 N" luôn bấm được, kể cả ngay sau khi trả lời. Hết mỗi chặng có màn nghỉ cho xem số vàng đang có và chặng sau có gì, rồi chọn đi tiếp hay dừng.
+
+**Vàng khi dừng** tính trên tổng số câu đã làm: cộng vàng từng câu, rồi thưởng theo số chặng đã xong (1, 2, 3, 4 chặng: +5%, +10%, +20%, +30%). Dừng giữa chặng vẫn giữ thưởng của các chặng trước. Câu đang mở chưa trả lời không tính. Đi tiếp mà sai không mất vàng đã có.
+
+**Gợi ý gói.** Nhãn "Hợp với bạn" đặt vào gói ứng với mức cao nhất đã vững liên tục từ dễ lên (từ 5 lượt làm, đúng từ 65%), tính riêng theo chủ đề đang chọn. Không khóa gói nào.
+
+**Bố cục màn Chuẩn bị đội.** Đội ra trận và hàng chờ ở trên, cửa hàng ghim cố định ở đáy, thanh thông tin quân đang chọn (có nút Bán) nằm giữa. Bán bằng 3 cách: kéo quân xuống cửa hàng, nút Bán, phím E. Kéo quân sang ô khác để đổi chỗ; trên điện thoại giữ tay khoảng 0,2 giây rồi kéo. Giá bán không đổi.
+
+**Mục Tướng trong Thể lệ.** Tab thứ hai của Thể lệ, có đủ 33 tướng (8 Tộc x 4 vai và Kỵ Sĩ Rồng).
+- **So sánh:** xếp theo bậc, Tộc, máu, đánh thường hoặc kỹ năng; lọc theo vai. Mọi tướng được so ở cùng mức gốc (1 sao, kỹ năng cấp 1, thế kỷ I).
+- **Từng tướng:** máu, sát thương mỗi giây, sát thương (hoặc máu hồi) mỗi lần tung, mana; đổi số sao và cấp kỹ năng thì số và mô tả đổi theo, cơ chế mới ở cấp Pro và Tối thượng có nhãn "mới". Nút "Xem trên sân tập 3D" mở đúng tướng, sao và cấp đang xem, có nút quay lại.
+- **Thăng tiến:** từng bước từ mới mua đến mạnh nhất, kèm tổng vàng, máu và sức kỹ năng sau mỗi bước.
+- **Số liệu** do `src/suc-manh.js` đo bằng chính bộ mô phỏng trận (`dungDoi`, `Tran.chieuNang`), không chép lại công thức, nên đổi luật thì mục này tự đổi theo.

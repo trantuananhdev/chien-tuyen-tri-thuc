@@ -13,6 +13,23 @@ export const TOC_THEO = Object.fromEntries(TOC.map(t => [t.id, t])), TOC_THEO_CD
 export const LOAI = { ky: { ten: 'Kỵ Sĩ Rồng', ghi: 'Tướng bậc 7: cưỡi Long Xa, phun Long Áp' }, binh: { ten: 'Lính thường', ghi: 'Đánh gần, rẻ' }, do: { ten: 'Đỡ đòn', ghi: 'Máu dày, đứng hàng đầu' }, tan: { ten: 'Tấn công', ghi: 'Đánh xa, có chiêu riêng' }, ho: { ten: 'Hỗ trợ', ghi: 'Hồi máu cho đồng đội' } };
 export const SAO = [1, 1.8, 3.2], KY = [1, 1.3, 1.65, 2.05], O_CHO = 8, GIA_ROLL = 2, O_CUA = 5, TEN_KY = ['Thế kỷ I', 'Thế kỷ II', 'Thế kỷ III', 'Thế kỷ IV'];
 export const DIEM_BAC = [1, 2, 4, 7], GIAY_BAC = [20, 40, 70, 110], TEN_BAC = ['Nhận biết', 'Thông hiểu', 'Vận dụng', 'Vận dụng cao'];
+// Gói cày đề: mỗi gói khó một kiểu, chia thành các chặng, mỗi chặng đúng một mức khó [mức, số câu]. Dừng được ở bất cứ câu nào.
+export const GOI_DE = [
+  { id: 'de', ten: 'Nhẹ nhàng', kho: 1, muc: 'Dễ', mo: 'Khái niệm và công thức. Hợp lúc mới học.', chang: [[1, 6], [2, 4]] },
+  { id: 'vua', ten: 'Vừa sức', kho: 2, muc: 'Vừa', mo: 'Phần lớn là Thông hiểu, thêm vài câu tính.', chang: [[1, 4], [2, 6], [3, 4]] },
+  { id: 'kho', ten: 'Nâng cao', kho: 3, muc: 'Khó', mo: 'Phần lớn là Vận dụng, có năng lượng Hóa thân.', chang: [[2, 4], [3, 7], [4, 3]] },
+  { id: 'cuc', ten: 'Thử thách', kho: 4, muc: 'Rất khó', mo: 'Chỉ Vận dụng và Vận dụng cao, nhiều năng lượng nhất.', chang: [[3, 5], [4, 7]] },
+  { id: 'leo', ten: 'Leo tháp', kho: 0, muc: 'Khó dần', mo: 'Đủ bốn mức, leo được tới đâu nhận tới đó.', chang: [[1, 5], [2, 5], [3, 5], [4, 5]] },
+];
+export const THUONG_CHANG = [0, .05, .1, .2, .3];   // xong n chặng thì cộng thêm bấy nhiêu phần tổng vàng của mọi câu đã làm
+export function chiaChang(ds) { const o = []; for (const q of ds) { if (o.at(-1)?.bac === q.bac) o.at(-1).n++; else o.push({ bac: q.bac, n: 1 }); } let t = 0; return o.map(c => ({ ...c, tu: t, den: (t += c.n) })); }   // ds đã xếp từ dễ đến khó
+// Vàng của một lượt cày tính trên tổng số câu ĐÃ LÀM: vàng từng câu + thưởng theo số chặng đã xong. Dừng giữa chặng thì giữ nguyên thưởng của các chặng trước.
+export function tinhTui(kq, chang = []) {
+  const t1 = x => Math.round(x * 10) / 10, n = kq.length, nen = t1(kq.reduce((a, k) => a + (k.th?.vang || 0), 0)), xong = chang.filter(c => c.den <= n).length, pt = THUONG_CHANG[Math.min(xong, THUONG_CHANG.length - 1)], thuong = t1(nen * pt);
+  return { n, nen, xong, pt, thuong, tong: t1(nen + thuong) };
+}
+// Gói hợp sức: mức cao nhất mà người chơi đã vững liên tục từ dễ lên (từ 5 lượt làm, đúng từ 65%). tl = { mức: { n, dung } }
+export function goiHop(tl) { let v = 0; while (v < 3 && tl[v + 1]?.n >= 5 && tl[v + 1].dung / tl[v + 1].n >= .65) v++; return GOI_DE[v].id; }
 export const THOI_TRAN = 40, THOI_TRUM = 60, NO_TOI_DA = 100, NO_HAT = 40, NO_PHAO = 70, NANG_TOI_DA = 300, PHEP_CAU = 5;
 export const CO_BAN = { ky: { hp: 900, atk: 52, tam: 4.6, cd: .95, v: 2.4 }, binh: { hp: 230, atk: 16, tam: 1.5, cd: 1.0, v: 2.4 }, do: { hp: 560, atk: 12, tam: 1.6, cd: 1.2, v: 1.9 }, tan: { hp: 230, atk: 38, tam: 6.5, cd: 1.1, v: 2.0 }, ho: { hp: 300, atk: 0, tam: 6, cd: 1.6, v: 1.9 } };
 export const HANG = nl => nl < 900 ? 'Đồng' : nl < 1100 ? 'Bạc' : nl < 1300 ? 'Vàng' : nl < 1500 ? 'Bạch Kim' : 'Kim Cương';

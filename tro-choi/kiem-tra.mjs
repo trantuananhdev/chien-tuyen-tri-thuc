@@ -137,3 +137,26 @@ import { join } from 'node:path';
   let loi = 0; for (const t of tocId) for (const v of vai) { try { const d = dungDoi(doi({ toc: t, loai: v }, { toc: t, loai: 'do' }), 2, {}); d.forEach(x => x.mana = x.manaMax); const X = new Tran({ ta: d, dich: quanDich(2, 2, 1, 4), phep: [], theKy: 2, vong: 2, no: 0, nang: 0 }); for (let i = 0; i < 300 && !X.xong; i++) X.buoc(); if (!isFinite(X.ta[0].hp)) loi++; } catch (er) { loi++; console.error(t, v, er.message); } }
   ok(loi === 0, 'cả 32 kỹ năng chạy được trong trận, không lỗi');
 }
+// ================= cày đề: gói theo độ khó, chặng, dừng giữa chừng =================
+{
+  const L = await import('./src/luat.js'), B = JSON.parse(readFileSync('public/cau-hoi.json', 'utf8')).cauHoi, k = (bac, d = 1) => ({ q: { bac }, d, th: { vang: d * L.DIEM_BAC[bac - 1] } });
+  const kho = g => { const n = g.chang.reduce((a, c) => a + c[1], 0); return g.chang.reduce((a, [b, m]) => a + L.DIEM_BAC[b - 1] * m, 0) / n; }, thang = L.GOI_DE.filter(g => g.kho);
+  ok(thang.length === 4 && thang.every((g, i) => !i || (g.kho > thang[i - 1].kho && kho(g) > kho(thang[i - 1]) * 1.3)), 'bốn gói theo thang độ khó, gói sau khó hơn gói trước rõ rệt');
+  ok(L.GOI_DE.every(g => g.chang.every((c, i) => !i || c[0] > g.chang[i - 1][0])), 'trong mỗi gói các chặng đi từ dễ đến khó, mỗi chặng một mức');
+  ok(L.TOC.every(t => L.GOI_DE.every(g => g.chang.every(([b]) => B.filter(q => q.chuDe === t.cd && q.bac === b).length >= 5))), 'chủ đề nào cũng có từ 5 câu ở mọi mức nên gói nào cũng đủ chặng');
+  const ch = L.chiaChang([1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3].map(bac => ({ bac }))); ok(ch.length === 3 && ch[1].tu === 4 && ch[1].den === 10 && ch[2].den === 14, 'chia chặng đúng ranh giới mức khó');
+  const a = [1, 1, 1, 1, 2, 2, 2].map(b => k(b)), t1 = L.tinhTui(a, ch), t2 = L.tinhTui([...a, k(2), k(2), k(2)], ch); ok(t1.nen === 10 && t1.xong === 1 && t1.tong === 10.5 && t2.xong === 2 && t2.tong === 17.6, 'dừng giữa chặng: vàng mọi câu đã làm + thưởng chặng đã xong (đúng ví dụ trong Thể lệ)');
+  ok(L.tinhTui([], ch).tong === 0 && L.tinhTui(a.slice(0, 2), ch).thuong === 0, 'chưa làm câu nào thì 0 vàng, chưa xong chặng thì chưa có thưởng');
+  ok(L.tinhTui([...a, k(2, 0), k(2, 0), k(2, 0)], ch).tong >= t1.tong, 'đi tiếp mà sai không bao giờ làm mất vàng đã có'); ok(L.tinhTui(a).tong === 10, 'lượt không chia chặng (Mục lục) chỉ tính vàng từng câu');
+  ok(L.goiHop({}) === 'de' && L.goiHop({ 1: { n: 10, dung: 8 } }) === 'vua' && L.goiHop({ 1: { n: 10, dung: 8 }, 2: { n: 10, dung: 7 } }) === 'kho' && L.goiHop({ 1: { n: 10, dung: 3 }, 2: { n: 10, dung: 9 } }) === 'de', 'gợi ý gói theo mức đã vững, phải vững từ dễ lên');
+}
+// ================= Thể lệ, mục Tướng: số hiện ra phải đúng với trận thật =================
+{
+  const L = await import('./src/luat.js'), M = await import('./src/suc-manh.js'), { quanTa } = await import('./src/tran.js'), gan = (a, b) => Math.abs(a - b) < 1e-6 * Math.max(1, Math.abs(b)), g = M.bangGoc();
+  ok(g.length === 33 && new Set(g.map(t => t.toc + t.loai)).size === 33, 'mục Tướng có đủ 33 tướng, không trùng');
+  ok(g.every(t => { const u = quanTa({ toc: t.toc, loai: t.loai, sao: 1, ct: 0 }, 1, {}, {}); return gan(t.hp, u.hpMax) && gan(t.dps, u.atk / u.cdMax) && t.mana === u.manaMax; }), 'máu, sát thương, mana trong mục Tướng khớp quân ra trận');
+  const n = [1, 2, 3].every(sao => [1, 2, 3, 4].every(lv => { const d = M.doTuong({ toc: 'nen', loai: 'tan', sao, lv }), k = L.KHUON.tan; return gan(d.don, d.atk * L.KN_HS[lv] * k.he * (lv === 4 ? 1 + k.dut : 1)); })); ok(n, 'sát thương mỗi lần tung khớp phần trăm ghi trong mô tả kỹ năng, mọi sao và mọi cấp');
+  ok(g.every(t => t.loai === 'ho' ? t.hoi > 0 && !t.don : t.don > 0 && !t.hoi), 'Hỗ trợ đo bằng máu hồi, các vai khác đo bằng sát thương');
+  ok(M.TUONG.every(t => { const d = M.duongTien(t.toc, t.loai); return d.every((b, i) => !i || (b.hp >= d[i - 1].hp - 1e-6 && b.kn >= d[i - 1].kn - 1e-6 && b.vang >= d[i - 1].vang)); }), 'đường thăng tiến của mọi tướng chỉ có tăng, không bước nào làm yếu đi');
+  const d = M.duongTien('nhiet', 'tan'), b = L.bacQuan('nhiet', 'tan'); ok(d.at(-1).vang === 9 * b + [2, 3, 4].reduce((a, lv) => a + L.giaKn('nhiet', 'tan', lv), 0), 'tổng vàng bằng 9 quân cộng ba lần nâng kỹ năng');
+}

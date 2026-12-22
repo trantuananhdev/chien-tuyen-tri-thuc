@@ -9,12 +9,13 @@ import { hieu as amHieu } from './am-thanh.js';
 
 const VAI = ['binh', 'do', 'tan', 'ho'], BAC_CH = ['', 'I', 'II'], phan = x => Math.round(x * 100) + '%', so = x => String(x).replace('.', ',');
 const TOC_DS = [...TOC, TOC_THEO.rong];
-let sel = null, tok = 0;   // sel: { toc, loai, sao, lv (0 = cấp đang có), ch }
+let sel = null, tok = 0, veTruoc = null;   // veTruoc: mở từ mục Tướng của Thể lệ thì có nút quay lại đó
+// sel: { toc, loai, sao, lv (0 = cấp đang có), ch }
 
 const saoMax = (toc, loai) => S.s.doi.filter(u => u.toc === toc && u.loai === loai).reduce((a, u) => Math.max(a, u.sao), 1);
 function chonMoi(f) {
   const co = dsKnCo(), dau = co.find(d => d.tran) || co[0], g = f || (dau ? { toc: dau.toc, loai: dau.loai } : { toc: 'nen', loai: 'tan' });
-  sel = { toc: g.toc, loai: g.loai, sao: g.sao || saoMax(g.toc, g.loai), lv: 0, ch: 0 };
+  sel = { toc: g.toc, loai: g.loai, sao: g.sao || saoMax(g.toc, g.loai), lv: g.lv && g.lv !== capKnNay(g.toc, g.loai) ? g.lv : 0, ch: 0 };
 }
 export const soKnNangDuoc = () => { const s = S.s; return dsKnCo().filter(d => d.lv < KN_MAX && s.vang >= giaKn(d.toc, d.loai, d.lv + 1)).length; };
 
@@ -60,12 +61,12 @@ export const dungDemo = () => { tok++; C.thoatDemo(); };
 
 // ---------- màn ----------
 export function kyNangMan(ctx, focus) {
-  const { man, $, $$, thongBao } = ctx; if (!sel || focus) chonMoi(focus);
+  const { man, $, $$, thongBao } = ctx; if (!sel || focus) chonMoi(focus); veTruoc = focus?.ve || null;
   const ve = () => {
     man('kn', `<main class="kn"><section class="kn-san" id="kn-san" aria-label="Sân tập kỹ năng: quân tung kỹ năng lên bù nhìn"><div class="kn-san-t" id="kn-tieu">${tieuSan()}</div><div class="kn-ctl" id="kn-ctl">${dieuKhien()}</div><span class="kn-gc">Sân tập: bù nhìn đứng yên cho dễ xem. Trong trận thật địch di chuyển.</span></section>
-      <section class="hop kn-than" id="kn-than"><div class="kn-gt"><p class="mo">Mỗi kỹ năng (Tộc × vai) có cấp riêng, dùng chung cho mọi quân cùng loại và <b>giữ nguyên khi quân mất hoặc bị bán</b>. Nâng bằng 🪙. Cấp 3 mở <b>kỹ năng Pro</b>, cấp 4 là <b>Tối thượng</b>. Nâng sao quân thì kỹ năng cũng to và mạnh hơn.</p></div>
+      <section class="hop kn-than" id="kn-than">${veTruoc ? '<button class="nho kn-lui" id="kn-lui">‹ Về mục Tướng</button>' : ''}<div class="kn-gt"><p class="mo">Mỗi kỹ năng (Tộc × vai) có cấp riêng, dùng chung cho mọi quân cùng loại và <b>giữ nguyên khi quân mất hoặc bị bán</b>. Nâng bằng 🪙. Cấp 3 mở <b>kỹ năng Pro</b>, cấp 4 là <b>Tối thượng</b>. Nâng sao quân thì kỹ năng cũng to và mạnh hơn.</p></div>
       <div class="kn-tocs" id="kn-tocs">${tabToc()}</div><div class="kn-ds" id="kn-ds">${theKn()}</div><div id="kn-chitiet">${chiTiet()}</div></section></main>`);
-    gan(); chayDemo();
+    gan(); chayDemo(); if ($('#kn-lui')) $('#kn-lui').onclick = veTruoc;
   };
   const capNhat = (demo = true) => {   // chỉ vẽ lại phần đổi, giữ nguyên chỗ cuộn
     const th = $('#kn-than'), top = th.scrollTop; $('#kn-tieu').innerHTML = tieuSan(); $('#kn-ctl').innerHTML = dieuKhien(); $('#kn-tocs').innerHTML = tabToc(); $('#kn-ds').innerHTML = theKn(); $('#kn-chitiet').innerHTML = chiTiet(); th.scrollTop = top; gan(); if (demo) chayDemo();

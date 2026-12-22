@@ -45,3 +45,16 @@ export async function chayGhep(sk, truoc, goc, hamThe, bung, idHien) {
   chay(nhan, [{ transform: 'translate(-50%,0) scale(.4)', opacity: 0 }, { transform: 'translate(-50%,-14px) scale(1.15)', opacity: 1, offset: .2 }, { transform: 'translate(-50%,-22px) scale(1)', opacity: 1, offset: .7 }, { transform: 'translate(-50%,-52px) scale(1)', opacity: 0 }], { duration: s3 ? 1700 : 1300 });
   await cho(s3 ? 900 : 520);
 }
+
+// ----- mua và bán: chỉ dùng transform và opacity nên không làm trình duyệt vẽ lại bố cục -----
+export function bayMua(anh, goc, el) {   // ảnh quân bay từ ô cửa hàng về ô của nó, tới nơi thì thẻ thật nảy nhẹ
+  if (!el || giam()) return; const R = el.getBoundingClientRect(), g = them('fx-anh', { left: R.left + 'px', top: R.top + 'px', width: R.width + 'px', height: R.height + 'px' }), a = g.appendChild(document.createElement('div')); a.className = 'the-art'; a.setAttribute('style', anh || '');
+  const dx = goc.left + goc.width / 2 - (R.left + R.width / 2), dy = goc.top + goc.height / 2 - (R.top + R.height / 2), T = 300;
+  chay(g, [{ transform: `translate(${dx}px,${dy}px) scale(1.12)`, opacity: .95 }, { transform: 'translate(0,0) scale(1)', opacity: 1 }], { duration: T, easing: 'cubic-bezier(.3,.7,.25,1)' });
+  el.animate([{ opacity: 0 }, { opacity: 0 }], { duration: T - 20 }); el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.07)', offset: .4 }, { transform: 'scale(1)' }], { duration: 220, delay: T - 20, easing: 'ease-out' });
+}
+export function tanBan(anh, r, nut, vang) {   // thẻ thu nhỏ rồi mờ đi, số vàng nhận được bay lên
+  if (giam()) return; const thay = r && r.bottom > 0 && r.top < innerHeight, o = thay ? r : nut;
+  if (thay) { const g = them('fx-anh', { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' }), a = g.appendChild(document.createElement('div')); a.className = 'the-art'; a.setAttribute('style', anh || ''); chay(g, [{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(.55)', opacity: 0 }], { duration: 260, easing: 'ease-in' }); }
+  const v = them('fx-vang', { left: o.left + o.width / 2 + 'px', top: o.top + o.height / 2 + 'px' }, `+${vang} 🪙`); chay(v, [{ transform: 'translate(-50%,-30%) scale(.7)', opacity: 0 }, { transform: 'translate(-50%,-90%) scale(1)', opacity: 1, offset: .25 }, { transform: 'translate(-50%,-150%) scale(1)', opacity: 1, offset: .7 }, { transform: 'translate(-50%,-210%) scale(1)', opacity: 0 }], { duration: 850, easing: 'ease-out' });
+}
