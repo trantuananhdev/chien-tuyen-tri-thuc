@@ -15,7 +15,7 @@ import { khungBxh, ganBxh, hoSoHtml, ganHoSo } from './bxh.js';
 const gd = document.getElementById('gd'), $ = (s, r = gd) => r.querySelector(s), $$ = (s, r = gd) => [...r.querySelectorAll(s)];
 let BANK = [], CD = {}, MUC = [], dongTran = null;
 const fmt = n => Math.round(n * 10) / 10, pc = (a, b) => b ? Math.round(a / b * 100) : 0, gio = s => s >= 60 ? Math.floor(s / 60) + ' phút ' + Math.round(s % 60) + ' giây' : Math.round(s) + ' giây';
-export function thongBao(t, mau = '#fff', ms = 2200) { const d = document.createElement('div'); d.className = 'tb'; d.style.borderColor = mau; d.innerHTML = e(t); document.getElementById('tbao').append(d); setTimeout(() => d.remove(), ms); }
+export function thongBao(t, mau = '#fff', ms = 2200) { const d = document.createElement('div'); d.className = 'tbao-d'; d.style.borderColor = mau; d.innerHTML = e(t); document.getElementById('tbao').append(d); setTimeout(() => d.remove(), ms); }
 const sao = n => '★'.repeat(n) + '☆'.repeat(3 - n);
 const mauToc = id => TOC_THEO[id].mau;
 
