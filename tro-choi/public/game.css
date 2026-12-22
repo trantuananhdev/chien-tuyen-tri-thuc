@@ -251,3 +251,11 @@ body:has(.man.tran) #tbao { top: 64px; bottom: auto; }   /* thông báo ở dư�
 .cong-h .mo { font-size: 12px; }
 .tb-o .go { font-style: normal; font-size: 11px; color: #ff9bb4; margin-left: 4px; }
 .the.chon .the-tb .tb { cursor: pointer; outline: 2px dashed rgba(255, 155, 180, .0); } .the.chon .the-tb .tb:hover { outline-color: #ff9bb4; transform: scale(1.12); }
+
+/* v1.10: lắp, đổi, tháo trang bị thông minh */
+.tb-nhan { position: absolute; left: 50%; bottom: 30px; transform: translateX(-50%); z-index: 4; white-space: nowrap; font-size: 11px; font-weight: 900; padding: 1px 8px; border-radius: 999px; border: 2px solid #14102b; background: #ffd24a; color: #14102b; pointer-events: none; box-shadow: 0 2px 6px rgba(0, 0, 0, .5); }
+.tb-nhan.tot { background: #6ff0a4; } .tb-nhan.ghep { background: #ffd24a; } .tb-nhan.thay { background: #c8a8ff; } .tb-nhan.day { background: #5a5478; color: #e9e4ff; }
+.the.goi-y-quan { box-shadow: 0 0 0 3px #6ff0a4, 0 0 20px rgba(111, 240, 164, .7); }
+.tb-o.goi-y-tb { box-shadow: 0 0 0 2px #6ff0a4, 0 0 12px rgba(111, 240, 164, .6); } .goi-y-nut { border-color: #6ff0a4; color: #6ff0a4; }
+.tb.cam { outline: 3px solid #c8a8ff; box-shadow: 0 0 12px #c8a8ff; } .the-tb .tb[draggable="true"], .tb-o[draggable="true"] { cursor: grab; }
+.kho-nut { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0 4px; } .kho-nut button:disabled { opacity: .45; }

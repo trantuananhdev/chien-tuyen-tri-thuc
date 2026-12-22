@@ -1,5 +1,5 @@
 // Trạng thái người chơi (lưu trên máy), kinh tế, cửa hàng, ghép sao, phép, và liên lạc với máy chủ.
-import { TOC, TOC_THEO, TOC_THEO_CD, LOAI, O_CHO, GIA_ROLL, O_CUA, O_TB, PHEP_CAU, NANG_TOI_DA, CAP_MIN, CAP_MAX, XP_MUA, GIA_XP, XP_VONG, quanNgau, themXp, giaBan, laThanhPham, ghepTb, tbRoi, VONG_CHO } from './luat.js';
+import { HT, TP, TOC, TOC_THEO, TOC_THEO_CD, LOAI, O_CHO, GIA_ROLL, O_CUA, O_TB, PHEP_CAU, NANG_TOI_DA, CAP_MIN, CAP_MAX, XP_MUA, GIA_XP, XP_VONG, quanNgau, themXp, giaBan, laThanhPham, ghepTb, tbRoi, VONG_CHO, diemTb, DIEM_HOP } from './luat.js';
 import { hieu as amHieu } from './am-thanh.js';
 const KHOA = 'cttt-v1', TOKEN = 'cttt-tk', ngau = a => a[Math.floor(Math.random() * a.length)];
 export const S = { s: null };           // S.s = trạng thái hiện tại
@@ -96,6 +96,48 @@ export function lapTb(i, uid) {         // lắp món thứ i trong kho lên qu�
   if (u.tb.length >= O_TB) return { er: `Quân này đã mang đủ ${O_TB} trang bị` }; u.tb.push(id); s.kho.splice(i, 1); return {};
 }
 export function goTb(uid, k) { const s = S.s, u = quan(uid); if (!u || !u.tb?.[k]) return false; s.kho.push(u.tb.splice(k, 1)[0]); return true; }
+// ---- lắp, đổi, tháo thông minh ----
+// danhGiaLap: nếu đặt món id lên quân u thì chuyện gì xảy ra? kieu: 'ghep' (ghép với thành phần đang mang), 'lap' (còn chỗ), 'thay' (đầy, món này hợp hơn nên thay món kém nhất), 'day' (đầy và không có món nào đáng thay)
+export function danhGiaLap(u, id) {
+  const tb = u.tb || [], hop = diemTb(u.loai, id);
+  if (!laThanhPham(id)) { let tot = null; for (const x of tb) if (!laThanhPham(x)) { const moi = ghepTb(x, id), d = diemTb(u.loai, moi) + .5; if (!tot || d > tot.diem) tot = { kieu: 'ghep', moi, bo: x, diem: d, hop }; } if (tot) return tot; }   // ghép với thành phần cho ra thành phẩm hợp vai nhất
+  if (tb.length < O_TB) return { kieu: 'lap', diem: hop - tb.length * .5, hop };   // trừ nhẹ theo số món đang mang để trang bị dàn đều cho các quân
+  let yeu = 0; tb.forEach((x, k) => { if (diemTb(u.loai, x) < diemTb(u.loai, tb[yeu])) yeu = k; });
+  if (hop > diemTb(u.loai, tb[yeu]) + .5) return { kieu: 'thay', bo: tb[yeu], k: yeu, diem: hop - diemTb(u.loai, tb[yeu]), hop };
+  return { kieu: 'day', diem: -Infinity, hop };
+}
+// lapTm: lắp món từ kho ({kho: i}) hoặc từ một quân khác ({quan: uid, k}) lên quân uid. Đầy chỗ mà món này hợp hơn thì thay món kém nhất; món bị thay về đúng chỗ món mới vừa rời (kho hoặc quân kia), tức là đổi chỗ
+export function lapTm(nguon, uid) {
+  const s = S.s, u = quan(uid); if (!u) return { er: 'Không tìm thấy quân' }; u.tb ||= [];
+  const b = nguon.quan != null ? quan(nguon.quan) : null; if (nguon.quan != null && !b) return { er: 'Không tìm thấy quân nguồn' }; if (b === u) return { er: 'Món này đang ở trên quân này rồi' };
+  const id = b ? b.tb?.[nguon.k] : s.kho[nguon.kho]; if (!id) return { er: 'Không tìm thấy trang bị' };
+  const d = danhGiaLap(u, id); if (d.kieu === 'day') return { er: `Quân này đã mang đủ ${O_TB} món và không món nào đáng thay bằng ${donTbTen(id)}. Hãy gỡ bớt trước` };
+  if (b) b.tb.splice(nguon.k, 1); else s.kho.splice(nguon.kho, 1);
+  if (d.kieu === 'ghep') { u.tb.splice(u.tb.indexOf(d.bo), 1, d.moi); return { ghep: d.moi }; }
+  if (d.kieu === 'lap') { u.tb.push(id); return { id }; }
+  const bi = u.tb.splice(d.k, 1, id)[0]; (b ? b.tb : s.kho).push(bi); return { id, thay: bi, ve: b ? b.id : 'kho' };
+}
+const donTbTen = id => (laThanhPham(id) ? HT[id] : TP[id]).ten;
+// goiYQuan: món trong kho hợp nhất với quân u (chỉ khi thật sự hợp vai); trả về chỉ số trong kho hoặc -1
+export function goiYQuan(u) { let tot = -1, dTot = -Infinity; S.s.kho.forEach((id, i) => { const d = danhGiaLap(u, id); if (d.kieu !== 'day' && d.kieu !== 'thay' && d.hop >= DIEM_HOP && d.diem > dTot) { dTot = d.diem; tot = i; } }); return tot; }
+export function goHetDoi() { let n = 0; for (const u of S.s.doi) n += u.tb?.length || 0, traTb(u); return n; }
+// tuLap: dàn các món trong kho lên đội ra trận theo độ hợp vai: món mạnh nhất vào quân hợp nhất, ưu tiên ghép thành phần, dàn đều để một quân không ôm hết
+export function tuLap() {
+  const s = S.s, doi = doiTran(); if (!doi.length) return { er: 'Chưa có quân nào ra trận' }; let lap = 0, ghep = 0, thay = 0;
+  for (let vong = 0; vong < 60 && s.kho.length; vong++) {
+    let tot = null; s.kho.forEach((id, i) => { for (const u of doi) { const d = danhGiaLap(u, id); if (d.kieu === 'day' || d.kieu === 'thay' || d.hop < DIEM_HOP) continue; if (!tot || d.diem > tot.d) tot = { i, uid: u.id, d: d.diem }; } });
+    if (!tot) break; const r = lapTm({ kho: tot.i }, tot.uid); if (r.er) break; r.ghep ? ghep++ : lap++;
+  }
+  return { lap, ghep, con: s.kho.length };
+}
+// hoàn tác: chụp toàn bộ trang bị (kho và từng quân); chỉ khôi phục được nếu tổng số món vẫn khớp (tức đội hình chưa đổi bằng bán, ghép sao hay nhận thêm)
+export const chupTb = () => JSON.stringify({ kho: S.s.kho, q: Object.fromEntries(S.s.doi.map(u => [u.id, u.tb || []])) });
+const tatCaTb = (kho, q) => [...kho, ...Object.values(q).flat()].flatMap(id => id.split('+')).sort().join(',');   // so theo thành phần: ghép hai món thành một thì tổng thành phần vẫn như cũ
+export function khoiPhucTb(snap) {
+  const s = S.s, o = JSON.parse(snap), nay = tatCaTb(s.kho, Object.fromEntries(s.doi.map(u => [u.id, u.tb || []])));
+  if (tatCaTb(o.kho, o.q) !== nay || Object.keys(o.q).some(id => !quan(id))) return false;
+  s.kho = o.kho; for (const u of s.doi) u.tb = o.q[u.id] || []; return true;
+}
 export function ghepKho(i, j) {         // hai thành phần trong kho ghép thành một thành phẩm
   const s = S.s, a = s.kho[i], b = s.kho[j]; if (i === j || !a || !b || laThanhPham(a) || laThanhPham(b)) return { er: 'Chỉ ghép được hai thành phần với nhau' };
   const moi = ghepTb(a, b); s.kho = s.kho.filter((_, x) => x !== i && x !== j); s.kho.push(moi); return { ghep: moi };

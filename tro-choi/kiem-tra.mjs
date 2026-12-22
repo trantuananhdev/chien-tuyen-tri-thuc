@@ -84,6 +84,25 @@ import { join } from 'node:path';
   r = K.lapTb(0, u1.id); ok(r.ghep === 'nhk+pit' && u1.tb.length === 1 && u1.tb[0] === 'nhk+pit', 'lắp thêm thành phần lên quân đang mang một thành phần thì tự ghép thành thành phẩm');
   K.lapTb(0, u1.id); K.lapTb(0, u1.id); K.lapTb(0, u1.id); s.kho.push('pit', 'pit+pit'); ok(u1.tb.length === 3 && K.lapTb(s.kho.length - 1, u1.id).er, 'mỗi quân mang tối đa 3 trang bị');
   ok(K.goTb(u1.id, 0) && u1.tb.length === 2 && s.kho.includes('nhk+pit'), 'tháo trang bị trả về kho'); const n0 = s.kho.length; K.ghepKho(s.kho.indexOf('pit'), s.kho.indexOf('pit') + 99); s.kho = ['pit', 'van']; r = K.ghepKho(0, 1); ok(r.ghep === 'pit+van' && s.kho.length === 1, 'ghép hai thành phần trong kho'); ok(K.ghepKho(0, 0).er, 'không ghép một món với chính nó');
+  // ---- lắp, đổi, tháo thông minh ----
+  { const cu = { doi: s.doi, tran: s.tran, cho: s.cho, kho: s.kho }; const mk = (toc, loai, tb = []) => { const q = K.themQuan(toc, loai); q.tb = [...tb]; s.cho[s.cho.indexOf(q.id)] = null; s.tran[s.tran.indexOf(null)] = q.id; return q; };
+    s.doi = []; s.tran = Array(10).fill(null); s.cho = Array(8).fill(null); const tank = mk('nen', 'do'), pháp = mk('hat', 'tan'), ho = mk('nhiet', 'ho'); s.kho = ['bin', 'van', 'pit', 'nhk', 'acq'];
+    ok(K.danhGiaLap(tank, 'pit').hop === 1 && K.danhGiaLap(pháp, 'pit').hop === 3 && K.danhGiaLap(tank, 'bin+van').diem > K.danhGiaLap(tank, 'bin').diem, 'độ hợp vai: Đỡ đòn hợp Bình khí và Van, Tấn công hợp Pít-tông, thành phẩm hơn thành phần');
+    ok(K.goiYQuan(pháp) >= 0 && ['pit', 'nhk'].includes(s.kho[K.goiYQuan(pháp)]) && ['bin', 'van'].includes(s.kho[K.goiYQuan(tank)]), 'gợi ý món hợp nhất cho từng quân');
+    const snap = K.chupTb(); const r1 = K.tuLap(); const tong = () => [...s.kho, ...s.doi.flatMap(u => u.tb)].flatMap(x => x.split('+')).length;
+    ok(r1.lap + r1.ghep > 0 && tong() === 5 && s.doi.every(u => u.tb.length <= 3), 'tự lắp: có lắp, không mất món nào, không quân nào quá 3 món');
+    ok(tank.tb.some(x => /bin|van/.test(x)) && pháp.tb.some(x => /pit|nhk/.test(x)) && !tank.tb.includes('pit') && !pháp.tb.includes('van'), 'tự lắp đưa món đúng vai cho đúng quân');
+    ok(K.khoiPhucTb(snap) && s.kho.length === 5 && s.doi.every(u => u.tb.length === 0), 'hoàn tác trả lại đúng trạng thái trước khi tự lắp');
+    ok(!K.khoiPhucTb(JSON.stringify({ kho: ['pit'], q: {} })), 'hoàn tác bị từ chối khi tổng số món không khớp');
+    // chuyển thẳng giữa hai quân, đổi chỗ khi đầy
+    tank.tb = ['bin+van', 'van+van', 'bin+bin']; pháp.tb = ['pit']; s.kho = ['nhk+nhk'];
+    r = K.lapTm({ quan: pháp.id, k: 0 }, tank.id); ok(r.er, 'đầy 3 món mà món mới kém hợp hơn thì từ chối, không mất gì'); ok(tank.tb.length === 3 && pháp.tb[0] === 'pit', 'từ chối thì cả hai quân giữ nguyên');
+    tank.tb = ['pit+pit', 'nhk+nhk', 'acq+acq']; pháp.tb = ['bin+van']; r = K.lapTm({ quan: pháp.id, k: 0 }, tank.id); ok(r.thay && r.ve === pháp.id && tank.tb.includes('bin+van') && pháp.tb.length === 1 && pháp.tb[0] !== 'bin+van', 'món hợp hơn thay món kém nhất, món bị thay về quân nguồn (đổi chỗ)');
+    pháp.tb = []; tank.tb = ['bin']; r = K.lapTm({ quan: tank.id, k: 0 }, pháp.id); ok(!r.er && pháp.tb[0] === 'bin' && tank.tb.length === 0, 'chuyển một món từ quân này sang quân kia');
+    pháp.tb = ['pit']; s.kho = ['nhk']; r = K.lapTm({ kho: 0 }, pháp.id); ok(r.ghep === 'nhk+pit' && pháp.tb.length === 1 && s.kho.length === 0, 'lắp thành phần lên quân đang mang thành phần thì tự ghép');
+    tank.tb = ['bin']; pháp.tb = ['van']; r = K.lapTm({ quan: tank.id, k: 0 }, pháp.id); ok(r.ghep === 'bin+van' && tank.tb.length === 0 && pháp.tb[0] === 'bin+van', 'chuyển thành phần sang quân đang mang thành phần cũng ghép');
+    ok(K.lapTm({ quan: tank.id, k: 0 }, tank.id).er && K.lapTm({ kho: 9 }, tank.id).er, 'bắt lỗi: lắp lên chính quân đó, món không tồn tại');
+    tank.tb = ['bin']; pháp.tb = ['pit+pit']; ho.tb = ['acq']; s.kho = ['van']; ok(K.goHetDoi() === 3 && s.kho.length === 4 && s.doi.every(u => !u.tb.length), 'gỡ cả đội đưa toàn bộ trang bị về kho'); Object.assign(s, cu); }
   u1.tb = ['pit+pit']; s.kho = []; K.ghep(); ok(s.doi.filter(x => x.sao === 2).length === 1 && s.doi.length === 1, 'ba quân giống nhau ghép thành 1 quân 2 sao'); const duoc = s.doi[0]; duoc.tb = ['pit+pit']; const ban = K.ban(duoc.id); ok(ban === L.bacQuan('nen', 'tan') * 3 && s.kho.includes('pit+pit'), 'bán quân hoàn vàng đúng và trang bị về kho');
   // vòng đi chợ
   s.vong = 2; s.doi = []; let v = K.taoVongCho(); ok(v && v.ds.length === 3 && new Set(v.ds).size === 3 && v.ds.every(x => !L.laThanhPham(x)), 'vòng đi chợ trước vòng 2: 3 linh kiện khác nhau'); const kho0 = s.kho.length; ok(K.chonVongCho(1) === v.ds[1] && s.kho.length === kho0 + 1 && s.vongCho === null, 'chọn 1 món thì nhận món đó và vòng đi chợ kết thúc');

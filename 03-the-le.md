@@ -579,3 +579,12 @@ Trang bị gỡ ra luôn về kho, không tốn gì: bấm quân để chọn r�
 
 ### 21.5 Cân bằng
 Mana làm quân tung kỹ năng đều hơn nên quái từ vòng thường và Trùm được tăng sức (`DICH.ky`, `DICH.trumKy`) để đội tiêu biểu vẫn thắng vòng thường gần chắc và thắng Trùm khoảng một nửa khi chỉ tự đánh. Đo bằng `node tinh-chinh.mjs`.
+
+### 21.6 Lắp, đổi, tháo trang bị thông minh (bản 1.10)
+Mã nằm trong `src/kho.js` (`danhGiaLap`, `lapTm`, `goiYQuan`, `tuLap`, `goHetDoi`, `chupTb`, `khoiPhucTb`) và `src/main.js`; điểm hợp vai là `diemTb` trong `src/luat.js` (thành phần theo `UA_VAI`, thành phẩm là trung bình hai thành phần cộng 0,8).
+- **Lắp nhanh:** đang chọn một quân thì bấm món trong kho là lắp ngay; hoặc cầm món rồi bấm quân; hoặc kéo thả.
+- **Gợi ý khi cầm một món:** thẻ quân hiện nhãn ★ Hợp nhất, ⚡ Ghép, ⇄ Thay, Đầy. Khi chọn một quân, nút "★ Lắp ..." lắp món hợp nhất trong kho.
+- **Đủ 3 món:** món mới hợp hơn món kém nhất (hơn quá 0,5 điểm) thì thay; món bị thay về chỗ món mới vừa rời (đổi chỗ). Không thì từ chối, không mất gì.
+- **Chuyển giữa hai quân:** cầm biểu tượng trang bị trên thẻ rồi bấm quân khác (hoặc kéo thả). Thành phần chuyển sang quân đang mang thành phần thì tự ghép; nếu có nhiều cách ghép thì chọn cách ra thành phẩm hợp vai nhất.
+- **Tự lắp hợp vai:** dàn cả kho lên đội ra trận (chỉ món có điểm hợp từ 2, theo điểm cao trước, dàn đều, ưu tiên ghép). **Gỡ cả đội** gỡ mọi trang bị về kho.
+- **Hoàn tác:** tối đa 30 bước; chỉ khôi phục được khi tổng số thành phần (kho và các quân) khớp ảnh chụp và các quân còn đủ, nên mua, bán, ghép sao hay nhận thêm trang bị sẽ chặn hoàn tác.

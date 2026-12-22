@@ -149,6 +149,9 @@ export const donTb = id => laThanhPham(id) ? HT[id] : { id, ten: TP[id].ten, st:
 export const ghepTb = (a, b) => [a, b].sort().join('+');
 export const chiSoTb = tb => { const o = { dmg: 0, as: 0, hp: 0, dr: 0, cdc: 0, ls: 0, khien: 0, gai: 0 }; for (const id of tb || []) for (const [k, v] of Object.entries(donTb(id)?.st || {})) o[k] += v; o.dr = Math.min(.6, o.dr); o.cdc = Math.min(.65, o.cdc); o.ls = Math.min(.5, o.ls); return o; };
 export const UA_VAI = { binh: { pit: 3, nhk: 3, bin: 2, van: 1, acq: 1 }, do: { bin: 3, van: 3, acq: 1, pit: 1, nhk: 1 }, ho: { acq: 3, bin: 2, van: 2, nhk: 1, pit: 1 }, tan: { pit: 3, nhk: 3, acq: 2, bin: 1, van: 1 }, ky: { pit: 2, nhk: 2, bin: 2, van: 2, acq: 2 } };
+// điểm "hợp vai" của một trang bị: thành phần lấy theo bảng ưa thích, thành phẩm lấy trung bình hai thành phần cộng thêm vì mạnh hơn
+export const diemTb = (vai, id) => { const u = UA_VAI[vai] || {}; return laThanhPham(id) ? ((u[HT[id].tp[0]] || 1) + (u[HT[id].tp[1]] || 1)) / 2 + .8 : (u[id] || 1); };
+export const DIEM_HOP = 2;   // từ mức này trở lên mới coi là hợp vai (gợi ý, tự lắp)
 const chonCoTrong = (ds, trong) => { let r = Math.random() * ds.reduce((a, x) => a + trong(x), 0); for (const x of ds) { r -= trong(x); if (r < 0) return x; } return ds[0]; };
 export const tpPhuHop = (loai) => chonCoTrong(TP_ID, id => UA_VAI[loai]?.[id] || 1);       // thành phần hợp với vai
 export const htPhuHop = (loai) => chonCoTrong(HT_ID, id => (UA_VAI[loai]?.[HT[id].tp[0]] || 1) * (UA_VAI[loai]?.[HT[id].tp[1]] || 1));

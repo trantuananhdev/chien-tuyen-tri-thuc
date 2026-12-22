@@ -58,14 +58,19 @@ const PHAN = {
     <p class="mo">Mỗi quân mang tối đa <b>${O_TB} trang bị</b>. Có hai loại: <b>thành phần</b> (5 món cơ bản) và <b>thành phẩm</b> (ghép từ 2 thành phần, mạnh hơn hẳn). Trang bị nằm trong <b>kho trang bị</b> ở màn Chuẩn bị.</p>
     ${bang(['Thành phần', 'Tác dụng', 'Hợp với'], TP_ID.map(id => [`<span class="tl-tb">${bieuTb(id)}<b>${TP[id].ten}</b></span>`, e(TP[id].mo), { pit: 'quân Tấn công, Lính', nhk: 'quân Tấn công, Lính', bin: 'quân Đỡ đòn', van: 'quân Đỡ đòn', acq: 'quân Hỗ trợ, quân Tấn công (mana đầy nhanh, kỹ năng tung thường xuyên)' }[id]]))}
     <p class="mo">"Hồi mana nhanh hơn" nghĩa là mọi lượng mana quân nhận được (đánh, bị đánh, hồi máu) nhân thêm theo tỉ lệ đó. Giới hạn cộng dồn: giảm sát thương nhận tối đa 60%, hồi mana nhanh hơn tối đa 65%, hút máu tối đa 50%.</p>
-    <h3>Lắp trang bị</h3>
-    <ol class="tl-buoc"><li>Bấm một món trong <b>kho trang bị</b> (món được chọn sẽ sáng viền).</li><li>Bấm quân muốn lắp. Quân có sẵn đủ ${O_TB} món thì không lắp thêm được.</li></ol>
-    <h3>Gỡ trang bị</h3>
-    <p class="mo">Có ba cách, trang bị gỡ ra luôn trở về kho, không mất:</p>
-    <ul class="tl-buoc"><li>Bấm quân để chọn, rồi bấm một món trong dòng <b>trang bị đang mang</b> (nút có chữ "Gỡ ✕").</li>
-      <li>Hoặc bấm thẳng <b>biểu tượng trang bị</b> trên thẻ quân đang được chọn.</li>
-      <li>Hoặc bấm <b>Gỡ hết trang bị</b> để lấy lại tất cả món của quân đó một lần.</li></ul>
-    <p class="mo">Gỡ ra rồi lắp sang quân khác thoải mái, không tốn vàng. Quân bị hạ, bị bán hoặc bị gộp khi ghép sao thì trang bị cũng tự trở về kho.</p>
+    <h3>Lắp, đổi và gỡ trang bị (cơ chế thông minh)</h3>
+    <p class="mo">Có nhiều đường để làm một việc, chọn đường nào tiện nhất. Mọi thao tác đều <b>không mất món nào</b> và <b>hoàn tác được</b>.</p>
+    ${bang(['Muốn', 'Làm thế nào'], [
+      ['Lắp một món cho một quân', 'Cách nhanh nhất: bấm quân để chọn, rồi bấm món trong kho, món lắp ngay (bấm tiếp món khác để lắp thêm). Hoặc bấm món trong kho (đang cầm), rồi bấm quân. Hoặc kéo món thả lên quân.'],
+      ['Biết quân nào hợp', 'Khi đang cầm một món, thẻ quân hiện nhãn: <b>★ Hợp nhất</b> (hợp vai nhất), <b>⚡ Ghép</b> (ghép được với thành phần quân đang mang), <b>⇄ Thay</b> (đã đủ 3 món, sẽ thay món kém hợp nhất), <b>Đầy</b> (không lắp được). Khi chọn một quân, nút <b>★ Lắp ...</b> lắp luôn món hợp nhất trong kho, món đó cũng có dấu ★ trong kho.'],
+      ['Quân đã đủ 3 món', 'Món mới hợp hơn món kém nhất thì <b>thay luôn</b>, món bị thay về kho (hoặc về quân vừa đưa món mới sang, tức là đổi chỗ). Món mới kém hơn thì game từ chối, không làm gì cả.'],
+      ['Chuyển trang bị từ quân này sang quân khác', 'Bấm quân để chọn, bấm biểu tượng trang bị trên thẻ (món sáng viền tím, đang cầm), rồi bấm quân khác. Hoặc kéo biểu tượng đó thả lên quân khác. Không cần gỡ về kho trước.'],
+      ['Gỡ một món về kho', 'Bấm quân để chọn, bấm món trong dòng "Trang bị đang mang" (có chữ Gỡ ✕). Hoặc đang cầm một món từ quân thì bấm <b>Cất về kho</b>, bấm vào một món trong kho, hoặc kéo thả vào khung kho.'],
+      ['Gỡ hết một quân / cả đội', 'Nút <b>Gỡ hết trang bị</b> (quân đang chọn) hoặc <b>Gỡ cả đội</b> (dưới kho).'],
+      ['Lắp cho cả đội một lần', 'Nút <b>✨ Tự lắp hợp vai</b>: dàn mọi món trong kho lên đội ra trận. Món mạnh vào quân hợp nhất, ưu tiên ghép thành phần thành thành phẩm, dàn đều để không quân nào ôm hết. Món không quân nào hợp thì ở lại kho. Chỉ lắp vào chỗ trống, không gỡ món đang mang.'],
+      ['Làm sai, muốn quay lại', 'Nút <b>↶ Hoàn tác</b> dưới kho: lùi từng bước các thao tác trang bị (lắp, ghép, chuyển, gỡ, tự lắp). Hoàn tác dừng lại nếu đội hình đã đổi (mua, bán, ghép sao) vì lúc đó không còn khớp.']
+    ])}
+    <p class="mo">Món nào hợp vai nào: Lính và Tấn công hợp Pít-tông, Nhiệt kế; Đỡ đòn hợp Bình khí, Van; Hỗ trợ hợp Ắc quy, rồi Bình khí, Van. Thành phẩm hợp khi cả hai thành phần của nó hợp.</p>
     <h3>Ghép trang bị</h3>
     <p class="mo">Bấm một thành phần trong kho: các thành phần ghép được với nó nhấp nháy vàng, và phía dưới hiện sẵn kết quả "A + B = tên thành phẩm". Bấm thành phần kia để ghép. Hoặc lắp thành phần lên quân đang mang sẵn một thành phần: hai món tự ghép thành thành phẩm (chỉ tốn 1 ô). Thành phẩm không ghép thêm được. Thứ tự không quan trọng: A + B và B + A cho cùng một thành phẩm. Hai thành phần giống nhau cũng ghép được (ví dụ Pít-tông + Pít-tông = Búa Hơi).</p>
     ${bang(['Thành phẩm', 'Ghép từ', 'Tác dụng'], Object.values(HT).map(h => [`<span class="tl-tb">${bieuTb(h.id)}<b>${h.ten}</b></span>`, h.tp.map(i => TP[i].ten).join(' + '), e(h.mo)]), 'tl-nho')}
