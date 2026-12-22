@@ -61,6 +61,6 @@ const TB_H = {
 const tbSvg = id => `<svg class="bt" viewBox="0 0 48 48" aria-hidden="true">${TB_H[id](TP[id].mau)}</svg>`;
 export function bieuTb(id) {
   const d = donTb(id); if (!d) return ''; const t = `${d.ten}: ${d.mo}`;
-  if (!laThanhPham(id)) return `<span class="tb" style="--m:${TP[id].mau}" title="${t}">${tbSvg(id)}</span>`;
-  const [a, b] = id.split('+'); return `<span class="tb ht" style="--m:${TP[a].mau};--n:${TP[b].mau}" title="${t}"><i class="tb-a">${tbSvg(a)}</i><i class="tb-b">${tbSvg(b)}</i></span>`;
+  if (!laThanhPham(id)) return `<span class="tb" data-id="${id}" style="--m:${TP[id].mau}" title="${t}">${tbSvg(id)}</span>`;
+  const [a, b] = id.split('+'); return `<span class="tb ht" data-id="${id}" style="--m:${TP[a].mau};--n:${TP[b].mau}" title="${t}"><i class="tb-a">${tbSvg(a)}</i><i class="tb-b">${tbSvg(b)}</i></span>`;
 }

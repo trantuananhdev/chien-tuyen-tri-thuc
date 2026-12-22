@@ -1,7 +1,7 @@
 // Cảnh 3D: sàn diễn cho màn hình chính/chuẩn bị (quân đứng nghỉ) và trận đánh (mô phỏng -> hình ảnh, hiệu ứng, thanh máu).
 import { THREE, V, may, canh, quay, hau, co, denTheo, nang, bauTroi, taiModel, Khung, loa } from '../../hoa-than/nguon/san-khau.js';
 import { CLIP, DAI, ap } from '../../hoa-than/nguon/dong-tac.js';
-import { TOC_THEO } from './luat.js';
+import { TOC_THEO, CONG_HUONG } from './luat.js';
 import { DT, SAN } from './tran.js';
 import { hieu as amHieu, nhac as amNhac, amDai } from './am-thanh.js';
 import { taiKySi } from './ky-si.js';
@@ -67,7 +67,8 @@ function hinhSkTran(sk) {
     else if (s.k === 'chet') { amHieu(s.u?.kieu === 'trum' ? 'cbt_skill_execute' : 'cbt_unit_death'); if (hu) { phun(s.u.x, 1, s.u.z, s.u.phe ? '#c9a0ff' : '#9fd8ff', 22, 4, .8); if (s.u.kieu === 'trum') { rung = 1.4; } } }
     else if (s.k === 'hoi') { if (hu) { phun(s.u.x, .8, s.u.z, '#7dffa8', 6, 1.4, .8); so(s.u.x, hu.cao, s.u.z, '+' + Math.round(s.d), '#8dffb0'); } }
     else if (s.k === 'chua') { amHieu('cbt_heal'); if (HQ.get(s.m)) vong3(s.m.x, s.m.z, '#7dffa8', 1.6, .6); }
-    else if (s.k === 'chieu') { amHieu('cbt_cast_' + s.t); if (hu) { vong3(s.u.x, s.u.z, mt, 2.2, .5); phun(s.u.x, 1.2, s.u.z, mt, 14, 3, .6, 1.8); } }
+    else if (s.k === 'chieu') { amHieu('cbt_cast_' + s.t); if (hu) { vong3(s.u.x, s.u.z, mt, 2.2, .5); vong3(s.u.x, s.u.z, '#ffffff', 1.2, .35); phun(s.u.x, 1.2, s.u.z, mt, 14, 3, .6, 1.8); if (s.ten) so(s.u.x, hu.cao + .9, s.u.z, s.ten, mt, 1.15); } }
+    else if (s.k === 'ch') { let i = 0; for (const [t, c] of Object.entries(s.ch)) if (c.cap) setTimeout(() => cb.thongBao?.('Cộng hưởng ' + CONG_HUONG[t].ten + (c.cap > 1 ? ' II' : ' I'), TOC_THEO[t].mau), 500 + 650 * i++); }
     else if (s.k === 'phep') { amHieu('cbt_spell_' + s.toc); const mauP = TOC_THEO[s.toc].mau; vong3(s.x, 0, mauP, 6, .9); cot(s.x, 0, mauP, .9); phun(s.x, 1, 0, mauP, 50, 6, .9, 2); if (s.cong) vong3(s.x, 0, '#ffffff', 8, 1.1); rung = Math.max(rung, .5); cb.thongBao?.(TOC_THEO[s.toc].phep + (s.cong ? ' (cộng hưởng!)' : ''), mauP); }
     else if (s.k === 'vua') { amHieu('cbt_skill_execute'); const mauP = TOC_THEO[s.toc].mau; for (let i = 0; i < 4; i++) vong3(-6 + i * 4, 0, mauP, 8, .8 + i * .15); phun(0, 1, 0, mauP, 80, 9, 1, 2); rung = Math.max(rung, .7); cb.thongBao?.('Tất sát: đạo quân ' + TOC_THEO[s.toc].ten, mauP); }
     else if (s.k === 'lon') { amDai('cbt_ultimate_drain', { tuChay: true }); vong3(0, 0, '#5ef0e0', 14, 1.3); cot(2, 0, '#5ef0e0', 1.2, 16); phun(0, 1, 0, '#5ef0e0', 120, 10, 1.2, 2.4); rung = 2; for (let i = 0; i < 5; i++) vong3(-4 + i * 5, 0, '#5ef0e0', 10 + i * 3, 1 + i * .25); phun(8, 1, 0, '#bffcf6', 160, 12, 1.6, 2.6); cb.thongBao?.('HÓA THÂN! Long Áp giáng xuống', '#5ef0e0'); }
@@ -151,8 +152,9 @@ function ve2D() {
   const W = lop.width, H = lop.height; ctx.clearRect(0, 0, W, H); if (che !== 'tran' || !T) return; ctx.textAlign = 'center';
   for (const [u, h] of HQ) { if (!u.song) continue; const [x, y, ok] = chieu(u.x, h.cao + .3, u.z, W, H); if (!ok) continue; const w = u.kieu === 'trum' ? 0 : u.kieu === 'quai' ? 38 : 46, r = Math.max(0, u.hp / u.hpMax); if (!w) continue;
     ctx.fillStyle = 'rgba(10,8,30,.75)'; ctx.fillRect(x - w / 2 - 1, y - 1, w + 2, 7); ctx.fillStyle = u.phe ? '#ff6b6b' : r > .35 ? '#5ef09a' : '#ffd24a'; ctx.fillRect(x - w / 2, y, w * r, 5);
+    if (u.manaMax && !u.phe) { const mr = Math.min(1, u.mana / u.manaMax); ctx.fillStyle = 'rgba(10,8,30,.75)'; ctx.fillRect(x - w / 2 - 1, y + 6, w + 2, 5); ctx.fillStyle = mr >= 1 ? (Math.sin(dongHo * 14) > 0 ? '#ffffff' : '#7fd0ff') : '#4a93f5'; ctx.fillRect(x - w / 2, y + 7, w * mr, 3); }
     if (u.khien > 0) { ctx.fillStyle = '#9fe8ff'; ctx.fillRect(x - w / 2, y - 3, w * Math.min(1, u.khien / u.hpMax), 2); }
     if (!u.phe && !u.nho) { ctx.fillStyle = TOC_THEO[u.toc].mau; ctx.fillRect(x - w / 2 - 6, y - 1, 4, 7); if (u.sao > 1) { ctx.fillStyle = '#ffd24a'; ctx.font = '11px sans-serif'; ctx.fillText('★'.repeat(u.sao), x, y - 4); } }
-    if (u.tt?.chay > 0) { ctx.font = '12px sans-serif'; ctx.fillText('🔥', x + w / 2 + 8, y + 6); } if (u.tt?.choang > 0) { ctx.font = '12px sans-serif'; ctx.fillText('💫', x, y - 14); } }
+    if (u.tt?.chay > 0) { ctx.font = '12px sans-serif'; ctx.fillText('🔥', x + w / 2 + 8, y + 6); } if (u.tt?.choang > 0) { ctx.font = '12px sans-serif'; ctx.fillText('💫', x, y - 14); } if (u.tt?.cham > 0) { ctx.font = '12px sans-serif'; ctx.fillText('🐌', x - w / 2 - 8, y + 6); } if (u.tt?.giap > 0) { ctx.font = '12px sans-serif'; ctx.fillText('💔', x + w / 2 + 8, y - 6); } }
   const dt = 1 / 60; for (let i = SO.length - 1; i >= 0; i--) { const s = SO[i]; s.t -= dt; if (s.t <= 0) { SO.splice(i, 1); continue; } s.y += dt * 1.2; const [x, y, ok] = chieu(s.x, s.y, s.z, W, H); if (!ok) continue; ctx.globalAlpha = Math.min(1, s.t * 2.5); ctx.font = `800 ${Math.round(15 * s.to * (1 + (s.t > .75 ? (s.t - .75) * 2 : 0)))}px "Segoe UI",sans-serif`; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(10,8,30,.9)'; ctx.strokeText(s.txt, x, y); ctx.fillStyle = s.mau; ctx.fillText(s.txt, x, y); ctx.globalAlpha = 1; }
 }

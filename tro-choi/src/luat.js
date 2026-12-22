@@ -42,14 +42,65 @@ BAC_QUAN.rong_ky = 7;
 export const bacQuan = (toc, loai) => BAC_QUAN[toc + '_' + loai] || 1;
 export const bacCua = u => bacQuan(u.toc, u.loai);
 export const giaBan = u => bacCua(u) * 3 ** (u.sao - 1);
-export const KY_NANG = {   // kỹ năng theo vai (quân Tấn công dùng chiêu của Tộc, xem TOC.chieu)
-  binh: { ten: 'Xung Phong', mo: 'mỗi 8 giây đánh nhanh gấp 1,6 lần trong 3 giây', cd: 8 },
-  do: { ten: 'Gồng Áp', mo: 'mỗi 9 giây giảm 40% sát thương nhận trong 3 giây', cd: 9 },
-  ho: { ten: 'Hồi Khí', mo: 'hồi máu cho đồng đội yếu nhất sau mỗi 1,6 giây (khoảng 9% máu)', cd: 1.6 },
-  tan: { ten: 'Chiêu của Tộc', mo: 'mỗi 8 giây tung chiêu riêng của Tộc (xem bảng Tộc)', cd: 8 },
-  ky: { ten: 'Phun Long Áp', mo: 'mỗi 7 giây phun luồng khí nén: 170% sát thương cho mọi địch quanh mục tiêu và choáng 0,8 giây. Có Kỵ Sĩ ra trận thì Nộ đầy nhanh hơn 50%', cd: 7 },
+// ----- v1.10: thanh mana, kỹ năng theo vai x Tộc, cộng hưởng Tộc hệ -----
+// Mỗi quân ra trận có một thanh mana. Mana đầy thì quân tự tung kỹ năng (thay cho một đòn đánh) rồi thanh về 0.
+export const MANA = { max: { binh: 60, do: 70, tan: 70, ho: 50, ky: 80 }, danh: 10, trung: 4, dau: .3 };   // đầy thanh; mana mỗi đòn đánh (hoặc mỗi lần hồi máu); mana mỗi lần bị đánh; mana có sẵn lúc vào trận
+// Khuôn kỹ năng theo vai: vai quyết định kỹ năng đánh ai, đánh thế nào. Tộc quyết định hiệu ứng đi kèm (xem HUONG_TOC)
+export const KHUON = {
+  binh: { ten: 'Xung Phong', he: 1.4 },                                   // đòn mạnh vào địch gần nhất
+  tan: { ten: 'Chiêu', he: 1.8, lan: .5, ban: 2.8 },                      // đòn lớn vào mục tiêu và nổ lan quanh mục tiêu
+  do: { ten: 'Gồng Áp', he: 3, ban: 3.5, khien: .12, gong: 3 },           // tự gồng, địch xung quanh chịu hiệu ứng
+  ho: { ten: 'Hồi Khí', hoi: .22, ban: 6.5 },                             // hồi mạnh cho đồng đội yếu nhất, hiệu ứng cho đồng đội quanh đó
+  ky: { ten: 'Phun Long Áp', he: 1.7, ban: 5.5 },
 };
-export const MO_CHIEU = { hat: 'bắn 3 hạt nảy giữa các địch, mỗi hạt 70% sát thương', nen: 'đòn kế tiếp gấp đôi sát thương', nhiet: 'đốt cháy mục tiêu 3 giây', trangthai: 'tăng 50% sát thương trong 4 giây', mol: 'gọi 1 lính hạt nhỏ đánh cùng', tocdo: 'đánh nhanh gấp 1,6 lần trong 4 giây', cotap: 'đẩy lùi, choáng 0,6 giây, gây 120% sát thương', noinang: 'xả đòn mạnh gấp 2,5 lần' };
+// Hiệu ứng thêm theo Tộc. dich: lên địch trúng kỹ năng (quân Xung Phong, Tấn công, Đỡ đòn); ta: lên đồng đội (quân Hỗ trợ); them: lên chính quân tung
+export const HUONG_TOC = {
+  nen: { dich: 'kéo địch dồn lại và choáng 0,9 giây', ta: 'cấp khiên bằng 12% máu', them: '' },
+  hat: { dich: 'đánh thêm một nhịp bằng 40% sát thương', ta: 'truyền thêm 20 mana', them: '' },
+  nhiet: { dich: 'đốt cháy 3 giây', ta: 'hồi thêm 6% máu', them: '' },
+  trangthai: { dich: 'địch nhận thêm 30% sát thương trong 4 giây', ta: 'tăng 50% sát thương trong 3 giây', them: '' },
+  mol: { dich: '', ta: '', them: 'gọi 1 lính hạt nhỏ đánh cùng 10 giây' },
+  tocdo: { dich: 'làm chậm đòn đánh của địch 40% trong 3 giây', ta: 'đánh nhanh gấp 1,6 lần trong 4 giây', them: 'bản thân đánh nhanh gấp 1,6 lần trong 4 giây' },
+  cotap: { dich: 'đẩy lùi 2,5 và choáng 0,6 giây', ta: 'giảm 40% sát thương nhận trong 3 giây', them: '' },
+  noinang: { dich: 'xả thêm một đòn bằng 90% sát thương', ta: 'tăng 30% sát thương trong 4 giây', them: '' },
+};
+export const TEN_KN = {   // tên kỹ năng của từng quân: 8 Tộc x 4 vai = 32 kỹ năng
+  nen: { binh: 'Húc Ép', do: 'Tường Nén', tan: 'Dồn Lực', ho: 'Khiên Áp Suất' },
+  hat: { binh: 'Hạt Xung Kích', do: 'Mưa Hạt Dội', tan: 'Hạt Nảy', ho: 'Truyền Động Năng' },
+  nhiet: { binh: 'Lao Lửa', do: 'Lò Nung Áp', tan: 'Đốt Cháy', ho: 'Hơi Ấm' },
+  trangthai: { binh: 'Đổi Thế Xung Phong', do: 'Pha Vững', tan: 'Đổi Thế', ho: 'Đảo Pha Trợ Lực' },
+  mol: { binh: 'Phân Thân Mol', do: 'Tường Mol', tan: 'Gọi Hạt Nhỏ', ho: 'Mol Hộ Vệ' },
+  tocdo: { binh: 'Lướt Gió', do: 'Chắn Lốc', tan: 'Tăng Tốc Bắn', ho: 'Luồng Tiếp Sức' },
+  cotap: { binh: 'Húc Cột Áp', do: 'Trụ Thủy Lực', tan: 'Đòn Bẩy', ho: 'Trụ Hộ Thể' },
+  noinang: { binh: 'Xả Nhanh', do: 'Bão Nội Năng', tan: 'Xả Năng Lượng', ho: 'Tiếp Năng' },
+};
+const so = x => String(x).replace('.', ','), phan = x => Math.round(x * 100) + '%', ghep = (...a) => a.filter(Boolean).join('; ');
+export function kyNang(toc, loai) {   // { ten, mo, mana }: kỹ năng của quân (Tộc x vai)
+  const k = KHUON[loai], h = HUONG_TOC[toc], mana = MANA.max[loai];
+  if (loai === 'ky') return { ten: k.ten, mana, mo: `phun luồng khí nén: ${phan(k.he)} sát thương cho mọi địch quanh mục tiêu và choáng 0,8 giây. Có Kỵ Sĩ ra trận thì Nộ của cả đội đầy nhanh hơn 50%` };
+  const ten = TEN_KN[toc]?.[loai] || k.ten;
+  if (loai === 'binh') return { ten, mana, mo: ghep(`lao vào địch gần nhất, gây ${phan(k.he)} sát thương`, h.dich && 'lên mục tiêu: ' + h.dich, h.them) };
+  if (loai === 'tan') return { ten, mana, mo: ghep(`gây ${phan(k.he)} sát thương lên mục tiêu và ${phan(k.he * k.lan)} lên địch quanh mục tiêu (bán kính ${so(k.ban)})`, h.dich && 'hiệu ứng: ' + h.dich + ' (địch quanh mục tiêu chịu nhẹ hơn)', h.them) };
+  if (loai === 'do') return { ten, mana, mo: ghep(`gồng giảm 40% sát thương nhận trong ${k.gong} giây và có khiên ${phan(k.khien)} máu, địch trong ${so(k.ban)} chịu ${phan(k.he)} sát thương`, h.dich && 'địch quanh đó: ' + h.dich, h.them) };
+  return { ten, mana, mo: ghep(`hồi ${phan(k.hoi)} máu cho đồng đội yếu nhất`, h.ta && 'đồng đội trong ' + so(k.ban) + ': ' + h.ta, h.them) };
+}
+export const KY_NANG = Object.fromEntries(['binh', 'do', 'tan', 'ho', 'ky'].map(l => [l, { ten: KHUON[l].ten, mo: '', cd: 0 }]));   // giữ tên cũ để mã cũ không vỡ; kỹ năng thật: kyNang(toc, loai)
+// Cộng hưởng Tộc hệ: số LOẠI quân khác nhau cùng một Tộc đang ra trận (không tính quân gọi ra giữa trận). Đủ mốc thì mọi quân của Tộc đó nhận thưởng
+export const CONG_HUONG = {
+  nen: { ten: 'Áp Suất Nén', bac: [[2, { dr: .15 }], [4, { dr: .3, khien: .15 }]] },
+  hat: { ten: 'Hạt Hỗn Loạn', bac: [[2, { as: .2 }], [4, { as: .4, md: .2 }]] },
+  nhiet: { ten: 'Nhiệt Lượng', bac: [[2, { dmg: .2 }], [4, { dmg: .45, ls: .1 }]] },
+  trangthai: { ten: 'Phương Trình Trạng Thái', bac: [[2, { kn: .3 }], [4, { kn: .65, md: .25 }]] },
+  mol: { ten: 'Mol Sinh Sôi', bac: [[2, { hp: .2 }], [4, { hp: .45, gai: .12 }]] },
+  tocdo: { ten: 'Vận Tốc Phân Tử', bac: [[2, { cdc: .25 }], [4, { cdc: .5, as: .15 }]] },
+  cotap: { ten: 'Cột Áp Vững', bac: [[2, { hp: .15, dr: .1 }], [4, { hp: .3, dr: .2 }]] },
+  noinang: { ten: 'Nội Năng Dồn', bac: [[2, { dmg: .2, kn: .15 }], [4, { dmg: .4, kn: .35 }]] },
+};
+export function tinhCongHuong(ds) {   // ds: [{toc, loai, nho?}] -> { tộc: { n: số loại, cap: 0|1|2, st: thưởng đang có, tiep: mốc kế } }
+  const m = {}; for (const u of ds) if (CONG_HUONG[u.toc] && !u.nho) (m[u.toc] ||= new Set()).add(u.loai);
+  const r = {}; for (const t in m) { const n = m[t].size, bac = CONG_HUONG[t].bac; let cap = 0; bac.forEach(([can], i) => { if (n >= can) cap = i + 1; }); r[t] = { n, cap, st: cap ? bac[cap - 1][1] : null, tiep: bac[cap]?.[0] ?? null }; }
+  return r;
+}
 
 // ----- cấp -----
 export const capHopLe = c => Math.max(CAP_MIN, Math.min(CAP_MAX, Math.floor(c) || CAP_MIN));
@@ -79,7 +130,7 @@ export const TP = {   // thành phần
   nhk: { ten: 'Nhiệt kế', mo: '+20% tốc độ đánh', st: { as: .2 }, mau: '#ff5a5a' },
   bin: { ten: 'Bình khí', mo: '+25% máu', st: { hp: .25 }, mau: '#46c76f' },
   van: { ten: 'Van an toàn', mo: 'giảm 18% sát thương nhận', st: { dr: .18 }, mau: '#4a93f5' },
-  acq: { ten: 'Ắc quy', mo: 'chiêu hồi nhanh hơn 25%', st: { cdc: .25 }, mau: '#f2d43a' },
+  acq: { ten: 'Ắc quy', mo: 'hồi mana nhanh hơn 25%', st: { cdc: .25 }, mau: '#f2d43a' },
 };
 export const TP_ID = Object.keys(TP);
 const HT_DS = {   // thành phẩm = hai thành phần ghép lại
@@ -88,7 +139,7 @@ const HT_DS = {   // thành phẩm = hai thành phần ghép lại
   'bin+bin': ['Bình Chứa Khổng Lồ', { hp: .7 }], 'bin+van': ['Thành Bình', { hp: .35, dr: .22 }], 'acq+bin': ['Bình Tích Năng', { hp: .35, khien: .25 }],
   'van+van': ['Van Thép Kép', { dr: .4 }], 'acq+van': ['Gai Phản Lực', { dr: .2, gai: .3 }], 'acq+acq': ['Cuộn Cảm', { cdc: .6, khien: .15 }],
 };
-const MO_ST = { dmg: v => `+${Math.round(v * 100)}% sát thương`, as: v => `+${Math.round(v * 100)}% tốc độ đánh`, hp: v => `+${Math.round(v * 100)}% máu`, dr: v => `giảm ${Math.round(v * 100)}% sát thương nhận`, cdc: v => `chiêu hồi nhanh hơn ${Math.round(v * 100)}%`, ls: v => `hút ${Math.round(v * 100)}% sát thương thành máu`, khien: v => `khiên ${Math.round(v * 100)}% máu lúc vào trận`, gai: v => `phản ${Math.round(v * 100)}% sát thương nhận` };
+const MO_ST = { dmg: v => `+${Math.round(v * 100)}% sát thương`, as: v => `+${Math.round(v * 100)}% tốc độ đánh`, hp: v => `+${Math.round(v * 100)}% máu`, dr: v => `giảm ${Math.round(v * 100)}% sát thương nhận`, cdc: v => `hồi mana nhanh hơn ${Math.round(v * 100)}%`, kn: v => `kỹ năng mạnh thêm ${Math.round(v * 100)}%`, md: v => `vào trận có sẵn thêm ${Math.round(v * 100)}% mana`, ls: v => `hút ${Math.round(v * 100)}% sát thương thành máu`, khien: v => `khiên ${Math.round(v * 100)}% máu lúc vào trận`, gai: v => `phản ${Math.round(v * 100)}% sát thương nhận` };
 export const moSt = st => Object.entries(st).map(([k, v]) => MO_ST[k](v)).join(', ');
 export const HT = {}; for (const k in HT_DS) { const [ten, st] = HT_DS[k], [a, b] = k.split('+'); HT[k] = { id: k, ten, st, mo: moSt(st), tp: [a, b] }; }
 export const HT_ID = Object.keys(HT);

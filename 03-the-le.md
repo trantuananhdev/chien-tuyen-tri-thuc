@@ -520,3 +520,62 @@ Bản này đổi phần "mua quân, ra trận, vàng" cho giống Đấu Trư�
 - **Vàng.** Thắng vòng: 4 + 2 x số vòng (+2 mỗi thế kỷ sau thế kỷ I). Hạ Trùm: thêm 12 + 10 x thế kỷ. Thua vẫn được 2. Thắng liên tiếp: thêm 1 vàng mỗi 2 trận, tối đa 3. Lãi: 1 vàng mỗi 10 vàng đang có, tối đa 5. Rút quân không được gì.
 - **Quái scale theo cấp.** Sức quái tăng theo thế kỷ, theo vòng và theo cấp của người chơi (có chặn quanh "cấp chuẩn" của vòng đó để không bị phạt khi lên cấp sớm, không được lợi khi tụt cấp). Tỉ lệ thắng đội tiêu biểu từng cấp được đo bằng `node tinh-chinh.mjs` và kiểm bằng `node kiem-tra.mjs`.
 - **Dữ liệu cũ.** Lưu cũ được đổi sang luật mới: cấp bằng số ô trận cũ, quân chưa có trang bị, cửa hàng làm mới.
+
+## 21. Bản 1.10: thanh mana, kỹ năng theo vai và Tộc, cộng hưởng Tộc hệ, gỡ trang bị
+
+Bản này đổi cách quân tung kỹ năng và làm cộng hưởng Tộc thành thứ nhìn thấy được, giống Đấu Trường Chân Lý. Mọi con số nằm trong `src/luat.js` (mục "v1.10"); trang Thể lệ trong game có thêm hai thẻ **Mana và kỹ năng**, **Cộng hưởng Tộc hệ** và tự đọc từ đó.
+
+### 21.1 Thanh mana
+- Mỗi quân của ta có một **thanh mana** (xanh dương, dưới thanh máu). Mana đầy thì quân **tự tung kỹ năng** thay cho một đòn đánh, rồi thanh về 0. Quái và Trùm không có mana, vẫn dùng chiêu riêng.
+- Mana đầy ở: Lính 60, Đỡ đòn 70, Tấn công 70, Hỗ trợ 50, Kỵ Sĩ Rồng 80.
+- Nhận mana: có sẵn 30% lúc vào trận; +10 mỗi đòn đánh (Hỗ trợ: mỗi lần hồi máu); +4 mỗi lần bị địch đánh trúng.
+- Hồi mana nhanh hơn: trang bị Ắc quy (+25%), Pháo Điện Từ, Tuabin, Cuộn Cảm và cộng hưởng Vận Tốc nhân thêm mọi lượng mana nhận vào.
+- Kỹ năng theo thời gian (cũ: 6 đến 9 giây một lần) được thay hoàn toàn bằng mana.
+
+### 21.2 Kỹ năng theo vai và Tộc (32 kỹ năng)
+Mỗi quân (Tộc x vai) có một kỹ năng. **Vai** quyết định đánh ai và đánh thế nào, **Tộc** quyết định hiệu ứng đi kèm.
+
+| Vai | Kỹ năng |
+|---|---|
+| Lính | Xung phong: gây 140% sát thương lên địch gần nhất rồi gây hiệu ứng Tộc lên địch đó |
+| Tấn công | Chiêu: 180% lên mục tiêu, 90% lên địch quanh mục tiêu (bán kính 2,8), hiệu ứng Tộc lên mục tiêu (nhẹ hơn với địch quanh) |
+| Đỡ đòn | Gồng áp: giảm 40% sát thương nhận 3 giây, khiên 12% máu; địch trong 3,5 chịu 300% sát thương và hiệu ứng Tộc (nhẹ hơn) |
+| Hỗ trợ | Hồi khí: hồi 22% máu cho đồng đội yếu nhất; đồng đội trong 6,5 nhận hiệu ứng "đồng đội" của Tộc |
+| Kỵ Sĩ Rồng | Phun Long Áp: 170% sát thương cho mọi địch quanh mục tiêu, choáng 0,8 giây |
+
+| Tộc | Hiệu ứng lên địch | Hiệu ứng lên đồng đội (Hỗ trợ) | Thêm cho chính quân tung |
+|---|---|---|---|
+| Nén | kéo địch dồn lại, choáng 0,9 giây | khiên 12% máu | |
+| Hạt | đánh thêm nhịp 40% | +20 mana | |
+| Nhiệt | đốt cháy 3 giây | hồi thêm 6% máu | |
+| Trạng Thái | địch nhận thêm 30% sát thương 4 giây | +50% sát thương 3 giây | |
+| Mol | | | gọi 1 lính hạt nhỏ 10 giây |
+| Vận Tốc | làm chậm đòn đánh địch 40% trong 3 giây | đánh nhanh 1,6 lần 4 giây | bản thân đánh nhanh 4 giây |
+| Cột Áp | đẩy lùi 2,5 và choáng 0,6 giây | giảm 40% sát thương nhận 3 giây | |
+| Nội Năng | xả thêm đòn 90% | +30% sát thương 4 giây | |
+
+Trùm bị khống chế nhẹ hơn (choáng ngắn, không bị kéo hay đẩy). Tên đầy đủ 32 kỹ năng nằm trong `TEN_KN` và trang Thể lệ.
+
+### 21.3 Cộng hưởng Tộc hệ
+- Mỗi Tộc đếm số **loại quân khác nhau** (Lính, Đỡ đòn, Tấn công, Hỗ trợ) đang ra trận. Quân gọi ra giữa trận, quân ở hàng chờ và Kỵ Sĩ Rồng không tính.
+- **2 loại: cấp I. 4 loại: cấp II** (thay chứ không cộng dồn cấp I). Thưởng áp cho mọi quân của Tộc đó từ đầu trận.
+
+| Tộc | Cấp I (2 loại) | Cấp II (4 loại) |
+|---|---|---|
+| Nén (Áp Suất Nén) | giảm 15% sát thương nhận | giảm 30%, khiên 15% máu |
+| Hạt (Hạt Hỗn Loạn) | +20% tốc độ đánh | +40% tốc độ đánh, vào trận có thêm 20% mana |
+| Nhiệt (Nhiệt Lượng) | +20% sát thương | +45% sát thương, hút máu 10% |
+| Trạng Thái (Phương Trình Trạng Thái) | kỹ năng mạnh thêm 30% | kỹ năng mạnh thêm 65%, thêm 25% mana lúc vào trận |
+| Mol (Mol Sinh Sôi) | +20% máu | +45% máu, phản đòn 12% |
+| Vận Tốc (Vận Tốc Phân Tử) | hồi mana nhanh hơn 25% | hồi mana nhanh hơn 50%, +15% tốc độ đánh |
+| Cột Áp (Cột Áp Vững) | +15% máu, giảm 10% sát thương nhận | +30% máu, giảm 20% |
+| Nội Năng (Nội Năng Dồn) | +20% sát thương, kỹ năng mạnh thêm 15% | +40% sát thương, kỹ năng mạnh thêm 35% |
+
+- Màn Chuẩn bị có bảng **Cộng hưởng Tộc hệ** dưới các ô ra trận: số loại đã có, cấp đang đạt, thưởng mốc kế tiếp. Đầu trận hiện thông báo từng cộng hưởng đang bật.
+- Phép bổ trợ của Tộc được "cộng hưởng" (mạnh gấp rưỡi, hiệu ứng thêm) khi Tộc đó đạt từ cấp I trở lên lúc tung.
+
+### 21.4 Gỡ trang bị
+Trang bị gỡ ra luôn về kho, không tốn gì: bấm quân để chọn rồi bấm món trang bị (có chữ "Gỡ ✕"), hoặc bấm thẳng biểu tượng trang bị trên thẻ quân đang chọn, hoặc dùng nút "Gỡ hết trang bị".
+
+### 21.5 Cân bằng
+Mana làm quân tung kỹ năng đều hơn nên quái từ vòng thường và Trùm được tăng sức (`DICH.ky`, `DICH.trumKy`) để đội tiêu biểu vẫn thắng vòng thường gần chắc và thắng Trùm khoảng một nửa khi chỉ tự đánh. Đo bằng `node tinh-chinh.mjs`.
