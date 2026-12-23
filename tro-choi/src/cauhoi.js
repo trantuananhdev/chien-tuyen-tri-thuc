@@ -21,6 +21,7 @@ const DIEM_TF = [0, .1, .25, .5, 1];
 // opts.muc2(goc, q, vuaLam): vẽ mục lục cạnh câu hỏi, gọi lúc câu hiện ra và ngay sau khi trả lời
 // opts: {thi, tro (số lượt trợ giúp), gioiHan (giây cả phiên), tieuDe, chang (các chặng theo mức khó, từ chiaChang)}
 import { hieu as amHieu } from './am-thanh.js';
+export const phienDang = { hoiDung: null };   // nút Back của điện thoại gọi vào đây khi đang giải đề
 export function chayPhien(goc, ds, opts = {}) {
   return new Promise(xong => {
     let i = 0, kq = [], tro = opts.tro ?? 0, t0 = 0, het = false, h = null; const bd = Date.now();
@@ -47,7 +48,8 @@ export function chayPhien(goc, ds, opts = {}) {
       amHieu('gp_reward'); goc.querySelector('#hc-tiep').onclick = hien; goc.querySelector('#hc-dung').onclick = ketThuc; goc.querySelector('#hc-tiep').focus(); scrollTo?.(0, 0);
     };
     const thanhChang = n => `<div class="ch-thanh">${chang.map(c => { const x = Math.max(0, Math.min(c.n, n - c.tu)); return `<div class="ch-o b${c.bac} ${x >= c.n ? 'xong' : n >= c.tu ? 'nay' : ''}" style="flex:${c.n}"><span>${TEN_BAC[c.bac - 1]} ${x}/${c.n}</span><i><b style="width:${x / c.n * 100}%"></b></i></div>`; }).join('')}</div>`;
-    const ketThuc = () => { clearInterval(tick); dongHop(); h?.goPhim?.(); xong({ kq, bd, tg: (Date.now() - bd) / 1000 }); };
+    phienDang.hoiDung = hoiDung;
+    const ketThuc = () => { phienDang.hoiDung = null; clearInterval(tick); dongHop(); h?.goPhim?.(); xong({ kq, bd, tg: (Date.now() - bd) / 1000 }); };
     const hien = () => {
       if (i >= ds.length) return ketThuc(); const q = ds[i]; t0 = Date.now(); h = { rutBo: new Set(), khoa: null }; let lc = null, demTra = () => {};
       if (q.dang === 'mcq') lc = (q.giuThuTu ? q.luaChon.map((_, k) => k) : xao(q.luaChon.map((_, k) => k)));

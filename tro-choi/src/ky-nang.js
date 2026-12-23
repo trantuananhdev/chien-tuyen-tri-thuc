@@ -9,7 +9,7 @@ import { hieu as amHieu } from './am-thanh.js';
 
 const VAI = ['binh', 'do', 'tan', 'ho'], BAC_CH = ['', 'I', 'II'], phan = x => Math.round(x * 100) + '%', so = x => String(x).replace('.', ',');
 const TOC_DS = [...TOC, TOC_THEO.rong];
-let sel = null, tok = 0, veTruoc = null;   // veTruoc: mở từ mục Tướng của Thể lệ thì có nút quay lại đó
+let sel = null, tok = 0;
 // sel: { toc, loai, sao, lv (0 = cấp đang có), ch }
 
 const saoMax = (toc, loai) => S.s.doi.filter(u => u.toc === toc && u.loai === loai).reduce((a, u) => Math.max(a, u.sao), 1);
@@ -17,12 +17,14 @@ function chonMoi(f) {
   const co = dsKnCo(), dau = co.find(d => d.tran) || co[0], g = f || (dau ? { toc: dau.toc, loai: dau.loai } : { toc: 'nen', loai: 'tan' });
   sel = { toc: g.toc, loai: g.loai, sao: g.sao || saoMax(g.toc, g.loai), lv: g.lv && g.lv !== capKnNay(g.toc, g.loai) ? g.lv : 0, ch: 0 };
 }
-export const soKnNangDuoc = () => { const s = S.s; return dsKnCo().filter(d => d.lv < KN_MAX && s.vang >= giaKn(d.toc, d.loai, d.lv + 1)).length; };
+const nangDuoc = () => dsKnCo().filter(d => d.lv < KN_MAX && S.s.vang >= giaKn(d.toc, d.loai, d.lv + 1));   // kỹ năng đủ điều kiện và đủ vàng để nâng ngay
+export const soKnNangDuoc = () => nangDuoc().length;
+const dauLen = '<em class="kn-len" title="Đủ vàng để nâng cấp"><span class="an-doc">nâng được</span></em>';
 
 // ---------- các phần của màn ----------
-const tabToc = () => TOC_DS.map(t => { const n = dsKnCo().filter(d => d.toc === t.id).length; return `<button class="kn-toc ${sel.toc === t.id ? 'dang' : ''}" data-t="${t.id}" style="--m:${t.mau}" title="${e(t.ten)}">${huyHieu(t.id)}<b>${t.ten === 'Long Áp' ? 'Rồng' : t.ten}</b>${n ? `<i>${n}</i>` : ''}</button>`; }).join('');
+const tabToc = () => { const len = new Set(nangDuoc().map(d => d.toc)); return TOC_DS.map(t => { const n = dsKnCo().filter(d => d.toc === t.id).length; return `<button class="kn-toc ${sel.toc === t.id ? 'dang' : ''}" data-t="${t.id}" style="--m:${t.mau}" title="${e(t.ten)}">${huyHieu(t.id)}<b>${t.ten === 'Long Áp' ? 'Rồng' : t.ten}</b>${n ? `<i title="Số loại quân đang có">${n}</i>` : ''}${len.has(t.id) ? dauLen : ''}</button>`; }).join(''); };
 const theKn = () => (sel.toc === 'rong' ? ['ky'] : VAI).map(v => { const lv = capKnNay(sel.toc, v), k = kyNang(sel.toc, v, lv, 1), co = coQuan(sel.toc, v), n = S.s.doi.filter(u => u.toc === sel.toc && u.loai === v).length;
-  return `<button class="kn-the ${sel.loai === v ? 'dang' : ''} ${co ? '' : 'chua'}" data-v="${v}" style="--m:${TOC_THEO[sel.toc].mau}"><span class="kn-vai">${bieuVai(v)}</span><span class="kn-ten"><b>${e(k.ten)}</b><small>${LOAI[v].ten} · ${co ? 'có ' + n + ' quân' : 'chưa có quân'}</small></span><span class="kn-cap lv${lv}">${lv >= TOI_TU ? 'PRO+' : lv >= PRO_TU ? 'PRO' : 'Cấp ' + lv}</span></button>`; }).join('');
+  return `<button class="kn-the ${sel.loai === v ? 'dang' : ''} ${co ? '' : 'chua'}" data-v="${v}" style="--m:${TOC_THEO[sel.toc].mau}"><span class="kn-vai">${bieuVai(v)}</span><span class="kn-ten"><b>${e(k.ten)}</b><small>${LOAI[v].ten} · ${co ? 'có ' + n + ' quân' : 'chưa có quân'}</small></span><span class="kn-cap lv${lv}">${lv >= TOI_TU ? 'PRO+' : lv >= PRO_TU ? 'PRO' : 'Cấp ' + lv}</span>${nangDuoc().some(d => d.toc === sel.toc && d.loai === v) ? dauLen : ''}</button>`; }).join('');
 function chiTiet() {
   const s = S.s, { toc, loai } = sel, T = TOC_THEO[toc], now = capKnNay(toc, loai), xem = sel.lv || now, k = kyNang(toc, loai, xem, sel.sao), co = coQuan(toc, loai);
   const pips = [1, 2, 3, 4].map(n => `<button class="kn-pip ${n <= now ? 'co' : n === now + 1 ? 'tiep' : 'khoa'} ${n === xem ? 'xem' : ''}" data-lv="${n}" title="Xem thử cấp ${n} trên sân tập"><b>${n >= PRO_TU ? '★' : n}</b><span>${KN_TEN[n]}</span></button>`).join('');
@@ -61,12 +63,12 @@ export const dungDemo = () => { tok++; C.thoatDemo(); };
 
 // ---------- màn ----------
 export function kyNangMan(ctx, focus) {
-  const { man, $, $$, thongBao } = ctx; if (!sel || focus) chonMoi(focus); veTruoc = focus?.ve || null;
+  const { man, $, $$, thongBao, tuDoi } = ctx; if (!sel || focus) chonMoi(focus);
   const ve = () => {
     man('kn', `<main class="kn"><section class="kn-san" id="kn-san" aria-label="Sân tập kỹ năng: quân tung kỹ năng lên bù nhìn"><div class="kn-san-t" id="kn-tieu">${tieuSan()}</div><div class="kn-ctl" id="kn-ctl">${dieuKhien()}</div><span class="kn-gc">Sân tập: bù nhìn đứng yên cho dễ xem. Trong trận thật địch di chuyển.</span></section>
-      <section class="hop kn-than" id="kn-than">${veTruoc ? '<button class="nho kn-lui" id="kn-lui">‹ Về mục Tướng</button>' : ''}<div class="kn-gt"><p class="mo">Cấp kỹ năng dùng chung cho mọi quân cùng loại và <b>giữ nguyên khi quân mất hoặc bị bán</b>. Cấp 3 là <b>Pro</b>, cấp 4 là <b>Tối thượng</b>.</p></div>
+      <section class="hop kn-than" id="kn-than"><div class="kn-gt">${tuDoi ? '' : '<button class="nho kn-doi" data-a="chuanBi">Xếp quân ›</button>'}<p class="mo">Cấp kỹ năng dùng chung cho mọi quân cùng loại và <b>giữ nguyên khi quân mất hoặc bị bán</b>. Cấp 3 là <b>Pro</b>, cấp 4 là <b>Tối thượng</b>.</p></div>
       <div class="kn-tocs" id="kn-tocs">${tabToc()}</div><div class="kn-ds" id="kn-ds">${theKn()}</div><div id="kn-chitiet">${chiTiet()}</div></section></main>`);
-    gan(); chayDemo(); if ($('#kn-lui')) $('#kn-lui').onclick = veTruoc;
+    gan(); chayDemo();
   };
   const capNhat = (demo = true) => {   // chỉ vẽ lại phần đổi, giữ nguyên chỗ cuộn
     const th = $('#kn-than'), top = th.scrollTop; $('#kn-tieu').innerHTML = tieuSan(); $('#kn-ctl').innerHTML = dieuKhien(); $('#kn-tocs').innerHTML = tabToc(); $('#kn-ds').innerHTML = theKn(); $('#kn-chitiet').innerHTML = chiTiet(); th.scrollTop = top; gan(); if (demo) chayDemo();
@@ -79,7 +81,8 @@ export function kyNangMan(ctx, focus) {
     $$('[data-ch]').forEach(b => b.onclick = () => { sel.ch = +b.dataset.ch; capNhat(); });
     $('#kn-lai')?.addEventListener('click', () => chayDemo()); if ($('#kn-ve')) $('#kn-ve').onclick = () => { sel.lv = 0; capNhat(); };
     if ($('#kn-up')) $('#kn-up').onclick = () => { const r = nangKn(sel.toc, sel.loai); if (r.er) { thongBao(r.er, '#ff8a8a'); amHieu('ui_error'); return; }
-      amHieu(r.pro ? 'gp_merge_3star' : 'gp_merge_2star'); luu(); sel.lv = 0; thongBao(r.pro ? `Mở khóa kỹ năng Pro: ${kyNang(sel.toc, sel.loai, r.lv).ten}!` : r.toi ? 'Kỹ năng đạt Tối thượng!' : `Kỹ năng lên cấp ${r.lv}`, r.pro || r.toi ? '#ffd24a' : '#6ff0a4', r.pro ? 3600 : 2400); ve(); document.getElementById('kn-chitiet')?.classList.add('kn-mo'); };
+      amHieu(r.pro ? 'gp_merge_3star' : 'gp_merge_2star'); luu(); sel.lv = 0; thongBao(r.pro ? `Mở khóa kỹ năng Pro: ${kyNang(sel.toc, sel.loai, r.lv).ten}!` : r.toi ? 'Kỹ năng đạt Tối thượng!' : `Kỹ năng lên cấp ${r.lv}`, r.pro || r.toi ? '#ffd24a' : '#6ff0a4', r.pro ? 3600 : 2400); capNhat(); $('.dau-g .tien').textContent = `🪙 ${Math.floor(S.s.vang)}`;   // vẽ lại tại chỗ: bảng không nhảy về đầu, nâng tiếp được luôn
+      const c = $('#kn-chitiet'); c.getAnimations().forEach(a => a.cancel()); c.classList.toggle('kn-mo', false); void c.offsetWidth; c.classList.add('kn-mo'); $('#kn-up')?.focus({ preventScroll: true }); };
   };
   ve();
 }

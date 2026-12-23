@@ -87,6 +87,19 @@ import { join } from 'node:path';
     bay([...khac, ['nen', 'do']], [], [o('nen'), o('nen'), o('nen'), null, null]); ok(K.cachMua(0).het, 'chưa có quân nào thì không mua 3 quân cùng lúc được');
     bay([['nen', 'tan']], [], [o('nen'), o('nen'), null, null, null]); ok(K.cachMua(0).ds.length === 1 && K.mua(0) === '' && dem(1) === 2 && K.cachMua(1).sao === 2, 'hàng chờ còn chỗ thì vẫn mua từng quân như cũ');
     Object.assign(s, giu); }
+  // ---- đường đi giữa các màn: nút quay lại về đúng màn vừa đứng ----
+  { const { taoDuong } = await import('./src/duong-di.js'), M = { chinh: { goc: true }, chuanbi: {}, cay: {}, kn: { phu: true }, tl: { phu: true }, xh: { phu: true }, hs: { phu: true }, ml: { phu: true }, ket: { tam: true }, giai: { tam: true } };
+    const di = (...ds) => { const d = taoDuong(), vao = id => d.vao({ id, nhan: id, mo: () => vao(id), ...M[id] }); for (const x of ds) x === '<' ? d.lui()?.mo() : vao(x); return d.ds().map(x => x.id).join(' '); };
+    ok(di('chinh', 'chuanbi', 'kn', '<') === 'chinh chuanbi', 'nâng kỹ năng từ Chuẩn bị rồi quay lại: về Chuẩn bị');
+    ok(di('chinh', 'kn', 'chuanbi', 'kn', '<') === 'chinh chuanbi', 'đi vòng Kỹ năng, Chuẩn bị, Kỹ năng rồi quay lại: vẫn về Chuẩn bị'); ok(di('chinh', 'chuanbi', 'chuanbi', 'chuanbi', 'kn', 'kn', '<', '<') === 'chinh', 'vẽ lại cùng một màn không làm dài đường lùi');
+    ok(di('chinh', 'chuanbi', 'ket', 'kn', '<') === 'chinh chuanbi ket', 'từ kết quả trận ghé Kỹ năng rồi quay lại: về kết quả'); ok(di('chinh', 'chuanbi', 'ket', 'chuanbi', '<') === 'chinh', 'về Chuẩn bị sau trận rồi quay lại: không hiện lại kết quả cũ');
+    ok(di('chinh', 'cay', 'giai', 'chuanbi', '<') === 'chinh cay' && di('chinh', 'cay', 'giai', 'cay') === 'chinh cay', 'đi tiếp từ kết quả giải đề thì kết quả cũ không nằm trong đường lùi');
+    ok(di('chinh', 'xh', 'hs', '<') === 'chinh xh' && di('chinh', 'chuanbi', 'tl', 'kn', '<', '<') === 'chinh chuanbi' && di('chinh', '<') === 'chinh', 'Hồ sơ về Bảng xếp hạng, Thể lệ về màn đã mở nó, ở Trang chính thì đứng yên'); }
+  // ---- xếp nhanh từ hàng chờ vào ô trống ----
+  { const giu = JSON.parse(JSON.stringify(s)); s.doi = []; s.cho = Array(L.O_CHO).fill(null); s.tran = Array(4).fill(null);
+    const a = K.themQuan('hat', 'binh', 1), b = K.themQuan('nen', 'tan', 1), c = K.themQuan('nhiet', 'do', 2); K.chuyen(a.id, { k: 'tran', i: 1 });
+    ok(K.xepGiup() === 2 && s.tran.filter(Boolean).length === 3 && s.tran[1] === a.id && s.cho.every(x => !x) && new Set(s.tran.filter(Boolean)).size === 3, 'xếp nhanh: quân ở hàng chờ vào ô trống, quân đang đứng giữ nguyên chỗ');
+    s.doi = []; s.cho = Array(L.O_CHO).fill(null); s.tran = Array(1).fill(null); K.themQuan('hat', 'binh', 1); const m = K.themQuan('hat', 'binh', 3); ok(K.xepGiup() === 1 && s.tran[0] === m.id && K.xepGiup() === 0, 'xếp nhanh: thiếu ô thì quân mạnh vào trước, hết ô thì thôi'); Object.assign(s, giu); }
   // ---- cấp kỹ năng ----
   ok(L.KN_MAX === 4 && L.PRO_TU === 3 && L.TOI_TU === 4 && L.KN_HS[4] > L.KN_HS[3] && L.KN_HS[3] > L.KN_HS[2] && L.KN_HS[2] > L.KN_HS[1] && L.KN_MANA[4] < L.KN_MANA[1], 'cấp kỹ năng: 4 cấp, càng cao càng mạnh và mana càng ngắn, Pro từ cấp 3');
   ok(L.giaKn('nen', 'tan', 1) === 0 && L.giaKn('nen', 'tan', 2) < L.giaKn('nen', 'tan', 3) && L.giaKn('nen', 'tan', 3) < L.giaKn('nen', 'tan', 4) && L.giaKn('rong', 'ky', 3) > L.giaKn('nen', 'tan', 3), 'giá nâng kỹ năng tăng theo cấp và theo bậc quân');

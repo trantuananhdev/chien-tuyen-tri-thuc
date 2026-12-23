@@ -1,5 +1,5 @@
 // Trạng thái người chơi (lưu trên máy), kinh tế, cửa hàng, ghép sao, phép, và liên lạc với máy chủ.
-import { TOC, TOC_THEO, TOC_THEO_CD, LOAI, O_CHO, GIA_ROLL, O_CUA, PHEP_CAU, NANG_TOI_DA, CAP_MIN, CAP_MAX, XP_MUA, GIA_XP, XP_VONG, KN_MAX, PRO_TU, TOI_TU, quanNgau, themXp, giaBan, capKn, knId, giaKn } from './luat.js';
+import { TOC, TOC_THEO, TOC_THEO_CD, LOAI, O_CHO, SAO, BAC_NHAN, bacCua, GIA_ROLL, O_CUA, PHEP_CAU, NANG_TOI_DA, CAP_MIN, CAP_MAX, XP_MUA, GIA_XP, XP_VONG, KN_MAX, PRO_TU, TOI_TU, quanNgau, themXp, giaBan, capKn, knId, giaKn } from './luat.js';
 import { hieu as amHieu } from './am-thanh.js';
 const KHOA = 'cttt-v1', TOKEN = 'cttt-tk', ngau = a => a[Math.floor(Math.random() * a.length)];
 export const S = { s: null };           // S.s = trạng thái hiện tại
@@ -47,6 +47,12 @@ function huyChoO(id) { const s = S.s; for (const arr of [s.tran, s.cho]) { const
 export function ban(id) { const s = S.s, u = quan(id); if (!u) return 0; const hoan = giaBan(u); huyChoO(id); s.doi = s.doi.filter(o => o !== u); s.vang += hoan; amHieu('ui_sell_unit'); return hoan; }
 export function chuyen(id, den) {      // den: {k:'tran'|'cho', i}
   const s = S.s; if (!quan(id)) return false; const dich = s[den.k]; if (!dich || den.i >= dich.length) return false; const tu = huyViTri(id); const khac = dich[den.i]; dich[den.i] = id; if (khac) { const t = s[tu.k]; t[tu.i] = khac; } return true;
+}
+// xếp quân ở hàng chờ vào các ô trận còn trống, quân bậc cao và nhiều sao vào trước. Trả về số quân đã xếp
+export function xepGiup() {
+  const s = S.s, manh = u => BAC_NHAN[bacCua(u)] * SAO[u.sao - 1] * (1 + .05 * (u.ct || 0)), ds = s.cho.map(quan).filter(Boolean).sort((a, b) => manh(b) - manh(a)); let n = 0;
+  for (let i = 0; i < s.tran.length && ds.length; i++) if (!s.tran[i]) { chuyen(ds.shift().id, { k: 'tran', i }); n++; }
+  return n;
 }
 function huyViTri(id) { const s = S.s; for (const k of ['tran', 'cho']) { const i = s[k].indexOf(id); if (i >= 0) { s[k][i] = null; return { k, i }; } } return { k: 'cho', i: 0 }; }
 // ---- chế độ thử (chỉ bật được ở localhost, xem main.js): đội 3 sao, vàng, phép, năng lượng đầy, quân không mất
