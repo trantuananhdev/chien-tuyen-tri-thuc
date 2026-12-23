@@ -6,7 +6,7 @@
 import { TOC, TI_LE, chonBac, QUAN_THEO_BAC, BAC_POOL, capVong, capHopLe, KN_MAX, knId } from './src/luat.js';
 import { Tran, dungDoi, quanDich } from './src/tran.js';
 
-const SAO_CAP = { 3: [1, 0, 0], 4: [.85, .15, 0], 5: [.6, .4, 0], 6: [.4, .55, .05], 7: [.25, .6, .15], 8: [.1, .55, .35], 9: [0, .5, .5], 10: [0, .35, .65] };   // tỉ lệ quân 1★, 2★, 3★ ở từng cấp
+const SAO_CAP = { 3: [1, 0, 0], 4: [.85, .15, 0], 5: [.6, .4, 0], 6: [.4, .55, .05], 7: [.25, .65, .1], 8: [.15, .65, .2], 9: [.1, .65, .25], 10: [.05, .6, .35] };   // tỉ lệ quân 1★, 2★, 3★ ở từng cấp, khớp với đội người chơi gom được khi mô phỏng cả chiến dịch
 const ngau = a => a[Math.floor(Math.random() * a.length)];
 const VAI = ['do', 'tan', 'tan', 'ho', 'tan', 'binh', 'do', 'tan', 'ho', 'tan'];
 export function doiMau(cap, soKn, opts = {}) {

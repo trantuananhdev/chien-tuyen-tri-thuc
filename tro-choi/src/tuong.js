@@ -57,7 +57,7 @@ function tienTrinh() {
 // ----- chung cho mọi tướng -----
 const CACH = () => [
   ['Chọn tướng bậc cao', `máu và sát thương ×${hs(BAC_NHAN[2])} ở bậc 2, đến ×${hs(BAC_NHAN[5])} ở bậc 5`, 'lên cấp người chơi để cửa hàng ra tướng bậc cao', 'mất'],
-  ['Ghép sao', `máu và sát thương ×${hs(SAO[1])} (2 sao), ×${hs(SAO[2])} (3 sao); tầm và thời lượng kỹ năng ×${hs(SAO_KN[1])}, ×${hs(SAO_KN[2])}`, '3 quân giống hệt ra 2 sao, 9 quân ra 3 sao', 'mất'],
+  ['Ghép sao', `máu và sát thương ×${hs(SAO[1])} (2 sao), ×${hs(SAO[2])} (3 sao), Tấn công và Lính đánh đau hơn nữa, Hỗ trợ hồi khỏe hơn; tầm và thời lượng kỹ năng ×${hs(SAO_KN[1])}, ×${hs(SAO_KN[2])}`, '3 quân giống hệt ra 2 sao, 9 quân ra 3 sao', 'mất'],
   ['Nâng kỹ năng', `kỹ năng mạnh ${[2, 3, 4].map(n => phan(KN_HS[n])).join(', ')}; cấp 4 chỉ cần ${phan(KN_MANA[4])} mana; cấp 3 mở kỹ năng Pro`, 'trả vàng ở màn Kỹ năng', '<b class="dung">giữ nguyên</b>'],
   ['Cộng hưởng Tộc', 'tùy Tộc: thêm máu, sát thương, mana hoặc kỹ năng', 'ra trận 2 hoặc 4 loại quân cùng Tộc', 'tính lại mỗi trận'],
   ['Thạo Tộc', 'máu và sát thương +10%, +20%, +30%', 'trả lời đúng từ 60%, 75%, 90% câu của Tộc (ít nhất 10 câu)', '<b class="dung">giữ nguyên</b>'],

@@ -65,15 +65,28 @@ import { join } from 'node:path';
   ok(L.tinhThuong({ thang: true, vong: 1, theKy: 1, chuoi: 9, vang: 0 }).chuoi === 3 && L.tinhThuong({ thang: true, vong: 1, theKy: 1, chuoi: 0, vang: 9999 }).lai === 5, 'thưởng chuỗi tối đa 3, lãi tối đa 5');
   ok(L.giaBan({ toc: 'nen', loai: 'tan', sao: 1 }) === L.bacQuan('nen', 'tan') && L.giaBan({ toc: 'nen', loai: 'tan', sao: 3 }) === 9 * L.bacQuan('nen', 'tan'), 'bán quân được hoàn đủ vàng đã bỏ ra');
   // kho: bundle bằng esbuild vì nạp file JSON âm thanh
-  const f = join(tmpdir(), 'cttt-kho-thu.mjs'); await build({ entryPoints: ['src/kho.js'], bundle: true, format: 'esm', platform: 'node', outfile: f, logLevel: 'silent', loader: { '.json': 'json' } });
+  const f = join(tmpdir(), `cttt-kho-thu-${process.pid}.mjs`); await build({ entryPoints: ['src/kho.js'], bundle: true, format: 'esm', platform: 'node', outfile: f, logLevel: 'silent', loader: { '.json': 'json' } });
   const mem = {}; globalThis.localStorage = { getItem: k => mem[k] ?? null, setItem: (k, v) => { mem[k] = String(v); }, removeItem: k => { delete mem[k]; } }; globalThis.window = globalThis; globalThis.addEventListener = globalThis.removeEventListener = () => {}; globalThis.document = { addEventListener() {}, removeEventListener() {}, hidden: false, getElementById: () => null, querySelector: () => null }; Object.defineProperty(globalThis, 'navigator', { value: { userAgent: 'node' }, configurable: true });
-  const K = await import('file:///' + f.replace(/\\/g, '/') + '?' + Date.now());
+  const K = await import('file:///' + f.replace(/\\/g, '/') + '?' + Date.now()); (await import('fs')).rmSync(f, { force: true });
   K.S.s = K.trang('Thu', 'thu'); const s = K.S.s;
   ok(s.vang === 14 && s.cap === 3 && K.nTran() === 3 && s.tran.length === 3, 'người mới: 14 vàng, cấp 3, 3 ô trận');
   K.lamMoiCua(); ok(s.cua.length === 5 && s.cua.every(c => c && c.bac <= 2 && c.gia === c.bac), 'cửa hàng cấp 3 có 5 ô, chỉ quân bậc 1-2, giá bằng bậc');
   const vang0 = s.vang; ok(K.quay() && s.vang === vang0 - L.GIA_ROLL, 'làm mới cửa hàng tốn 2 vàng');
   s.vang = 100; let r = K.muaXp(); ok(!r.er && s.vang === 96 && s.xp === 0 && s.cap === 4 && r.len === 1 && s.tran.length === 4, 'mua XP: 4 vàng, lên cấp 4, thêm 1 ô trận'); s.cap = L.CAP_MAX; ok(K.muaXp().er, 'cấp tối đa thì không mua XP nữa'); s.cap = 3; s.vang = 2; ok(K.muaXp().er, 'không đủ vàng thì không mua XP'); s.vang = 50;
   const u1 = K.themQuan('nen', 'tan'), u2 = K.themQuan('nen', 'tan'), u3 = K.themQuan('nen', 'tan'); K.ghep(); ok(s.doi.filter(x => x.sao === 2).length === 1 && s.doi.length === 1, 'ba quân giống nhau ghép thành 1 quân 2 sao'); const duoc = s.doi[0]; const ban = K.ban(duoc.id); ok(ban === L.bacQuan('nen', 'tan') * 3, 'bán quân hoàn vàng đúng'); K.themQuan('nen', 'tan');
+  // ---- mua khi hàng chờ đầy (luật Đấu Trường Chân Lý) ----
+  { const giu = JSON.parse(JSON.stringify(s)), o = (toc, loai = 'tan') => ({ toc, loai, bac: L.bacQuan(toc, loai), gia: L.bacQuan(toc, loai) }), g = L.bacQuan('nen', 'tan');
+    const bay = (cho, tran, cua, vang = 100) => { s.doi = []; s.cho = Array(L.O_CHO).fill(null); s.tran = Array(3).fill(null); s.vang = vang; tran.forEach((q, i) => { const u = K.themQuan(...q); s.cho[0] = null; s.tran[i] = u.id; }); cho.forEach(q => K.themQuan(...q)); s.cua = cua; K.layGhep(); }, khac = ['hat', 'nhiet', 'mol', 'tocdo', 'cotap', 'noinang', 'trangthai'].map(t => [t, 'binh']), dem = sao => s.doi.filter(u => u.toc === 'nen' && u.loai === 'tan' && u.sao === sao).length;
+    const sach = () => { const cho = [...s.cho, ...s.tran].filter(Boolean); return s.doi.length === cho.length && s.doi.every(u => cho.includes(u.id)); };   // không quân nào bị mất chỗ hay bị nhân đôi
+    bay([...khac.slice(0, 6), ['nen', 'tan'], ['nen', 'tan']], [], [o('nen'), o('hat', 'ho'), null, null, null]); ok(s.cho.every(Boolean) && K.cachMua(0).ds.length === 1 && K.mua(0) === '' && dem(2) === 1 && dem(1) === 0 && s.vang === 100 - g && sach() && s.cho.filter(x => !x).length === 1, 'hàng chờ đầy, có sẵn 2 quân: mua thêm 1 là ghép 2 sao');
+    bay([...khac, ['nen', 'tan']], [], [o('hat', 'ho'), o('nen'), o('nen'), o('nen'), null]); ok(K.cachMua(1).ds.length === 2 && K.mua(1) === '' && dem(2) === 1 && s.vang === 100 - 2 * g && s.cua.filter(c => c?.toc === 'nen').length === 1 && sach(), 'hàng chờ đầy, có sẵn 1 quân: mua một lần lấy 2 quân từ cửa hàng, trừ đúng tiền 2 quân');
+    bay([...khac, ['nen', 'tan']], [], [o('nen'), o('hat', 'ho'), null, null, null]); ok(K.cachMua(0).het && /2 quân nữa/.test(K.mua(0)) && s.vang === 100 && s.cua[0] && s.doi.length === 8, 'hàng chờ đầy, còn thiếu 1 quân trong cửa hàng: không mua, không mất vàng'); ok(K.mua(1) !== '' && s.vang === 100, 'hàng chờ đầy, chưa có quân đó: không mua được');
+    bay([...khac, ['nen', 'tan']], [], [o('nen'), o('nen'), null, null, null], 2 * g - 1); ok(/cần/.test(K.mua(0)) && s.vang === 2 * g - 1 && s.doi.length === 8 && s.cua[1], 'hàng chờ đầy, chỉ đủ tiền 1 trên 2 quân: không mua lẻ');
+    bay([...khac.slice(0, 6), ['nen', 'tan', 2], ['nen', 'tan', 2]], [['nen', 'tan'], ['nen', 'tan']], [o('nen'), null, null, null, null]); ok(K.cachMua(0).sao === 3 && K.mua(0) === '' && dem(3) === 1 && dem(2) === 0 && dem(1) === 0 && sach(), 'mua 1 quân ghép dây chuyền lên thẳng 3 sao khi hàng chờ đầy');
+    bay([['nen', 'tan'], ...khac], [['nen', 'tan'], ['hat', 'do'], ['mol', 'ho']], [o('nen'), null, null, null, null]); s.doi.reverse(); ok(K.mua(0) === '' && dem(2) === 1 && s.tran.every(Boolean) && sach(), 'sân và hàng chờ đều đầy: quân ghép xong đứng luôn trên sân, đội hình không bị trống ô');
+    bay([...khac, ['nen', 'do']], [], [o('nen'), o('nen'), o('nen'), null, null]); ok(K.cachMua(0).het, 'chưa có quân nào thì không mua 3 quân cùng lúc được');
+    bay([['nen', 'tan']], [], [o('nen'), o('nen'), null, null, null]); ok(K.cachMua(0).ds.length === 1 && K.mua(0) === '' && dem(1) === 2 && K.cachMua(1).sao === 2, 'hàng chờ còn chỗ thì vẫn mua từng quân như cũ');
+    Object.assign(s, giu); }
   // ---- cấp kỹ năng ----
   ok(L.KN_MAX === 4 && L.PRO_TU === 3 && L.TOI_TU === 4 && L.KN_HS[4] > L.KN_HS[3] && L.KN_HS[3] > L.KN_HS[2] && L.KN_HS[2] > L.KN_HS[1] && L.KN_MANA[4] < L.KN_MANA[1], 'cấp kỹ năng: 4 cấp, càng cao càng mạnh và mana càng ngắn, Pro từ cấp 3');
   ok(L.giaKn('nen', 'tan', 1) === 0 && L.giaKn('nen', 'tan', 2) < L.giaKn('nen', 'tan', 3) && L.giaKn('nen', 'tan', 3) < L.giaKn('nen', 'tan', 4) && L.giaKn('rong', 'ky', 3) > L.giaKn('nen', 'tan', 3), 'giá nâng kỹ năng tăng theo cấp và theo bậc quân');
@@ -101,7 +114,9 @@ import { join } from 'node:path';
 }
 // ================= cân bằng trận: đội tiêu biểu từng cấp, quái scale theo thế kỷ, vòng, cấp =================
 {
-  const { doiMau, danh } = await import('./tinh-chinh.mjs'); const N = 60, tl = (cap, tb, vong, ky, capQ, dung = false, opts) => { let n = 0; for (let k = 0; k < N; k++) if (danh(doiMau(cap, tb, opts), vong, ky, capQ, dung).thang) n++; return n / N; };
+  // số ngẫu nhiên theo hạt giống cố định để kết quả lần nào cũng như nhau (thử hạt khác: HAT=5 node kiem-tra.mjs)
+  { let h = +(process.env.HAT || 1) >>> 0; Math.random = () => { h = (h + 0x6D2B79F5) >>> 0; let x = Math.imul(h ^ h >>> 15, h | 1); x ^= x + Math.imul(x ^ x >>> 7, x | 61); return ((x ^ x >>> 14) >>> 0) / 4294967296; }; }
+  const { doiMau, danh } = await import('./tinh-chinh.mjs'); const N = 150, tl = (cap, tb, vong, ky, capQ, dung = false, opts) => { let n = 0; for (let k = 0; k < N; k++) if (danh(doiMau(cap, tb, opts), vong, ky, capQ, dung).thang) n++; return n / N; };
   ok(tl(3, 0, 1, 1, 3) >= .9 && tl(5, 2, 1, 2, 5) >= .9, 'đội tiêu biểu thắng vòng 1 gần như chắc chắn');
   ok(tl(4, 2, 5, 1, 4) < .85 && tl(10, 10, 5, 4, 10) < .98, 'Trùm không phải trận nào cũng thắng nếu chỉ tự đánh');
   ok(tl(4, 2, 5, 1, 4, true) > tl(4, 2, 5, 1, 4, false) - .2 && tl(6, 4, 5, 2, 6, true) >= .3, 'biết tung phép và tất sát thì không kém đội chỉ tự đánh');
@@ -109,7 +124,18 @@ import { join } from 'node:path';
   // quái scale theo thế kỷ, vòng và cấp của người chơi
   const hp = (v, ky, c) => quanDich(v, ky, 1, c).reduce((a, u) => a + u.hpMax, 0), atk = (v, ky, c) => quanDich(v, ky, 1, c).reduce((a, u) => a + u.atk, 0);
   ok(hp(2, 3, 8) > hp(2, 1, 8) * 1.5 && atk(2, 3, 8) > atk(2, 1, 8) * 1.5, 'thế kỷ sau quái trâu và đau hơn'); ok(hp(4, 2, 6) > hp(1, 2, 6) && quanDich(5, 4, 1, 10)[0].hpMax > quanDich(5, 1, 1, 4)[0].hpMax * 8, 'vòng sau quái mạnh hơn, Trùm thế kỷ IV mạnh hơn Trùm thế kỷ I nhiều lần');
-  ok(hp(3, 2, 7) > hp(3, 2, 4) && quanDich(3, 2, 1, 9).length >= quanDich(3, 2, 1, 4).length, 'người chơi lên cấp cao thì quái cùng vòng đông và trâu hơn (nhưng bị giới hạn quanh cấp chuẩn của vòng)');
+  ok(hp(3, 2, 7) > hp(3, 2, 4) && quanDich(3, 2, 1, 9).length >= quanDich(3, 2, 1, 4).length, 'người chơi lên cấp cao thì quái cùng vòng trâu hơn (nhưng bị giới hạn quanh cấp chuẩn của vòng)');
+  // các bước mạnh lên phải hài hòa: không bước nào bị phạt hay mất trắng
+  const { CO_BAN, capVong, HOI, hoiBac, PHAN_MAU, knId } = await import('./src/luat.js'), { doTuong } = await import('./src/suc-manh.js');
+  let phat = 0; for (let ky = 1; ky <= 4; ky++) for (let v = 1; v <= 5; v++) { const c = capVong(ky, v); if (c < 10 && hp(v, ky, c + 1) / hp(v, ky, c) > 1.06) phat++; } ok(phat === 0, 'lên 1 cấp thì quái chỉ trâu thêm dưới 6%, ít hơn phần bạn được thêm (không bị phạt vì lên cấp)');
+  ok(CO_BAN.binh.v <= CO_BAN.do.v, 'Lính không chạy lên trước Đỡ đòn (nếu không sẽ chết trước khi kịp tung kỹ năng)');
+  ok(doTuong({ toc: 'noinang', loai: 'ho' }).hoi > doTuong({ toc: 'mol', loai: 'ho' }).hoi * 1.2 && doTuong({ toc: 'nen', loai: 'tan' }).dps > doTuong({ toc: 'nhiet', loai: 'tan' }).dps * 2, 'Hỗ trợ và Tấn công bậc 5 hơn hẳn quân cùng vai bậc thấp');
+  { const st = sao => { const u = dungDoi([{ id: 'a', toc: 'nhiet', loai: 'tan', sao }], 1, {})[0]; return u.atk; }, mau = sao => dungDoi([{ id: 'a', toc: 'nhiet', loai: 'tan', sao }], 1, {})[0].hp; ok(st(2) / st(1) > 1.4 * mau(2) / mau(1) && hoiBac(5) > 2 * hoiBac(1), 'lên sao cho Tấn công tăng sát thương nhiều hơn máu, Hỗ trợ bậc cao hồi gấp hơn hai lần (nếu không thì chỉ Đỡ đòn đáng lên sao)'); }
+  { let qua = 0; for (const t of L.TOC) for (let lv = 1; lv <= 4; lv++) for (let s = 1; s <= 3; s++) for (const m of L.kyNang(t.id, 'ho', lv, s).mo.matchAll(/Hồi[^%]*?(\d+)%/g)) if (+m[1] > 100) qua++; ok(qua === 0, 'không kỹ năng Hỗ trợ nào ghi hồi hơn 100% máu'); }
+  const thu = (nhanA, nhanH) => { let mau = 0, gio = 0, thang = 0; for (let i = 0; i < 150; i++) { const d = doiMau(6, 4), ta = dungDoi(d, 2, {}, d.kn); for (const u of ta) { u.atk *= nhanA; u.hp *= nhanH; u.hpMax *= nhanH; } const T = new Tran({ ta, dich: quanDich(5, 2, 1, 6), phep: [], theKy: 2, vong: 5, no: 0, nang: 0 }); while (!T.xong) { T.buoc(); T.sk.length = 0; } mau += T.ketQua().mauTrum; if (T.thang) { thang++; if (T.hetGio) gio++; } } return { mau: mau / 150, gio: gio / 150, thang: thang / 150 }; };
+  const goc = thu(1, 1), manhA = thu(1.6, 1), manhH = thu(1, 1.6); ok(manhA.thang > goc.thang + .1 && manhH.thang > goc.thang + .1, `đánh Trùm: thêm sát thương hay thêm máu đều đáng (thắng ${Math.round(goc.thang * 100)}%, thêm sát thương ${Math.round(manhA.thang * 100)}%, thêm máu ${Math.round(manhH.thang * 100)}%)`);
+  ok(goc.gio <= .1, 'thắng Trùm bằng cách hạ gục, không phải nhờ hết giờ');
+  { const T = new Tran({ ta: dungDoi(doiMau(9, 10), 4, {}), dich: quanDich(5, 4, 1, 10), phep: [], theKy: 4, vong: 5, no: 100, nang: 0 }), b = T.dich[0]; b.x = 0; T.ta[0].x = -2; const h0 = b.hp; T.tatSatVua(); ok((h0 - b.hp) / b.hpMax >= PHAN_MAU.vua[1] * .99, 'Tất sát vẫn đáng dùng với Trùm thế kỷ IV'); }
 }
 // ================= mana, kỹ năng theo vai x Tộc, cộng hưởng Tộc hệ =================
 {

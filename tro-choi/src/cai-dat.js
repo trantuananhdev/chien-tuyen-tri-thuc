@@ -14,7 +14,7 @@ export const ICON = {
 
 // ---------------- âm thanh ----------------
 export function amThanhHtml() {
-  const c = caiDat(), hang = (k, ten, mt, vk) => `<div class="am-h ${k !== 'tat' && c.tat ? 'mo-di' : ''}"><div class="am-t"><b>${ten}</b><span class="nho-chu">${mt}</span></div>${vk ? `<input type="range" min="0" max="100" value="${Math.round(c[vk] * 100)}" data-v="${vk}" aria-label="Âm lượng ${ten.toLowerCase()}">` : '<span></span>'}<button type="button" class="cong ${c[k] ? '' : 'bat'}" role="switch" aria-checked="${!c[k]}" aria-label="${ten}" data-am="${k}"><i></i></button></div>`;
+  const c = caiDat(), hang = (k, ten, mt, vk) => `<div class="am-h ${vk ? '' : 'am-1'} ${k !== 'tat' && c.tat ? 'mo-di' : ''}"><div class="am-t"><b>${ten}</b><span class="nho-chu">${mt}</span></div>${vk ? `<input type="range" min="0" max="100" value="${Math.round(c[vk] * 100)}" data-v="${vk}" aria-label="Âm lượng ${ten.toLowerCase()}">` : '<span></span>'}<button type="button" class="cong ${c[k] ? '' : 'bat'}" role="switch" aria-checked="${!c[k]}" aria-label="${ten}" data-am="${k}"><i></i></button></div>`;
   return `<div class="am-ds">${hang('tat', 'Âm thanh', 'Tắt hết khi cần yên lặng (phím M)')}${hang('nhacTat', 'Nhạc nền', 'Đổi theo từng màn và từng giai đoạn trận', 'nhac')}${hang('hieuTat', 'Hiệu ứng', 'Tiếng đánh, phép, Hóa thân…', 'hieu')}</div>`;
 }
 export function ganAmThanh(goc) {
@@ -31,14 +31,14 @@ export function manVao(gd, { loi = '', thongBao, daVao, tab: tab0 }) {
   let tab = tab0 || (localStorage.getItem('cttt-last') ? 'dn' : 'dk');
   const ve = () => {
     const dk = tab === 'dk';
-    gd.innerHTML = `<div class="hop vao-hop"><h1>Chiến Tuyến<br>Tri Thức</h1><p class="mo">Giải đề Vật lí 12, chương Chất khí. Giải đúng để có vàng và phép, dựng đội hình rồi hạ Trùm Bình Áp.</p>
-      <div class="tab-v" role="tablist"><button type="button" role="tab" aria-selected="${!dk}" class="${dk ? '' : 'dang'}" data-t="dn">Đăng nhập</button><button type="button" role="tab" aria-selected="${dk}" class="${dk ? 'dang' : ''}" data-t="dk">Tạo tài khoản</button></div>
+    gd.innerHTML = `<div class="hop vao-hop"><div class="vao-gt"><h1>Chiến Tuyến <br>Tri Thức</h1><p class="mo">Giải đề Vật lí 12, chương Chất khí. Giải đúng để có vàng và phép, dựng đội hình rồi hạ Trùm Bình Áp.</p></div>
+      <div class="vao-f"><div class="tab-v" role="tablist"><button type="button" role="tab" aria-selected="${!dk}" class="${dk ? '' : 'dang'}" data-t="dn">Đăng nhập</button><button type="button" role="tab" aria-selected="${dk}" class="${dk ? 'dang' : ''}" data-t="dk">Tạo tài khoản</button></div>
       <form id="f" novalidate>
         <label>Tên đăng nhập<input id="tdn" maxlength="20" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="${dk ? 'Ví dụ: minhanh2009' : ''}" value="${dk ? '' : e(localStorage.getItem('cttt-last') || '')}"><small class="loi-t" data-l="tdn">${dk ? 'Chữ không dấu, số, dấu chấm hoặc gạch dưới. Không đổi được sau này.' : ''}</small></label>
-        ${dk ? `<label>Tên hiển thị (hiện trên bảng xếp hạng)<input id="ten" maxlength="20" autocomplete="nickname" placeholder="Ví dụ: Minh Anh"><small class="loi-t" data-l="ten">Có dấu, có khoảng trắng đều được. Đổi được trong Cài đặt.</small></label>` : ''}
+        ${dk ? `<label><span>Tên hiển thị<span class="vao-gc"> (hiện trên bảng xếp hạng)</span></span><input id="ten" maxlength="20" autocomplete="nickname" placeholder="Ví dụ: Minh Anh"><small class="loi-t" data-l="ten">Có dấu, có khoảng trắng đều được. Đổi được trong Cài đặt.</small></label>` : ''}
         ${mkO('mk', 'Mật khẩu', dk ? 'new-password' : 'current-password')}${dk ? mkO('mk2', 'Nhập lại mật khẩu', 'new-password') : ''}
         <div class="loi" id="loi" role="alert">${e(loi)}</div><button class="chinh lon" id="gui" type="submit">${dk ? 'Tạo tài khoản và vào chơi' : 'Vào chơi'}</button></form>
-      <p class="nho-chu">${dk ? 'Mật khẩu được mã hóa trên máy chủ, không ai đọc lại được. Bạn có thể chơi trên nhiều máy bằng cùng tài khoản.' : 'Chưa có tài khoản? Bấm "Tạo tài khoản" ở trên, chỉ mất nửa phút.'}</p></div>`;
+      <p class="nho-chu">${dk ? 'Mật khẩu được mã hóa trên máy chủ, không ai đọc lại được. Bạn có thể chơi trên nhiều máy bằng cùng tài khoản.' : 'Chưa có tài khoản? Bấm "Tạo tài khoản" ở trên, chỉ mất nửa phút.'}</p></div></div>`;
     gd.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { tab = b.dataset.t; loi = ''; ve(); });
     gd.querySelectorAll('.hien-mk').forEach(b => b.onclick = () => { const i = b.previousElementSibling, an = i.type === 'password'; gd.querySelectorAll('.mk input').forEach(x => x.type = an ? 'text' : 'password'); gd.querySelectorAll('.hien-mk').forEach(x => x.textContent = an ? 'Ẩn' : 'Hiện'); });
     const dat = (t, nd) => { const o = gd.querySelector(`[data-l="${t}"]`); if (o) { o.textContent = nd; o.classList.add('co-loi'); } const i = gd.querySelector('#' + t); i?.setAttribute('aria-invalid', 'true'); i?.focus(); };

@@ -28,8 +28,8 @@ function chiTiet() {
   const pips = [1, 2, 3, 4].map(n => `<button class="kn-pip ${n <= now ? 'co' : n === now + 1 ? 'tiep' : 'khoa'} ${n === xem ? 'xem' : ''}" data-lv="${n}" title="Xem thử cấp ${n} trên sân tập"><b>${n >= PRO_TU ? '★' : n}</b><span>${KN_TEN[n]}</span></button>`).join('');
   const nx = now + 1, gia = now < KN_MAX ? giaKn(toc, loai, nx) : 0, thieu = gia - Math.floor(s.vang);
   const nang = now >= KN_MAX ? `<div class="kn-nang toi"><b>Đã đạt cấp tối đa</b><span>Kỹ năng Tối thượng: không còn gì để nâng.</span></div>`
-    : `<div class="kn-nang ${nx === PRO_TU ? 'pro' : ''}"><div class="kn-nang-t"><b>Lên cấp ${nx}: ${KN_TEN[nx]}</b>${nx === PRO_TU ? '<em>mở khóa kỹ năng Pro</em>' : nx === TOI_TU ? '<em>Tối thượng</em>' : ''}</div><ul>${kyNangThem(toc, loai, nx).map(x => `<li>${e(x)}</li>`).join('')}</ul>
-      <div class="kn-nang-n"><button class="chinh lon" id="kn-up" ${!co || thieu > 0 ? 'disabled' : ''}>Nâng cấp · 🪙 ${gia}</button><span class="mo">${!co ? 'Cần có ít nhất 1 quân này trong đội hoặc hàng chờ.' : thieu > 0 ? `Còn thiếu ${thieu} vàng (bạn có ${Math.floor(s.vang)}).` : `Bạn có 🪙 ${Math.floor(s.vang)}.`}</span></div></div>`;
+    : `<div class="kn-nang ${nx === PRO_TU ? 'pro' : ''}"><div class="kn-nang-t"><b>Lên cấp ${nx}: ${KN_TEN[nx]}</b>${nx === PRO_TU ? '<em>mở khóa kỹ năng Pro</em>' : nx === TOI_TU ? '<em>Tối thượng</em>' : ''}</div><ul>${kyNangThem(toc, loai, nx).map(x => `<li>${e(x)}</li>`).join('')}</ul></div>`;
+  const nut = now >= KN_MAX ? '' : `<div class="kn-nang-n"><button class="chinh lon" id="kn-up" ${!co || thieu > 0 ? 'disabled' : ''}>Nâng cấp · <span class="ic-d">🪙</span> ${gia}</button><span><b>Lên cấp ${nx}: ${KN_TEN[nx]}</b><small class="mo">${!co ? 'Cần có ít nhất 1 quân này trong đội.' : thieu > 0 ? `Còn thiếu ${thieu} vàng.` : `Bạn có 🪙 ${Math.floor(s.vang)}.`}</small></span></div>`;
   let ch = '';
   if (toc === 'rong') ch = `<h3>Cộng hưởng</h3><p class="mo">Kỵ Sĩ Rồng không thuộc 8 Tộc nên không có cộng hưởng Tộc hệ. Bù lại, có Kỵ Sĩ ra trận thì Nộ của cả đội đầy nhanh hơn 50%.</p>`;
   else { const H = CONG_HUONG[toc], c = tinhCongHuong(doiTran())[toc] || { n: 0, cap: 0, tiep: 2 }, ds = [...new Set(doiTran().filter(u => u.toc === toc).map(u => LOAI[u.loai].ten))];
@@ -42,10 +42,10 @@ function chiTiet() {
     <div class="kn-so"><span><b>${k.mana}</b>mana để tung</span><span><b>${phan(k.hs)}</b>sức mạnh</span><span><b>×${so(SAO_KN[sel.sao - 1])}</b>tầm, thời lượng (${sel.sao}★)</span></div>
     <h3>Hoạt động ra sao</h3><ul class="kn-dong">${k.dong.map(x => `<li>${e(x)}</li>`).join('')}${sel.sao > 1 ? `<li class="sao">Quân ${sel.sao} sao: tầm, thời lượng hiệu ứng và mức hồi nhân ×${so(SAO_KN[sel.sao - 1])}; sát thương đã tăng theo sao.</li>` : ''}</ul>
     <p class="nho-chu">Mana tăng ${MANA.danh} mỗi đòn đánh (hoặc mỗi lần hồi máu), ${MANA.trung} mỗi lần bị đánh; đầy ${k.mana} thì quân tự tung kỹ năng thay một đòn đánh rồi về 0${k.toi && loai === 'binh' ? ' (Tối thượng giữ lại 30%)' : ''}. Cấp kỹ năng cao thì cần ít mana hơn.</p>
-    ${nang}${ch}<h3>Các cấp</h3><div class="kn-bang"><table><thead><tr><th>Cấp</th><th>Tên kỹ năng</th><th>Mana</th><th>Sức mạnh</th></tr></thead><tbody>${bang}</tbody></table></div></div>`;
+    ${nang}${ch}<h3>Các cấp</h3><div class="kn-bang"><table><thead><tr><th>Cấp</th><th>Tên kỹ năng</th><th>Mana</th><th>Sức mạnh</th></tr></thead><tbody>${bang}</tbody></table></div></div>${nut}`;
 }
 const dieuKhien = () => `<span class="kn-nhom"><i>Sao</i>${[1, 2, 3].map(n => `<button class="nho ${sel.sao === n ? 'dang' : ''}" data-s="${n}" aria-pressed="${sel.sao === n}" title="Xem quân ${n} sao">${'★'.repeat(n)}</button>`).join('')}</span>`
-  + (sel.toc === 'rong' ? '' : `<span class="kn-nhom"><i>Cộng hưởng</i>${['Tắt', 'I', 'II'].map((t, n) => `<button class="nho ${sel.ch === n ? 'dang' : ''}" data-ch="${n}" aria-pressed="${sel.ch === n}" title="${n ? 'Xem khi cộng hưởng ' + CONG_HUONG[sel.toc].ten + ' cấp ' + t : 'Không cộng hưởng'}">${t}</button>`).join('')}</span>`) + `<button class="nho" id="kn-lai" title="Phát lại kỹ năng">↻ Phát lại</button>`;
+  + (sel.toc === 'rong' ? '' : `<span class="kn-nhom"><i>Cộng hưởng</i>${['Tắt', 'I', 'II'].map((t, n) => `<button class="nho ${sel.ch === n ? 'dang' : ''}" data-ch="${n}" aria-pressed="${sel.ch === n}" title="${n ? 'Xem khi cộng hưởng ' + CONG_HUONG[sel.toc].ten + ' cấp ' + t : 'Không cộng hưởng'}">${t}</button>`).join('')}</span>`) + `<button class="nho" id="kn-lai" title="Phát lại kỹ năng">↻<span class="an-dt"> Phát lại</span></button>`;
 function tieuSan() {
   const { toc, loai } = sel, now = capKnNay(toc, loai), xem = sel.lv || now, k = kyNang(toc, loai, xem, sel.sao);
   return `<b>${e(k.ten)}</b><span class="kn-cap lv${xem}">${xem >= TOI_TU ? 'Tối thượng' : xem >= PRO_TU ? 'Pro' : 'Cấp ' + xem} · ${sel.sao}★${sel.ch ? ' · cộng hưởng ' + BAC_CH[sel.ch] : ''}</span>`;
@@ -64,7 +64,7 @@ export function kyNangMan(ctx, focus) {
   const { man, $, $$, thongBao } = ctx; if (!sel || focus) chonMoi(focus); veTruoc = focus?.ve || null;
   const ve = () => {
     man('kn', `<main class="kn"><section class="kn-san" id="kn-san" aria-label="Sân tập kỹ năng: quân tung kỹ năng lên bù nhìn"><div class="kn-san-t" id="kn-tieu">${tieuSan()}</div><div class="kn-ctl" id="kn-ctl">${dieuKhien()}</div><span class="kn-gc">Sân tập: bù nhìn đứng yên cho dễ xem. Trong trận thật địch di chuyển.</span></section>
-      <section class="hop kn-than" id="kn-than">${veTruoc ? '<button class="nho kn-lui" id="kn-lui">‹ Về mục Tướng</button>' : ''}<div class="kn-gt"><p class="mo">Mỗi kỹ năng (Tộc × vai) có cấp riêng, dùng chung cho mọi quân cùng loại và <b>giữ nguyên khi quân mất hoặc bị bán</b>. Nâng bằng 🪙. Cấp 3 mở <b>kỹ năng Pro</b>, cấp 4 là <b>Tối thượng</b>. Nâng sao quân thì kỹ năng cũng to và mạnh hơn.</p></div>
+      <section class="hop kn-than" id="kn-than">${veTruoc ? '<button class="nho kn-lui" id="kn-lui">‹ Về mục Tướng</button>' : ''}<div class="kn-gt"><p class="mo">Cấp kỹ năng dùng chung cho mọi quân cùng loại và <b>giữ nguyên khi quân mất hoặc bị bán</b>. Cấp 3 là <b>Pro</b>, cấp 4 là <b>Tối thượng</b>.</p></div>
       <div class="kn-tocs" id="kn-tocs">${tabToc()}</div><div class="kn-ds" id="kn-ds">${theKn()}</div><div id="kn-chitiet">${chiTiet()}</div></section></main>`);
     gan(); chayDemo(); if ($('#kn-lui')) $('#kn-lui').onclick = veTruoc;
   };

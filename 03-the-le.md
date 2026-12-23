@@ -288,7 +288,7 @@ Ra cày đề được bất cứ lúc nào, đặc biệt sau khi thua. Game g�
 
 ### 10.3 Chiêu và phép của từng đạo quân
 
-Mỗi phép đánh vào một vùng, gây 120 sát thương (1 sao), nhân theo thế kỷ như chỉ số quân.
+Mỗi phép đánh vào một vùng, gây 120 sát thương (1 sao), nhân theo thế kỷ như chỉ số quân. Từ bản 1.13 còn trừ thêm 10% máu tối đa của quái, 4,5% của Trùm (nhiều sao thì trừ nhiều hơn).
 
 | Tộc | Chiêu của quân | Phép bổ trợ | Khi cộng hưởng có thêm |
 |---|---|---|---|
@@ -310,14 +310,14 @@ Ví dụ: sân có Nén Đỡ đòn và Nén Tấn công. Thả Pít-tông Trờ
 
 ### 10.4 Tất sát cỡ vừa
 
-Tốn 60 Nộ. Đạo quân đông nhất trên sân cùng ra đòn: 300 sát thương (nhân theo thế kỷ) lên mọi địch ở nửa sân trước, mang màu và hiệu ứng cộng hưởng của Tộc đó. Hai Tộc bằng nhau thì người chơi chọn.
+Tốn 60 Nộ. Đạo quân đông nhất trên sân cùng ra đòn: 300 sát thương (nhân theo thế kỷ) lên mọi địch ở nửa sân trước, mang màu và hiệu ứng cộng hưởng của Tộc đó. Hai Tộc bằng nhau thì người chơi chọn. Trừ thêm 20% máu tối đa của quái, 8% của Trùm.
 
 ### 10.4b Hai kỹ năng thêm ở bản 1.2 (phím W và R)
 
 Nộ hồi 3 điểm mỗi giây (trước là 2), thêm 10 điểm mỗi lần hạ một địch.
 
-- **Cuồng Phong (W, 40 Nộ, hồi 5 giây):** gió cuốn hất tung tới 7 địch phía trước lên không 1,5 giây. Địch bay khỏi tầm đánh, rơi xuống chịu thêm 140 sát thương (nhân theo thế kỷ). Trùm không bay: chỉ nhận 90 sát thương và choáng 0,7 giây.
-- **Pháo Chấn Khí (R, 70 Nộ, mỗi vòng một lần):** dồn sức 0,9 giây rồi bắn một tia xuyên suốt từ hàng quân đầu tiên của ta về phía địch: 380 sát thương nhân theo sao trung bình của đội, đẩy lùi địch thường, Trùm chịu 60%.
+- **Cuồng Phong (W, 40 Nộ, hồi 5 giây):** gió cuốn hất tung tới 7 địch phía trước lên không 1,5 giây. Địch bay khỏi tầm đánh, rơi xuống chịu thêm 140 sát thương (nhân theo thế kỷ). Trùm không bay: chỉ nhận 90 sát thương và choáng 0,7 giây. Trừ thêm 12% máu tối đa của quái, 3,5% của Trùm.
+- **Pháo Chấn Khí (R, 70 Nộ, mỗi vòng một lần):** dồn sức 0,9 giây rồi bắn một tia xuyên suốt từ hàng quân đầu tiên của ta về phía địch: 380 sát thương nhân theo sao trung bình của đội, đẩy lùi địch thường, Trùm chịu 60%. Trừ thêm 25% máu tối đa của quái, 12% của Trùm.
 
 Tên và hình ảnh là của riêng game, không mượn tên kỹ năng hay chiêu thức của game, truyện, phim nào.
 
@@ -520,7 +520,7 @@ Bản này đổi phần "mua quân, ra trận, vàng" cho giống Đấu Trư�
 - **Trang bị.** 5 thành phần (Pít-tông, Nhiệt kế, Bình khí, Van an toàn, Ắc quy), ghép đôi ra 15 thành phẩm. Mỗi quân mang tối đa 3 món. Bấm món trong kho rồi bấm quân để lắp; lắp thành phần lên quân đang mang sẵn một thành phần thì tự ghép. Quân chết, bị bán hay bị ghép sao thì trang bị về kho.
 - **Vòng đi chợ.** Trước vòng 2 và vòng 4: chọn 1 trong 3 linh kiện. Trước Trùm: chọn 1 trong 3 thành phẩm. Các món được chọn ngẫu nhiên nhưng nghiêng về hợp với vai các quân đang có trong đội.
 - **Vàng.** Thắng vòng: 4 + 2 x số vòng (+2 mỗi thế kỷ sau thế kỷ I). Hạ Trùm: thêm 12 + 10 x thế kỷ. Thua vẫn được 2. Thắng liên tiếp: thêm 1 vàng mỗi 2 trận, tối đa 3. Lãi: 1 vàng mỗi 10 vàng đang có, tối đa 5. Rút quân không được gì.
-- **Quái scale theo cấp.** Sức quái tăng theo thế kỷ, theo vòng và theo cấp của người chơi (có chặn quanh "cấp chuẩn" của vòng đó để không bị phạt khi lên cấp sớm, không được lợi khi tụt cấp). Tỉ lệ thắng đội tiêu biểu từng cấp được đo bằng `node tinh-chinh.mjs` và kiểm bằng `node kiem-tra.mjs`.
+- **Quái scale theo cấp.** Sức quái tăng theo thế kỷ, theo vòng và theo cấp của người chơi (có chặn quanh "cấp chuẩn" của vòng đó để không bị phạt khi lên cấp sớm; từ bản 1.13 phần theo cấp chỉ còn một phần tư, xem mục 24). Tỉ lệ thắng đội tiêu biểu từng cấp được đo bằng `node tinh-chinh.mjs` và kiểm bằng `node kiem-tra.mjs`.
 - **Dữ liệu cũ.** Lưu cũ được đổi sang luật mới: cấp bằng số ô trận cũ, quân chưa có trang bị, cửa hàng làm mới.
 
 ## 21. Bản 1.10: thanh mana, kỹ năng theo vai và Tộc, cộng hưởng Tộc hệ, gỡ trang bị
@@ -530,7 +530,7 @@ Bản này đổi cách quân tung kỹ năng và làm cộng hưởng Tộc th�
 ### 21.1 Thanh mana
 - Mỗi quân của ta có một **thanh mana** (xanh dương, dưới thanh máu). Mana đầy thì quân **tự tung kỹ năng** thay cho một đòn đánh, rồi thanh về 0. Quái và Trùm không có mana, vẫn dùng chiêu riêng.
 - Mana đầy ở: Lính 60, Đỡ đòn 70, Tấn công 70, Hỗ trợ 50, Kỵ Sĩ Rồng 80.
-- Nhận mana: có sẵn 30% lúc vào trận; +10 mỗi đòn đánh (Hỗ trợ: mỗi lần hồi máu); +4 mỗi lần bị địch đánh trúng.
+- Nhận mana: có sẵn 30% lúc vào trận; +10 mỗi đòn đánh (Hỗ trợ: mỗi lần hồi máu); +1,5 mỗi lần bị địch đánh trúng (trước bản 1.13 là 4, khiến Đỡ đòn tung khiên gần như liên tục).
 - Hồi mana nhanh hơn: trang bị Ắc quy (+25%), Pháo Điện Từ, Tuabin, Cuộn Cảm và cộng hưởng Vận Tốc nhân thêm mọi lượng mana nhận vào.
 - Kỹ năng theo thời gian (cũ: 6 đến 9 giây một lần) được thay hoàn toàn bằng mana.
 
@@ -541,8 +541,8 @@ Mỗi quân (Tộc x vai) có một kỹ năng. **Vai** quyết định đánh a
 |---|---|
 | Lính | Xung phong: gây 140% sát thương lên địch gần nhất rồi gây hiệu ứng Tộc lên địch đó |
 | Tấn công | Chiêu: 180% lên mục tiêu, 90% lên địch quanh mục tiêu (bán kính 2,8), hiệu ứng Tộc lên mục tiêu (nhẹ hơn với địch quanh) |
-| Đỡ đòn | Gồng áp: giảm 40% sát thương nhận 3 giây, khiên 12% máu; địch trong 3,5 chịu 300% sát thương và hiệu ứng Tộc (nhẹ hơn) |
-| Hỗ trợ | Hồi khí: hồi 22% máu cho đồng đội yếu nhất; đồng đội trong 6,5 nhận hiệu ứng "đồng đội" của Tộc |
+| Đỡ đòn | Gồng áp: giảm 40% sát thương nhận 3 giây, khiên 10% máu; địch trong 3,5 chịu 300% sát thương và hiệu ứng Tộc (nhẹ hơn) |
+| Hỗ trợ | Hồi khí: hồi 17% máu, nhân theo bậc cho đồng đội yếu nhất; đồng đội trong 6,5 nhận hiệu ứng "đồng đội" của Tộc |
 | Kỵ Sĩ Rồng | Phun Long Áp: 170% sát thương cho mọi địch quanh mục tiêu, choáng 0,8 giây |
 
 | Tộc | Hiệu ứng lên địch | Hiệu ứng lên đồng đội (Hỗ trợ) | Thêm cho chính quân tung |
@@ -550,11 +550,11 @@ Mỗi quân (Tộc x vai) có một kỹ năng. **Vai** quyết định đánh a
 | Nén | kéo địch dồn lại, choáng 0,9 giây | khiên 12% máu | |
 | Hạt | đánh thêm nhịp 40% | +20 mana | |
 | Nhiệt | đốt cháy 3 giây | hồi thêm 6% máu | |
-| Trạng Thái | địch nhận thêm 30% sát thương 4 giây | +50% sát thương 3 giây | |
+| Trạng Thái | địch nhận thêm 30% sát thương 4 giây | +50% sát thương 5 giây | |
 | Mol | | | gọi 1 lính hạt nhỏ 10 giây |
 | Vận Tốc | làm chậm đòn đánh địch 40% trong 3 giây | đánh nhanh 1,6 lần 4 giây | bản thân đánh nhanh 4 giây |
 | Cột Áp | đẩy lùi 2,5 và choáng 0,6 giây | giảm 40% sát thương nhận 3 giây | |
-| Nội Năng | xả thêm đòn 90% | +30% sát thương 4 giây | |
+| Nội Năng | xả thêm đòn 90% | +30% sát thương 7 giây | |
 
 Trùm bị khống chế nhẹ hơn (choáng ngắn, không bị kéo hay đẩy). Tên đầy đủ 32 kỹ năng nằm trong `TEN_KN` và trang Thể lệ.
 
@@ -600,9 +600,9 @@ Mã nằm trong `src/kho.js` (`danhGiaLap`, `lapTm`, `goiYQuan`, `tuLap`, `goHet
 | Cấp | Tên | Sức mạnh | Mana để đầy | Giá gốc |
 |---|---|---|---|---|
 | 1 | Cơ bản | 100% | 100% | có sẵn |
-| 2 | Tinh luyện | 130% | 90% | 10 |
-| 3 | **Pro** (mở khóa) | 165% | 85% | 20 |
-| 4 | **Tối thượng** | 205% | 75% | 36 |
+| 2 | Tinh luyện | 130% | 90% | 8 |
+| 3 | **Pro** (mở khóa) | 165% | 85% | 16 |
+| 4 | **Tối thượng** | 205% | 75% | 30 |
 
 Giá thật = giá gốc x (0,8 + 0,2 x bậc quân). Cấp 3 đổi tên kỹ năng (32 tên Pro), hiệu ứng Tộc mạnh hơn và thêm cơ chế theo vai (lính lao thêm địch thứ hai, tấn công nổ lan rộng hơn, đỡ đòn gồng giảm 55% và choáng địch quanh, hỗ trợ hồi 3 đồng đội, Kỵ Sĩ Rồng thêm dư chấn). Cấp 4 thêm lớp cuối (lao địch thứ ba và hoàn mana, dư chấn thứ hai, hồi máu cho bản thân, khiên, gỡ hiệu ứng xấu, choáng lâu hơn).
 
@@ -632,10 +632,32 @@ Giá thật = giá gốc x (0,8 + 0,2 x bậc quân). Cấp 3 đổi tên kỹ n
 
 **Gợi ý gói.** Nhãn "Hợp với bạn" đặt vào gói ứng với mức cao nhất đã vững liên tục từ dễ lên (từ 5 lượt làm, đúng từ 65%), tính riêng theo chủ đề đang chọn. Không khóa gói nào.
 
-**Bố cục màn Chuẩn bị đội.** Đội ra trận và hàng chờ ở trên, cửa hàng ghim cố định ở đáy, thanh thông tin quân đang chọn (có nút Bán) nằm giữa. Bán bằng 3 cách: kéo quân xuống cửa hàng, nút Bán, phím E. Kéo quân sang ô khác để đổi chỗ; trên điện thoại giữ tay khoảng 0,2 giây rồi kéo. Giá bán không đổi.
+**Mua khi hàng chờ đầy (bản 1.13, theo Đấu Trường Chân Lý).** Hàng chờ đầy vẫn mua được nếu mua xong là đủ 3 quân 1 sao để ghép: có sẵn 2 quân thì mua 1; có sẵn 1 quân mà cửa hàng đang bày 2 quân đó thì một lần bấm mua cả 2, trừ tiền 2 quân. Không đủ quân hoặc không đủ vàng thì không mua lẻ. Tính cả quân trên sân lẫn hàng chờ, có thể ghép dây chuyền lên 3 sao. Thẻ mua xong sẽ ghép được sáng viền vàng và ghi "Ghép ★★" hoặc "Mua 2 ★★"; hàng chờ đầy thì thẻ không ghép được mờ đi. Khi ghép, nếu số Chiến tích bằng nhau thì giữ quân đang đứng trên sân để đội hình không bị trống ô.
+
+**Bố cục màn Chuẩn bị đội.** Đội ra trận và hàng chờ ở trên, cửa hàng ghim cố định ở đáy, thanh thông tin quân đang chọn (có nút Bán) nằm giữa. Bán bằng 3 cách: kéo quân vào cửa hàng, nút Bán, phím E. Kéo quân sang ô khác để đổi chỗ; trên điện thoại giữ tay khoảng 0,2 giây rồi kéo. Giá bán không đổi.
+
+**Hiển thị theo cỡ màn hình.** Mọi màn dùng được trên điện thoại (dọc và ngang), máy tính bảng và máy tính, không có thanh cuộn ngang; nút chính của mỗi màn luôn nằm trong tầm mắt.
+- **Đội hình 3D:** trang chính có khung riêng cho đội, máy quay tự lùi hoặc xích lại để thấy trọn mọi quân; khung hẹp thì đội đứng hai hàng.
+- **Trận đấu:** máy quay luôn thấy đủ quân hai bên trong khoảng giữa thanh đầu và bảng kỹ năng. Cầm dọc thì nhìn từ sau lưng quân mình, cầm ngang thì nhìn từ bên hông; xoay máy giữa trận vẫn đánh tiếp bình thường.
+- **Chuẩn bị đội khi cầm ngang:** đội ở bên trái, cửa hàng ở bên phải, kéo qua lại để bán.
+- **Máy yếu:** vẽ chậm thì game tự giảm độ nét cảnh 3D, chạy êm lại thì tự tăng. Các màn không có cảnh 3D thì ngừng vẽ để đỡ tốn pin.
 
 **Mục Tướng trong Thể lệ.** Tab thứ hai của Thể lệ, có đủ 33 tướng (8 Tộc x 4 vai và Kỵ Sĩ Rồng).
 - **So sánh:** xếp theo bậc, Tộc, máu, đánh thường hoặc kỹ năng; lọc theo vai. Mọi tướng được so ở cùng mức gốc (1 sao, kỹ năng cấp 1, thế kỷ I).
 - **Từng tướng:** máu, sát thương mỗi giây, sát thương (hoặc máu hồi) mỗi lần tung, mana; đổi số sao và cấp kỹ năng thì số và mô tả đổi theo, cơ chế mới ở cấp Pro và Tối thượng có nhãn "mới". Nút "Xem trên sân tập 3D" mở đúng tướng, sao và cấp đang xem, có nút quay lại.
 - **Thăng tiến:** từng bước từ mới mua đến mạnh nhất, kèm tổng vàng, máu và sức kỹ năng sau mỗi bước.
 - **Số liệu** do `src/suc-manh.js` đo bằng chính bộ mô phỏng trận (`dungDoi`, `Tran.chieuNang`), không chép lại công thức, nên đổi luật thì mục này tự đổi theo.
+
+## 24. Bản 1.13: cân bằng các đường mạnh lên
+
+Mục tiêu: mỗi đường nâng (cấp, sao, bậc, kỹ năng, phép) đều đáng bỏ vàng, không đường nào bị phạt hay mất trắng.
+
+- **Lên cấp.** Quái chỉ mạnh theo một phần tư mức chênh so với cấp chuẩn của vòng, số lượng quái không đổi theo cấp người chơi. Vẫn scale theo cấp, nhưng ít hơn phần người chơi được thêm (một ô ra trận, dễ ra quân bậc cao).
+- **Địch nổi giận.** Từ giây thứ 8, mỗi giây đòn của địch đau thêm 10%, nhãn "Địch giận +N%" hiện cạnh đồng hồ. Đội chỉ biết cầm cự không còn thắng Trùm nhờ hết giờ. Đòn gốc của Trùm được giảm để bù lại.
+- **Lính.** Máu và sát thương gốc cao hơn, chạy chậm hơn Đỡ đòn nên không chết trước khi kịp tung kỹ năng.
+- **Sao.** Máu vẫn x1,8 và x3,2. Sát thương của Tấn công là x2,7 (2 sao) và x7,2 (3 sao), của Lính là x2,4 và x5,7. Hỗ trợ nhiều sao hồi máu khỏe hơn. Trước đây lên sao chỉ có lợi rõ với Đỡ đòn.
+- **Bậc.** Quân Tấn công bậc cao đánh đau thêm, quân Hỗ trợ bậc cao hồi máu khỏe hơn.
+- **Phép và kỹ năng Nộ.** Ngoài sát thương cố định còn trừ một phần máu tối đa của địch, nên vẫn đáng dùng ở thế kỷ III và IV.
+- **Kỹ năng.** Giá gốc 8, 16, 30 vàng (trước là 10, 20, 36).
+
+Các hệ số nằm ở `src/luat.js` (`GIAN`, `PHAN_MAU`, `HOI`, `MU_BAC`, `MU_SAO`, `CO_BAN`) và `DICH`, `BAM_CAP` trong `src/tran.js`. `node kiem-tra.mjs` có mục riêng canh các điều trên, đổi số mà lệch thì báo lỗi.

@@ -40,7 +40,7 @@ export const layGhep = () => SU_KIEN.splice(0);
 export function ghep() {      // ba quân giống hệt (Tộc, loại, sao) hợp thành một quân sao cao hơn
   const s = S.s; let xong = false, lap = true;
   while (lap) { lap = false; const nhom = {}; for (const u of s.doi) if (u.sao < 3) (nhom[u.toc + '|' + u.loai + '|' + u.sao] ||= []).push(u);
-    for (const k in nhom) { const g = nhom[k]; if (g.length < 3) continue; g.sort((a, b) => (b.ct || 0) - (a.ct || 0)); const [a, b, c] = g, ct = a.ct || 0; for (const x of [b, c]) { huyChoO(x.id); s.doi = s.doi.filter(o => o !== x); } a.sao++; a.ct = ct; xong = lap = true; SU_KIEN.push({ giu: a.id, bi: [b.id, c.id], sao: a.sao, toc: a.toc, loai: a.loai }); if (SU_KIEN.length > 12) SU_KIEN.shift(); break; } }
+    for (const k in nhom) { const g = nhom[k]; if (g.length < 3) continue; g.sort((a, b) => (b.ct || 0) - (a.ct || 0) || s.tran.includes(b.id) - s.tran.includes(a.id)); const [a, b, c] = g, ct = a.ct || 0; for (const x of [b, c]) { huyChoO(x.id); s.doi = s.doi.filter(o => o !== x); } a.sao++; a.ct = ct; xong = lap = true; SU_KIEN.push({ giu: a.id, bi: [b.id, c.id], sao: a.sao, toc: a.toc, loai: a.loai }); if (SU_KIEN.length > 12) SU_KIEN.shift(); break; } }
   return xong;
 }
 function huyChoO(id) { const s = S.s; for (const arr of [s.tran, s.cho]) { const i = arr.indexOf(id); if (i >= 0) arr[i] = null; } }
@@ -86,7 +86,24 @@ export function lamMoiCua() {
   for (let i = 0; i < O_CUA; i++) { const q = quanNgau(s.cap, dem, s.tocChinh); ds.push(q ? { toc: q.toc, loai: q.loai, bac: q.bac, gia: q.bac } : null); } s.cua = ds;
 }
 export function quay() { const s = S.s; if (s.vang < GIA_ROLL) return false; s.vang -= GIA_ROLL; lamMoiCua(); return true; }
-export function mua(i) { const s = S.s, c = s.cua[i]; if (!c) return 'Ô này đã trống'; if (s.vang < c.gia) return 'Không đủ vàng'; if (s.cho.indexOf(null) < 0) return 'Hàng chờ đã đầy: hãy đưa quân ra trận hoặc bán bớt'; if (c.bac === 7 && demQuan(c.toc, c.loai) >= 1) return 'Bạn đã có Kỵ Sĩ Rồng'; s.vang -= c.gia; themQuan(c.toc, c.loai); s.cua[i] = null; ghep(); return ''; }
+// Mua như Đấu Trường Chân Lý: hàng chờ còn chỗ thì mua từng quân. Hàng chờ đầy vẫn mua được nếu mua xong là đủ 3 quân 1 sao để ghép:
+// có sẵn 2 quân thì mua 1, có sẵn 1 quân thì mua luôn cả 2 quân giống hệt đang bày. Quân mới nhập thẳng vào quân đang có nên không cần chỗ.
+export function cachMua(i) {   // { ds: các ô cửa hàng sẽ mua, gia: tổng vàng, sao: số sao đạt được nếu ghép (0: không ghép), het: hàng chờ đầy và không ghép được, er: lý do không mua được }
+  const s = S.s, c = s.cua[i]; if (!c) return { ds: [], gia: 0, sao: 0, er: 'Ô này đã trống' };
+  const dem = n => s.doi.filter(u => u.toc === c.toc && u.loai === c.loai && u.sao === n).length, co = dem(1), day = !s.cho.includes(null), ds = [i];
+  if (day) s.cua.forEach((x, j) => { if (j !== i && x && x.toc === c.toc && x.loai === c.loai && co + ds.length < 3) ds.push(j); });
+  const du = co > 0 && co + ds.length >= 3, het = day && !du; if (het) ds.length = 1;
+  const gia = c.gia * ds.length, sao = du ? (dem(2) >= 2 ? 3 : 2) : 0; let er = '';
+  if (c.bac === 7 && demQuan(c.toc, c.loai) >= 1) er = 'Bạn đã có Kỵ Sĩ Rồng';
+  else if (het) er = co ? 'Hàng chờ đã đầy. Bạn mới có 1 quân này, cửa hàng phải bày đủ 2 quân nữa thì mới mua để ghép được' : 'Hàng chờ đã đầy: hãy đưa quân ra trận hoặc bán bớt';
+  else if (s.vang < gia) er = ds.length > 1 ? `Hàng chờ đầy nên phải mua đủ ${ds.length} quân để ghép: cần ${gia} vàng` : 'Không đủ vàng';
+  return { ds, gia, sao, het, er };
+}
+export function mua(i) {
+  const s = S.s, m = cachMua(i); if (m.er) return m.er;
+  for (const j of m.ds) { const c = s.cua[j]; s.vang -= c.gia; s.cua[j] = null; if (!themQuan(c.toc, c.loai)) s.doi.push({ id: moiId(), toc: c.toc, loai: c.loai, sao: 1, ct: 0 }); }   // hết chỗ thì quân mới chỉ tồn tại tới lúc ghép ngay dưới đây
+  ghep(); return '';
+}
 
 // ----- kỹ năng: mỗi kỹ năng (Tộc x vai) có cấp 1-4, nâng bằng vàng; mọi quân cùng Tộc và vai dùng chung cấp, bán quân đi cấp vẫn giữ -----
 export const capKnNay = (toc, loai) => capKn(S.s.kn, toc, loai);
